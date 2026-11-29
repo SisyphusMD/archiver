@@ -38,7 +38,7 @@ jobs:
 
   validate-changelog:
     name: Validate CHANGELOG structure
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint CHANGELOG
@@ -64,7 +64,7 @@ jobs:
   workflow-guard:
     name: Check pull-request job trust gates
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.flow == 0
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
     steps:
@@ -82,7 +82,7 @@ jobs:
     # Trusted-ref gate: this runner is self-hosted, so a fork's or an AGit PR's code (an AGit PR
     # reports this repo as its head) runs only after a maintainer pushes it to a branch here.
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.flow == 0)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Every download is checksum-verified
@@ -91,7 +91,7 @@ jobs:
   test-pipelines:
     name: Test pipelines never end in grep -q
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.flow == 0)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: No piped grep -q under tests/
