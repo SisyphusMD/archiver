@@ -6554,10 +6554,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `954ed8c0af`: The Docker CLI version is bumped to 29.10.1 but the SHA256 checksums still correspond to the 29.9.3 archives, so the image build's integrity check will reject the new downloads and fail.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:159`) SHA256 checksums not updated for new version: The version is bumped to 29.10.1 but DOCKER_CLI_SHA256_AMD64 (line 159) and DOCKER_CLI_SHA256_ARM64 (line 160) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.1 downloads and the image build will fail. Update both ARG values to the SHA256 digests of the 29.10.1 docker-cli archives (amd64 and arm64) before merging.\n  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNTksICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gaXMgYnVtcGVkIHRvIDI5LjEwLjEgYnV0IERPQ0tFUl9DTElfU0hBMjU2X0FNRDY0IChsaW5lIDE1OSkgYW5kIERPQ0tFUl9DTElfU0hBMjU2X0FSTTY0IChsaW5lIDE2MCkgc3RpbGwgaG9sZCB0aGUgZGlnZXN0cyBvZiB0aGUgMjkuOS4zIGFyY2hpdmVzLiBUaGUgRG9ja2VyZmlsZSBjb21tZW50IHNheXMgdGhlc2UgYXJlICd0aGUgZGlnZXN0cyBvZiB0aGUgcmV2aWV3ZWQgYXJjaGl2ZXMnLCBzbyB0aGUgYnVpbGQncyBjaGVja3N1bSB2ZXJpZmljYXRpb24gd2lsbCByZWplY3QgdGhlIDI5LjEwLjEgZG93bmxvYWRzIGFuZCB0aGUgaW1hZ2UgYnVpbGQgd2lsbCBmYWlsLiBVcGRhdGUgYm90aCBBUkcgdmFsdWVzIHRvIHRoZSBTSEEyNTYgZGlnZXN0cyBvZiB0aGUgMjkuMTAuMSBkb2NrZXItY2xpIGFyY2hpdmVzIChhbWQ2NCBhbmQgYXJtNjQpIGJlZm9yZSBtZXJnaW5nLiIsICJyZXNwb25zZSI6ICJObyByZXBseSBmcm9tIHRoZSBhdXRob3IgYW5kIHRoZSBkaWZmIGlzIHVuY2hhbmdlZC4gVGhlIGNoZWNrc3VtcyBtdXN0IG1hdGNoIHRoZSBuZXcgYXJjaGl2ZXMgb3IgdGhlIGJ1aWxkIGZhaWxzIGF0IHRoZSB2ZXJpZmljYXRpb24gc3RlcC4ifV0= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `7bb0d09e73`: The PR updates the Docker CLI version but fails to update the corresponding SHA256 checksums, which will cause the image build to fail during verification.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:159`) SHA256 checksums not updated for new version: The version is bumped to 29.10.1 but DOCKER_CLI_SHA256_AMD64 (line 159) and DOCKER_CLI_SHA256_ARM64 (line 160) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.1 downloads and the image build will fail. Update both ARG values to the SHA256 digests of the 29.10.1 docker-cli archives (amd64 and arm64) before merging.\n  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNTksICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gaXMgYnVtcGVkIHRvIDI5LjEwLjEgYnV0IERPQ0tFUl9DTElfU0hBMjU2X0FNRDY0IChsaW5lIDE1OSkgYW5kIERPQ0tFUl9DTElfU0hBMjU2X0FSTTY0IChsaW5lIDE2MCkgc3RpbGwgaG9sZCB0aGUgZGlnZXN0cyBvZiB0aGUgMjkuOS4zIGFyY2hpdmVzLiBUaGUgRG9ja2VyZmlsZSBjb21tZW50IHNheXMgdGhlc2UgYXJlICd0aGUgZGlnZXN0cyBvZiB0aGUgcmV2aWV3ZWQgYXJjaGl2ZXMnLCBzbyB0aGUgYnVpbGQncyBjaGVja3N1bSB2ZXJpZmljYXRpb24gd2lsbCByZWplY3QgdGhlIDI5LjEwLjEgZG93bmxvYWRzIGFuZCB0aGUgaW1hZ2UgYnVpbGQgd2lsbCBmYWlsLiBVcGRhdGUgYm90aCBBUkcgdmFsdWVzIHRvIHRoZSBTSEEyNTYgZGlnZXN0cyBvZiB0aGUgMjkuMTAuMSBkb2NrZXItY2xpIGFyY2hpdmVzIChhbWQ2NCBhbmQgYXJtNjQpIGJlZm9yZSBtZXJnaW5nLiIsICJyZXNwb25zZSI6ICJObyByZXBseSBmcm9tIHRoZSBhdXRob3IgYW5kIHRoZSBkaWZmIGlzIHVuY2hhbmdlZC4gVGhlIGNoZWNrc3VtcyBtdXN0IG1hdGNoIHRoZSBuZXcgYXJjaGl2ZXMgb3IgdGhlIGJ1aWxkIGZhaWxzIGF0IHRoZSB2ZXJpZmljYXRpb24gc3RlcC4ifV0= -->",
     "created_at": "2026-11-17T15:02:37-08:00",
     "id": 36637,
-    "updated_at": "2026-11-27T09:04:53-08:00",
+    "updated_at": "2026-11-28T21:04:02-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -6600,10 +6600,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `150bf54165`: Single-line Renovate dependency bump of the docker CLI image in the e2e test Dockerfile, properly linked to the standing dependency-update issue #349. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `8f91c179ed`: Clean Renovate dependency update bumping the docker CLI image in the e2e test Dockerfile from 29.9.3-cli to 29.10.1-cli with a matching digest. The change is minimal, references the standing issue #349, and is validated by the existing CI test suites.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T15:03:02-08:00",
     "id": 36639,
-    "updated_at": "2026-11-27T09:05:58-08:00",
+    "updated_at": "2026-11-28T21:04:08-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -6665,10 +6665,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `3201819a5c`: The Duplicacy version bump is incomplete: the source SHA256 still points at the 3.3.0 artifact, which will break the Docker build integrity check. The README also still references 3.3.0.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:29`) DUPLICACY_SOURCE_SHA256 not updated for 3.3.1: The version was bumped to 3.3.1 but `ARG DUPLICACY_SOURCE_SHA256` still holds the hash for the 3.3.0 artifact (`dea27ecb…`). The Docker build's integrity check will reject the 3.3.1 download and the image build will fail. The Renovate annotation on line 27 only tracks the ENV version, not the ARG hash, so this must be updated manually. Verify the published checksum for the v3.3.1 source tarball and update the ARG value.\n  - Reviewer: Still open. The diff confirms the ARG line is unchanged (context line, no +/-). The 3.3.1 release notes state it was built with Go 1.26.11, so the tarball content and its SHA256 differ from 3.3.0. The `Dockerfile download integrity` CI check will fail. Please update the hash to the correct value for the v3.3.1 source tarball.\n- **F2** (suggestion, `README.md:1`) README still references Duplicacy 3.3.0: Rule 10 requires docs to change in the same PR as the behaviour they describe. The README links to `…/tree/v3.3.0` and names \"Duplicacy 3.3.0\" in both the intro paragraph and the Licensing section. Update those references to 3.3.1 so the docs match the code.\n  - Reviewer: Still open. The README should be updated in this PR to match the new Duplicacy version.\n\n### Withdrawn\n\n- **F3** (suggestion, `.forgejo/scripts/prepare-release-tree.sh:1`) PR bundles a release-workflow redesign with a one-line dependency bump (rules 7, 8): Withdrawn: the actual diff contains only the single Dockerfile line change. No release-workflow files appear in the diff.\n  - Reviewer: The diff I can see is limited to the one-line Dockerfile change. There are no release-workflow files in the diff, so the bundling concern does not apply. Withdrawing.\n- **F4** (suggestion, `.forgejo/scripts/ai-review.py:286`) Unrelated ai-review.py redesign bundled with a dependency bump (rules 7, 8): Withdrawn: the diff provided contains only the Dockerfile change. There is no ai-review.py or ai-review.yml modification in this PR. The finding was based on content not present in the diff. (Not blocking: it did not cite a changed file and line.)\n  - Reviewer: Re-examining the diff, it contains only the single Dockerfile ENV line change. No ai-review.py or ai-review.yml changes are present. Withdrawing this finding.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAyOSwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIkRVUExJQ0FDWV9TT1VSQ0VfU0hBMjU2IG5vdCB1cGRhdGVkIGZvciAzLjMuMSIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gd2FzIGJ1bXBlZCB0byAzLjMuMSBidXQgYEFSRyBEVVBMSUNBQ1lfU09VUkNFX1NIQTI1NmAgc3RpbGwgaG9sZHMgdGhlIGhhc2ggZm9yIHRoZSAzLjMuMCBhcnRpZmFjdCAoYGRlYTI3ZWNiXHUyMDI2YCkuIFRoZSBEb2NrZXIgYnVpbGQncyBpbnRlZ3JpdHkgY2hlY2sgd2lsbCByZWplY3QgdGhlIDMuMy4xIGRvd25sb2FkIGFuZCB0aGUgaW1hZ2UgYnVpbGQgd2lsbCBmYWlsLiBUaGUgUmVub3ZhdGUgYW5ub3RhdGlvbiBvbiBsaW5lIDI3IG9ubHkgdHJhY2tzIHRoZSBFTlYgdmVyc2lvbiwgbm90IHRoZSBBUkcgaGFzaCwgc28gdGhpcyBtdXN0IGJlIHVwZGF0ZWQgbWFudWFsbHkuIFZlcmlmeSB0aGUgcHVibGlzaGVkIGNoZWNrc3VtIGZvciB0aGUgdjMuMy4xIHNvdXJjZSB0YXJiYWxsIGFuZCB1cGRhdGUgdGhlIEFSRyB2YWx1ZS4iLCAicmVzcG9uc2UiOiAiU3RpbGwgb3Blbi4gVGhlIGRpZmYgY29uZmlybXMgdGhlIEFSRyBsaW5lIGlzIHVuY2hhbmdlZCAoY29udGV4dCBsaW5lLCBubyArLy0pLiBUaGUgMy4zLjEgcmVsZWFzZSBub3RlcyBzdGF0ZSBpdCB3YXMgYnVpbHQgd2l0aCBHbyAxLjI2LjExLCBzbyB0aGUgdGFyYmFsbCBjb250ZW50IGFuZCBpdHMgU0hBMjU2IGRpZmZlciBmcm9tIDMuMy4wLiBUaGUgYERvY2tlcmZpbGUgZG93bmxvYWQgaW50ZWdyaXR5YCBDSSBjaGVjayB3aWxsIGZhaWwuIFBsZWFzZSB1cGRhdGUgdGhlIGhhc2ggdG8gdGhlIGNvcnJlY3QgdmFsdWUgZm9yIHRoZSB2My4zLjEgc291cmNlIHRhcmJhbGwuIn0sIHsiaWQiOiAiRjIiLCAiZmlsZSI6ICJSRUFETUUubWQiLCAibGluZSI6IDEsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIlJFQURNRSBzdGlsbCByZWZlcmVuY2VzIER1cGxpY2FjeSAzLjMuMCIsICJkZXRhaWwiOiAiUnVsZSAxMCByZXF1aXJlcyBkb2NzIHRvIGNoYW5nZSBpbiB0aGUgc2FtZSBQUiBhcyB0aGUgYmVoYXZpb3VyIHRoZXkgZGVzY3JpYmUuIFRoZSBSRUFETUUgbGlua3MgdG8gYFx1MjAyNi90cmVlL3YzLjMuMGAgYW5kIG5hbWVzIFwiRHVwbGljYWN5IDMuMy4wXCIgaW4gYm90aCB0aGUgaW50cm8gcGFyYWdyYXBoIGFuZCB0aGUgTGljZW5zaW5nIHNlY3Rpb24uIFVwZGF0ZSB0aG9zZSByZWZlcmVuY2VzIHRvIDMuMy4xIHNvIHRoZSBkb2NzIG1hdGNoIHRoZSBjb2RlLiIsICJyZXNwb25zZSI6ICJTdGlsbCBvcGVuLiBUaGUgUkVBRE1FIHNob3VsZCBiZSB1cGRhdGVkIGluIHRoaXMgUFIgdG8gbWF0Y2ggdGhlIG5ldyBEdXBsaWNhY3kgdmVyc2lvbi4ifSwgeyJpZCI6ICJGMyIsICJmaWxlIjogIi5mb3JnZWpvL3NjcmlwdHMvcHJlcGFyZS1yZWxlYXNlLXRyZWUuc2giLCAibGluZSI6IDEsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJ3aXRoZHJhd24iLCAidGl0bGUiOiAiUFIgYnVuZGxlcyBhIHJlbGVhc2Utd29ya2Zsb3cgcmVkZXNpZ24gd2l0aCBhIG9uZS1saW5lIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGFjdHVhbCBkaWZmIGNvbnRhaW5zIG9ubHkgdGhlIHNpbmdsZSBEb2NrZXJmaWxlIGxpbmUgY2hhbmdlLiBObyByZWxlYXNlLXdvcmtmbG93IGZpbGVzIGFwcGVhciBpbiB0aGUgZGlmZi4iLCAicmVzcG9uc2UiOiAiVGhlIGRpZmYgSSBjYW4gc2VlIGlzIGxpbWl0ZWQgdG8gdGhlIG9uZS1saW5lIERvY2tlcmZpbGUgY2hhbmdlLiBUaGVyZSBhcmUgbm8gcmVsZWFzZS13b3JrZmxvdyBmaWxlcyBpbiB0aGUgZGlmZiwgc28gdGhlIGJ1bmRsaW5nIGNvbmNlcm4gZG9lcyBub3QgYXBwbHkuIFdpdGhkcmF3aW5nLiJ9LCB7ImlkIjogIkY0IiwgImZpbGUiOiAiLmZvcmdlam8vc2NyaXB0cy9haS1yZXZpZXcucHkiLCAibGluZSI6IDI4NiwgInNldmVyaXR5IjogInN1Z2dlc3Rpb24iLCAic3RhdHVzIjogIndpdGhkcmF3biIsICJ0aXRsZSI6ICJVbnJlbGF0ZWQgYWktcmV2aWV3LnB5IHJlZGVzaWduIGJ1bmRsZWQgd2l0aCBhIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGRpZmYgcHJvdmlkZWQgY29udGFpbnMgb25seSB0aGUgRG9ja2VyZmlsZSBjaGFuZ2UuIFRoZXJlIGlzIG5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIG1vZGlmaWNhdGlvbiBpbiB0aGlzIFBSLiBUaGUgZmluZGluZyB3YXMgYmFzZWQgb24gY29udGVudCBub3QgcHJlc2VudCBpbiB0aGUgZGlmZi4gKE5vdCBibG9ja2luZzogaXQgZGlkIG5vdCBjaXRlIGEgY2hhbmdlZCBmaWxlIGFuZCBsaW5lLikiLCAicmVzcG9uc2UiOiAiUmUtZXhhbWluaW5nIHRoZSBkaWZmLCBpdCBjb250YWlucyBvbmx5IHRoZSBzaW5nbGUgRG9ja2VyZmlsZSBFTlYgbGluZSBjaGFuZ2UuIE5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIGNoYW5nZXMgYXJlIHByZXNlbnQuIFdpdGhkcmF3aW5nIHRoaXMgZmluZGluZy4ifV0= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `e5507e7413`: The one-line version bump from 3.3.0 to 3.3.1 is correct in scope, but the SHA256 integrity hash for the source tarball was not updated, which will cause the Docker build and the `Dockerfile download integrity` CI check to fail. The README still references 3.3.0.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:29`) DUPLICACY_SOURCE_SHA256 not updated for 3.3.1: The version was bumped to 3.3.1 but `ARG DUPLICACY_SOURCE_SHA256` still holds the hash for the 3.3.0 artifact (`dea27ecb…`). The Docker build's integrity check will reject the 3.3.1 download and the image build will fail. The Renovate annotation on line 27 only tracks the ENV version, not the ARG hash, so this must be updated manually. Verify the published checksum for the v3.3.1 source tarball and update the ARG value.\n  - Reviewer: Still open. The diff confirms the ARG line is unchanged (context line, no +/-). The 3.3.1 release notes state it was built with Go 1.26.11, so the tarball content and its SHA256 differ from 3.3.0. The `Dockerfile download integrity` CI check will fail. Please update the hash to the correct value for the v3.3.1 source tarball.\n- **F2** (suggestion, `README.md:1`) README still references Duplicacy 3.3.0: Rule 10 requires docs to change in the same PR as the behaviour they describe. The README links to `…/tree/v3.3.0` and names \"Duplicacy 3.3.0\" in both the intro paragraph and the Licensing section. Update those references to 3.3.1 so the docs match the code.\n  - Reviewer: Still open. The README should be updated in this PR to match the new Duplicacy version. Renovate cannot do this automatically, so the maintainer should amend the PR or push a follow-up commit before merge.\n\n### Withdrawn\n\n- **F3** (suggestion, `.forgejo/scripts/prepare-release-tree.sh:1`) PR bundles a release-workflow redesign with a one-line dependency bump (rules 7, 8): Withdrawn: the actual diff contains only the single Dockerfile line change. No release-workflow files appear in the diff.\n  - Reviewer: The diff I can see is limited to the one-line Dockerfile change. There are no release-workflow files in the diff, so the bundling concern does not apply. Withdrawing.\n- **F4** (suggestion, `.forgejo/scripts/ai-review.py:286`) Unrelated ai-review.py redesign bundled with a dependency bump (rules 7, 8): Withdrawn: the diff provided contains only the Dockerfile change. There is no ai-review.py or ai-review.yml modification in this PR. The finding was based on content not present in the diff. (Not blocking: it did not cite a changed file and line.)\n  - Reviewer: Re-examining the diff, it contains only the single Dockerfile ENV line change. No ai-review.py or ai-review.yml changes are present. Withdrawing this finding.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAyOSwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIkRVUExJQ0FDWV9TT1VSQ0VfU0hBMjU2IG5vdCB1cGRhdGVkIGZvciAzLjMuMSIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gd2FzIGJ1bXBlZCB0byAzLjMuMSBidXQgYEFSRyBEVVBMSUNBQ1lfU09VUkNFX1NIQTI1NmAgc3RpbGwgaG9sZHMgdGhlIGhhc2ggZm9yIHRoZSAzLjMuMCBhcnRpZmFjdCAoYGRlYTI3ZWNiXHUyMDI2YCkuIFRoZSBEb2NrZXIgYnVpbGQncyBpbnRlZ3JpdHkgY2hlY2sgd2lsbCByZWplY3QgdGhlIDMuMy4xIGRvd25sb2FkIGFuZCB0aGUgaW1hZ2UgYnVpbGQgd2lsbCBmYWlsLiBUaGUgUmVub3ZhdGUgYW5ub3RhdGlvbiBvbiBsaW5lIDI3IG9ubHkgdHJhY2tzIHRoZSBFTlYgdmVyc2lvbiwgbm90IHRoZSBBUkcgaGFzaCwgc28gdGhpcyBtdXN0IGJlIHVwZGF0ZWQgbWFudWFsbHkuIFZlcmlmeSB0aGUgcHVibGlzaGVkIGNoZWNrc3VtIGZvciB0aGUgdjMuMy4xIHNvdXJjZSB0YXJiYWxsIGFuZCB1cGRhdGUgdGhlIEFSRyB2YWx1ZS4iLCAicmVzcG9uc2UiOiAiU3RpbGwgb3Blbi4gVGhlIGRpZmYgY29uZmlybXMgdGhlIEFSRyBsaW5lIGlzIHVuY2hhbmdlZCAoY29udGV4dCBsaW5lLCBubyArLy0pLiBUaGUgMy4zLjEgcmVsZWFzZSBub3RlcyBzdGF0ZSBpdCB3YXMgYnVpbHQgd2l0aCBHbyAxLjI2LjExLCBzbyB0aGUgdGFyYmFsbCBjb250ZW50IGFuZCBpdHMgU0hBMjU2IGRpZmZlciBmcm9tIDMuMy4wLiBUaGUgYERvY2tlcmZpbGUgZG93bmxvYWQgaW50ZWdyaXR5YCBDSSBjaGVjayB3aWxsIGZhaWwuIFBsZWFzZSB1cGRhdGUgdGhlIGhhc2ggdG8gdGhlIGNvcnJlY3QgdmFsdWUgZm9yIHRoZSB2My4zLjEgc291cmNlIHRhcmJhbGwuIn0sIHsiaWQiOiAiRjIiLCAiZmlsZSI6ICJSRUFETUUubWQiLCAibGluZSI6IDEsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIlJFQURNRSBzdGlsbCByZWZlcmVuY2VzIER1cGxpY2FjeSAzLjMuMCIsICJkZXRhaWwiOiAiUnVsZSAxMCByZXF1aXJlcyBkb2NzIHRvIGNoYW5nZSBpbiB0aGUgc2FtZSBQUiBhcyB0aGUgYmVoYXZpb3VyIHRoZXkgZGVzY3JpYmUuIFRoZSBSRUFETUUgbGlua3MgdG8gYFx1MjAyNi90cmVlL3YzLjMuMGAgYW5kIG5hbWVzIFwiRHVwbGljYWN5IDMuMy4wXCIgaW4gYm90aCB0aGUgaW50cm8gcGFyYWdyYXBoIGFuZCB0aGUgTGljZW5zaW5nIHNlY3Rpb24uIFVwZGF0ZSB0aG9zZSByZWZlcmVuY2VzIHRvIDMuMy4xIHNvIHRoZSBkb2NzIG1hdGNoIHRoZSBjb2RlLiIsICJyZXNwb25zZSI6ICJTdGlsbCBvcGVuLiBUaGUgUkVBRE1FIHNob3VsZCBiZSB1cGRhdGVkIGluIHRoaXMgUFIgdG8gbWF0Y2ggdGhlIG5ldyBEdXBsaWNhY3kgdmVyc2lvbi4gUmVub3ZhdGUgY2Fubm90IGRvIHRoaXMgYXV0b21hdGljYWxseSwgc28gdGhlIG1haW50YWluZXIgc2hvdWxkIGFtZW5kIHRoZSBQUiBvciBwdXNoIGEgZm9sbG93LXVwIGNvbW1pdCBiZWZvcmUgbWVyZ2UuIn0sIHsiaWQiOiAiRjMiLCAiZmlsZSI6ICIuZm9yZ2Vqby9zY3JpcHRzL3ByZXBhcmUtcmVsZWFzZS10cmVlLnNoIiwgImxpbmUiOiAxLCAic2V2ZXJpdHkiOiAic3VnZ2VzdGlvbiIsICJzdGF0dXMiOiAid2l0aGRyYXduIiwgInRpdGxlIjogIlBSIGJ1bmRsZXMgYSByZWxlYXNlLXdvcmtmbG93IHJlZGVzaWduIHdpdGggYSBvbmUtbGluZSBkZXBlbmRlbmN5IGJ1bXAgKHJ1bGVzIDcsIDgpIiwgImRldGFpbCI6ICJXaXRoZHJhd246IHRoZSBhY3R1YWwgZGlmZiBjb250YWlucyBvbmx5IHRoZSBzaW5nbGUgRG9ja2VyZmlsZSBsaW5lIGNoYW5nZS4gTm8gcmVsZWFzZS13b3JrZmxvdyBmaWxlcyBhcHBlYXIgaW4gdGhlIGRpZmYuIiwgInJlc3BvbnNlIjogIlRoZSBkaWZmIEkgY2FuIHNlZSBpcyBsaW1pdGVkIHRvIHRoZSBvbmUtbGluZSBEb2NrZXJmaWxlIGNoYW5nZS4gVGhlcmUgYXJlIG5vIHJlbGVhc2Utd29ya2Zsb3cgZmlsZXMgaW4gdGhlIGRpZmYsIHNvIHRoZSBidW5kbGluZyBjb25jZXJuIGRvZXMgbm90IGFwcGx5LiBXaXRoZHJhd2luZy4ifSwgeyJpZCI6ICJGNCIsICJmaWxlIjogIi5mb3JnZWpvL3NjcmlwdHMvYWktcmV2aWV3LnB5IiwgImxpbmUiOiAyODYsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJ3aXRoZHJhd24iLCAidGl0bGUiOiAiVW5yZWxhdGVkIGFpLXJldmlldy5weSByZWRlc2lnbiBidW5kbGVkIHdpdGggYSBkZXBlbmRlbmN5IGJ1bXAgKHJ1bGVzIDcsIDgpIiwgImRldGFpbCI6ICJXaXRoZHJhd246IHRoZSBkaWZmIHByb3ZpZGVkIGNvbnRhaW5zIG9ubHkgdGhlIERvY2tlcmZpbGUgY2hhbmdlLiBUaGVyZSBpcyBubyBhaS1yZXZpZXcucHkgb3IgYWktcmV2aWV3LnltbCBtb2RpZmljYXRpb24gaW4gdGhpcyBQUi4gVGhlIGZpbmRpbmcgd2FzIGJhc2VkIG9uIGNvbnRlbnQgbm90IHByZXNlbnQgaW4gdGhlIGRpZmYuIChOb3QgYmxvY2tpbmc6IGl0IGRpZCBub3QgY2l0ZSBhIGNoYW5nZWQgZmlsZSBhbmQgbGluZS4pIiwgInJlc3BvbnNlIjogIlJlLWV4YW1pbmluZyB0aGUgZGlmZiwgaXQgY29udGFpbnMgb25seSB0aGUgc2luZ2xlIERvY2tlcmZpbGUgRU5WIGxpbmUgY2hhbmdlLiBObyBhaS1yZXZpZXcucHkgb3IgYWktcmV2aWV3LnltbCBjaGFuZ2VzIGFyZSBwcmVzZW50LiBXaXRoZHJhd2luZyB0aGlzIGZpbmRpbmcuIn1d -->",
     "created_at": "2026-11-17T15:02:42-08:00",
     "id": 36638,
-    "updated_at": "2026-11-27T09:04:38-08:00",
+    "updated_at": "2026-11-28T21:04:14-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7036,10 +7036,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `62ce1fa350`: Clean Renovate dependency bump of the podman/stable integration-test image from v6.1.3 to v6.2.0 (one line, tag + digest updated, mirror URL and renovate annotation preserved). Addresses several CVEs. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `7e4006efbc`: The PR is a standard Renovate dependency update for the Podman test image, addressing several CVEs. The change is minimal and correctly scoped.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:02:29-08:00",
     "id": 37031,
-    "updated_at": "2026-11-27T09:07:16-08:00",
+    "updated_at": "2026-11-28T21:04:18-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7063,10 +7063,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `bf598fcf53`: Straightforward Renovate dependency bump of the pinned skopeo image (v1.24.1 → v1.25.1, new digest) across six occurrences in two workflow files. The change is minimal, consistent, correctly references the standing issue #349, and includes CVE fixes noted in the release notes. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `576bfe52f1`: Clean Renovate dependency bump of skopeo v1.24.1→v1.25.1 (includes CVE fixes) across 6 pinned references in two workflow files. All references updated consistently, digest-pinned, linked to the standing issue #349, and the change is exercised by the existing CI workflows that invoke skopeo.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:03:19-08:00",
     "id": 37038,
-    "updated_at": "2026-11-27T09:09:05-08:00",
+    "updated_at": "2026-11-28T21:04:13-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7959,6 +7959,75 @@
   "reviews": [],
   "state": "closed",
   "title": "chore(ci): call the shared issue-archive workflow",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Part of bryantserver/k8s#2956: only short, light jobs go to the light runner pool (Cody, 2026-11-28: \"only light jobs should go to light runners\").\n\nMove this repo's short, Docker-free checks to `runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}`: Validate CHANGELOG structure, Check pull-request job trust gates, Dockerfile download integrity, Test pipelines never end in grep -q. Each takes under 10 s in recent runs.\n",
+  "closed_at": "2026-11-28T20:43:02-08:00",
+  "comments": [],
+  "created_at": "2026-11-28T19:14:59-08:00",
+  "kind": "issue",
+  "labels": [],
+  "milestone": null,
+  "number": 399,
+  "state": "closed",
+  "title": "Move the short Docker-free checks to the light runner pool",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #399\n\nPart of bryantserver/k8s#2956: only short, light jobs go to the light runner pool (Cody: \"only light jobs should go to light runners\").\n\nMoved to `runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}`, each under 10 s in recent runs, no Docker, services or container:\n- Validate CHANGELOG structure (4 s max)\n- Check pull-request job trust gates (10 s max)\n- Dockerfile download integrity (3 s max)\n- Test pipelines never end in grep -q (4 s max)\n\nLeft on ubuntu-latest:\n- Shellcheck: runs the shellcheck image through `uses: docker://`.\n- Bats, Go, Fuzz, PR build, the integration suites, release and scan workflows: Docker, image builds or minutes long.\n- publish-release.yml: pushes the release tag, not a check.\n",
+  "closed_at": "2026-11-28T20:43:02-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `6e2db79e60`: Clean, minimal PR that moves exactly the four short Docker-free CI jobs named in issue #399 to the light runner pool. The change is four `runs-on` lines, correctly scoped, with a safe fallback expression, and no unrelated modifications.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-11-28T19:22:09-08:00",
+    "id": 55789,
+    "updated_at": "2026-11-28T20:25:44-08:00",
+    "user": "forgejo-actions"
+   },
+   {
+    "body": "Status 2026-11-28 ~20:10 PT (session closed by Cody's request): CI was broken repo-wide by project-rules #171 until #175 merged (main now a65370f3). Left: update this branch onto its base so CI reruns against fixed main, confirm the moved jobs ran on a light runner and every required check is green, then merge via /forgejo-merge and prune the branch/worktree. Order per bryantserver/k8s#2956: project-rules #173 first, then archiver, homebrew-tap, whiskerless, dreame-valetudo, cody/agents (dispatch Cross-repo tests once after merge and confirm it ran on light), k8s last (message the Casa merge-order session first).",
+    "created_at": "2026-11-28T20:02:27-08:00",
+    "id": 56121,
+    "updated_at": "2026-11-28T20:02:27-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status: every check is green except AI review, which errors on the SisyphusMD owner exemption (project-rules#178 is unreadable here: the org has no ISSUE_READ_TOKEN secret; another session owns that fix). Left: once that is fixed, re-trigger AI review (close and reopen), confirm the moved jobs ran on a light runner, merge via /forgejo-merge, prune the branch and worktree.\n",
+    "created_at": "2026-11-28T20:22:14-08:00",
+    "id": 56271,
+    "updated_at": "2026-11-28T20:22:14-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "The owner exemption is reverted; re-running the AI review on this head.\n",
+    "created_at": "2026-11-28T20:24:48-08:00",
+    "id": 56304,
+    "updated_at": "2026-11-28T20:24:48-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Merged (main 443ac6e). The four moved checks ran on light runners in this PR run.",
+    "created_at": "2026-11-28T20:43:20-08:00",
+    "id": 56346,
+    "updated_at": "2026-11-28T20:43:20-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-11-28T19:15:54-08:00",
+  "head": "refs/pull/400/head",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": "443ac6e469c16725fd39a00ba45cb07ae9311267",
+  "merged": true,
+  "milestone": null,
+  "number": 400,
+  "reviews": [],
+  "state": "closed",
+  "title": "ci(checks): run the short Docker-free checks on the light runner pool (only light jobs belong there, #399)",
   "user": "cody"
  }
 ]

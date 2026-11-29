@@ -56,7 +56,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T20:03:19-08:00
 
 <!-- ai-review -->
-**AI review** of `bf598fcf53`: Straightforward Renovate dependency bump of the pinned skopeo image (v1.24.1 → v1.25.1, new digest) across six occurrences in two workflow files. The change is minimal, consistent, correctly references the standing issue #349, and includes CVE fixes noted in the release notes. No issues found.
+**AI review** of `576bfe52f1`: Clean Renovate dependency bump of skopeo v1.24.1→v1.25.1 (includes CVE fixes) across 6 pinned references in two workflow files. All references updated consistently, digest-pinned, linked to the standing issue #349, and the change is exercised by the existing CI workflows that invoke skopeo.
 
 No findings.
 

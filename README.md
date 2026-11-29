@@ -402,3 +402,5 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 396 | pull | closed | [ci: map PROJECT_RULES_TOKEN into the shared jobs](items/0396-ci-map-project-rules-token-into-the-shared-jobs.md) |
 | 397 | issue | closed | [Call project-rules' shared issue-archive workflow](items/0397-call-project-rules-shared-issue-archive-workflow.md) |
 | 398 | pull | closed | [chore(ci): call the shared issue-archive workflow](items/0398-chore-ci-call-the-shared-issue-archive-workflow.md) |
+| 399 | issue | closed | [Move the short Docker-free checks to the light runner pool](items/0399-move-the-short-docker-free-checks-to-the-light-runner-pool.md) |
+| 400 | pull | closed | [ci(checks): run the short Docker-free checks on the light runner pool (only light jobs belong there, #399)](items/0400-ci-checks-run-the-short-docker-free-checks-on-the-light-runn.md) |

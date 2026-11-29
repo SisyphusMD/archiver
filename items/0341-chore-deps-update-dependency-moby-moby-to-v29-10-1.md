@@ -174,7 +174,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T15:02:37-08:00
 
 <!-- ai-review -->
-**AI review** of `954ed8c0af`: The Docker CLI version is bumped to 29.10.1 but the SHA256 checksums still correspond to the 29.9.3 archives, so the image build's integrity check will reject the new downloads and fail.
+**AI review** of `7bb0d09e73`: The PR updates the Docker CLI version but fails to update the corresponding SHA256 checksums, which will cause the image build to fail during verification.
 
 ### Open
 
