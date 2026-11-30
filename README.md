@@ -365,7 +365,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 359 | pull | closed | [WIP: Disposable draft to prove standard required checks](items/0359-wip-disposable-draft-to-prove-standard-required-checks.md) |
 | 360 | issue | closed | [Review the release promotion helpers before switching the workflow](items/0360-review-the-release-promotion-helpers-before-switching-the-wo.md) |
 | 361 | pull | closed | [Add and test the release promotion helpers before activation](items/0361-add-and-test-the-release-promotion-helpers-before-activation.md) |
-| 362 | pull | open | [chore(deps): update quay.io/podman/stable docker tag to v6.2.0](items/0362-chore-deps-update-quay-io-podman-stable-docker-tag-to-v6-2-0.md) |
+| 362 | pull | open | [chore(deps): update quay.io/podman/stable docker tag to v6.2.1](items/0362-chore-deps-update-quay-io-podman-stable-docker-tag-to-v6-2-1.md) |
 | 363 | pull | open | [chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1](items/0363-chore-deps-update-quay-io-skopeo-stable-docker-tag-to-v1-25-.md) |
 | 364 | issue | closed | [Default recovery, migration and verification to the Forgejo image](items/0364-default-recovery-migration-and-verification-to-the-forgejo-i.md) |
 | 365 | issue | closed | [AI review: take the 40,000-token output cap and verdict-parse fix from project-rules](items/0365-ai-review-take-the-40-000-token-output-cap-and-verdict-parse.md) |

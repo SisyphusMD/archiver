@@ -1,4 +1,4 @@
-# #362 chore(deps): update quay.io/podman/stable docker tag to v6.2.0
+# #362 chore(deps): update quay.io/podman/stable docker tag to v6.2.1
 
 - Kind: pull, state: open, by renovate, created 2026-11-17T20:02:12-08:00
 - Labels: none; milestone: none
@@ -8,7 +8,7 @@ This PR contains the following updates:
 
 | Package | Update | Change |
 |---|---|---|
-| [quay.io/podman/stable](https://quay.io/podman/stable) ([source](https://github.com/podman-container-tools/podman)) | minor | `v6.1.3` → `v6.2.0` |
+| [quay.io/podman/stable](https://quay.io/podman/stable) ([source](https://github.com/podman-container-tools/podman)) | minor | `v6.1.3` → `v6.2.1` |
 
 ---
 
@@ -16,6 +16,28 @@ This PR contains the following updates:
 
 <details>
 <summary>podman-container-tools/podman (quay.io/podman/stable)</summary>
+
+### [`v6.2.1`](https://github.com/podman-container-tools/podman/releases/tag/v6.2.1)
+
+[Compare Source](https://github.com/podman-container-tools/podman/compare/v6.2.0...v6.2.1)
+
+##### Bugfixes
+
+- Fixed a bug where ConfigMaps and Secrets mounted as executable were not being able to be executed immediately on pod launch when using `podman kube play`.
+- Fixed a bug where the Docker compatible image inspect responses returning an empty author for images with an author set.
+- Fixed a bug where the podman service did not use the correct server configured temporary directory for remote image builds ([#&#8203;20839](https://github.com/podman-container-tools/podman/issues/20839)).
+- Fixed a bug where `--userns=nomap` sets the wrong supplementary group ([#&#8203;30261](https://github.com/podman-container-tools/podman/issues/30261)).
+- Fixed a bug where the Docker compatible network inspect and list endpoints are failing when a network has no gateway.
+- Fixed a bug where `podman pod clone` would fail when it has no infra container ([#&#8203;30340](https://github.com/podman-container-tools/podman/issues/30340)).
+- Fixed a bug where `podman-remote manifest push --compression-level` had no effect.
+- Fixed a bug where read-only containers using secrets could fail to start ([#&#8203;30301](https://github.com/podman-container-tools/podman/issues/30301)).
+- Fixed a bug where `podman-remote manifest add --artifact` would fail when no storage driver was configured in storage.conf on the server ([#&#8203;30280](https://github.com/podman-container-tools/podman/issues/30280)).
+- Fixed a bug where the podman machine state with the WSL provider was not parsed not correctly ([#&#8203;30273](https://github.com/podman-container-tools/podman/issues/30273)).
+- Fixed a bug where `podman exec` could fail to set oom_score_adj as rootless user ([#&#8203;30245](https://github.com/podman-container-tools/podman/issues/30245)).
+
+##### Misc
+
+- Downgraded tags.cncf.io/container-device-interface to v1.1.0 ([#&#8203;30233](https://github.com/podman-container-tools/podman/issues/30233)).
 
 ### [`v6.2.0`](https://github.com/podman-container-tools/podman/releases/tag/v6.2.0)
 
@@ -168,13 +190,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNTEuMCIsInVwZGF0ZWRJblZlciI6IjQ0LjI1MS4wIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXX0=-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNTEuMCIsInVwZGF0ZWRJblZlciI6IjQ1LjMuMiIsInRhcmdldEJyYW5jaCI6Im1haW4iLCJsYWJlbHMiOlsiZG9ja2VyIiwibWlub3ItdXBkYXRlIl19-->
 
 
 ## forgejo-actions, 2026-11-17T20:02:29-08:00
 
 <!-- ai-review -->
-**AI review** of `7e4006efbc`: The PR is a standard Renovate dependency update for the Podman test image, addressing several CVEs. The change is minimal and correctly scoped.
+**AI review** of `0adf60242d`: Clean single-line Renovate bump of the podman/stable test image from v6.1.3 to v6.2.1, properly pinned by digest, referencing the standing dependency-update issue #349. No issues found.
 
 No findings.
 
