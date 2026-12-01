@@ -55,7 +55,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T15:02:42-08:00
 
 <!-- ai-review -->
-**AI review** of `e5507e7413`: The one-line version bump from 3.3.0 to 3.3.1 is correct in scope, but the SHA256 integrity hash for the source tarball was not updated, which will cause the Docker build and the `Dockerfile download integrity` CI check to fail. The README still references 3.3.0.
+**AI review** of `d2e6b3dcbf`: The Duplicacy version bump from 3.3.0 to 3.3.1 is correct, but the SHA256 integrity hash on the next line was not updated, which will cause the Docker build's download-integrity check to fail. The README also still references 3.3.0.
 
 ### Open
 

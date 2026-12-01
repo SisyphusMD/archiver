@@ -56,7 +56,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T20:03:19-08:00
 
 <!-- ai-review -->
-**AI review** of `fd4449eaf9`: Clean Renovate dependency bump of skopeo v1.24.1→v1.25.1 (with CVE fixes) across all six pinned references in the publishing and scanning workflows. All occurrences are updated consistently, the image remains digest-pinned, and the PR correctly references the standing issue #349. No issues found.
+**AI review** of `639494ff75`: Clean Renovate dependency bump of skopeo v1.24.1→v1.25.1 (with CVE fixes) applied consistently across all six pinned references in two workflow files. No issues found.
 
 No findings.
 

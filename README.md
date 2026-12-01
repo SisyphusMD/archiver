@@ -404,3 +404,5 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 398 | pull | closed | [chore(ci): call the shared issue-archive workflow](items/0398-chore-ci-call-the-shared-issue-archive-workflow.md) |
 | 399 | issue | closed | [Move the short Docker-free checks to the light runner pool](items/0399-move-the-short-docker-free-checks-to-the-light-runner-pool.md) |
 | 400 | pull | closed | [ci(checks): run the short Docker-free checks on the light runner pool (only light jobs belong there, #399)](items/0400-ci-checks-run-the-short-docker-free-checks-on-the-light-runn.md) |
+| 401 | pull | closed | [fix(deps): update module github.com/aptible/supercronic to v0.2.52](items/0401-fix-deps-update-module-github-com-aptible-supercronic-to-v0-.md) |
+| 402 | pull | closed | [chore(deps): update golang:1.27.4-trixie docker digest to 0265811](items/0402-chore-deps-update-golang-1-27-4-trixie-docker-digest-to-0265.md) |
