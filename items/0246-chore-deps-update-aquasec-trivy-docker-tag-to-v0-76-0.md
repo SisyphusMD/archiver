@@ -2,7 +2,7 @@
 
 - Kind: pull, state: closed, by renovate, created 2026-10-14T05:02:12-07:00
 - Labels: none; milestone: none
-- refs/pull/246/head -> main, merged: True
+- renovate/aquasec-trivy-0.x -> main, merged: True
 
 This PR contains the following updates:
 

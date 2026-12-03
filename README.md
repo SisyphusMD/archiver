@@ -406,3 +406,5 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 400 | pull | closed | [ci(checks): run the short Docker-free checks on the light runner pool (only light jobs belong there, #399)](items/0400-ci-checks-run-the-short-docker-free-checks-on-the-light-runn.md) |
 | 401 | pull | closed | [fix(deps): update module github.com/aptible/supercronic to v0.2.52](items/0401-fix-deps-update-module-github-com-aptible-supercronic-to-v0-.md) |
 | 402 | pull | closed | [chore(deps): update golang:1.27.4-trixie docker digest to 0265811](items/0402-chore-deps-update-golang-1-27-4-trixie-docker-digest-to-0265.md) |
+| 403 | pull | open | [chore(deps): update aquasec/trivy docker tag to v0.77.0](items/0403-chore-deps-update-aquasec-trivy-docker-tag-to-v0-77-0.md) |
+| 404 | pull | open | [chore(deps): update koalaman/shellcheck docker tag to v0.12.0](items/0404-chore-deps-update-koalaman-shellcheck-docker-tag-to-v0-12-0.md) |
