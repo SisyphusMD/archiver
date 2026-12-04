@@ -196,7 +196,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T20:02:29-08:00
 
 <!-- ai-review -->
-**AI review** of `da1276b9fa`: Straightforward Renovate dependency bump of the Podman test image from v6.1.3 to v6.2.1 (one line, pinned digest, renovate comment preserved). The update includes security fixes and is scoped to test infrastructure; no issues found.
+**AI review** of `97fc425522`: Single-line Renovate bump of the pinned Podman integration-test image from v6..1.3 to v6.2.1 (with new digest), referencing the standing dependency-update issue #349. The change is minimal, correctly pinned by SHA-256, and follows the existing pattern in the file.
 
 No findings.
 

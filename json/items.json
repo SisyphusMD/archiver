@@ -7036,10 +7036,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `da1276b9fa`: Straightforward Renovate dependency bump of the Podman test image from v6.1.3 to v6.2.1 (one line, pinned digest, renovate comment preserved). The update includes security fixes and is scoped to test infrastructure; no issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `97fc425522`: Single-line Renovate bump of the pinned Podman integration-test image from v6..1.3 to v6.2.1 (with new digest), referencing the standing dependency-update issue #349. The change is minimal, correctly pinned by SHA-256, and follows the existing pattern in the file.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:02:29-08:00",
     "id": 37031,
-    "updated_at": "2026-12-02T20:03:43-08:00",
+    "updated_at": "2026-12-03T20:03:05-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7063,10 +7063,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `997476ba49`: Renovate dependency bump of the pinned skopeo image from v1.24.1 to v1.25.1 (with new digest) across all six occurrences in docker-publish.yml and scan-weekly.yml. The change is consistent, references the standing issue #349 as the issue-link gate expects, and contains no unrelated edits.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `309ed4b8ec`: Clean Renovate dependency bump of skopeo from v1.24.1 to v1.25.1 across 6 pinned references in two workflow files. All occurrences are updated consistently, the image remains pinned by digest, the PR references the standing dependency-update issue #349, and the diff is minimal and focused.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:03:19-08:00",
     "id": 37038,
-    "updated_at": "2026-12-02T20:03:48-08:00",
+    "updated_at": "2026-12-03T20:03:04-08:00",
     "user": "forgejo-actions"
    }
   ],
