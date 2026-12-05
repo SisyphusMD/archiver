@@ -15,11 +15,13 @@ import (
 // maintenanceCommand runs `archiver maintenance [exhaustive]`; ok is false for any other
 // command line, which gets the usage.
 func maintenanceCommand(args []string) (code int, ok bool) {
-	force := false
+	force, dry := false, false
 	switch {
 	case len(args) == 0:
 	case len(args) == 1 && args[0] == "exhaustive":
 		force = true
+	case len(args) == 1 && args[0] == "--dry-run":
+		dry = true
 	default:
 		return 0, false
 	}
@@ -32,6 +34,7 @@ func maintenanceCommand(args []string) (code int, ok bool) {
 		Hostname:        pipeline.Hostname(os.Getenv),
 		Duplicacy:       "duplicacy",
 		ForceExhaustive: force,
+		DryRun:          dry,
 		Stdout:          os.Stdout,
 		Stderr:          os.Stderr,
 		Signals:         sigs,

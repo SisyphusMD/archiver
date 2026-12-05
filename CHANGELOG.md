@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- **Calendar retention: `PRUNE_CALENDAR`** keeps the first revision of each week, month, half-year and year (Mondays, the 1st, Jan 1 and Jul 1) instead of revisions by age, with every revision for its daily span (#405, ADR 55). `archiver maintenance --dry-run` shows what the policy in force would delete, and deletes nothing. `PRUNE_KEEP` stays the default; setting both refuses to start.
 - issue-archive calls project-rules' shared workflow instead of carrying a copy of the job and script (#397).
 - The CI and AI review callers hand the owner's read-only `PROJECT_RULES_TOKEN` to the shared jobs, which will read the owner's private `.project-rules` manifest (SisyphusMD/project-rules#143).
 - CI and AI review call project-rules' shared workflows instead of carrying copies of the jobs (#394).

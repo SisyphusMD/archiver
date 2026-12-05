@@ -39,6 +39,7 @@ Boolean settings accept true/1/yes/on and false/0/no/off/empty, case-insensitive
 | `PRUNE_BACKUPS` | `true` | Whether maintenance prunes by PRUNE_KEEP. Turn off on a deployment sharing a storage another one maintains. |
 | `ROTATE_BACKUPS` |  | Old name of PRUNE_BACKUPS, still read when PRUNE_BACKUPS is unset. |
 | `PRUNE_KEEP` | `-keep 0:180 -keep 30:30 -keep 7:7 -keep 1:1` | Duplicacy retention: one revision a day for a week, a week for a month, a month for half a year, none older. |
+| `PRUNE_CALENDAR` |  | Calendar retention in place of PRUNE_KEEP (setting both refuses to start), such as `daily:7d weekly:1m monthly:6m halfyearly:2y yearly:forever`: every revision of the last 7 days, then the first revision of each week (Monday on), month, half-year (Jan 1, Jul 1) and year, for at least as long as its tier says, in TZ dates. Preview with `archiver maintenance --dry-run`. |
 | `PRUNE_EXHAUSTIVE_FREQUENCY` | `monthly` | How often the prune also removes chunks no revision references. One of `off`, `daily`, `weekly`, `monthly`. |
 | `CHECK_INTERVAL` |  | How often each secondary is checked (`12h`, `7d`); a target's own STORAGE_TARGET_N_CHECK_INTERVAL wins. Default: a day, a week for SFTP-like storages. |
 | `DEEP_CHECK_TIMEOUT` | `7d` | Time limit per deep check, including pauses. A week allows a full offsite read on a slow connection while bounding a stalled run. Timeout preserves verified chunks for the next scheduled attempt. |

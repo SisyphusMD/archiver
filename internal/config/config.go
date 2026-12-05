@@ -19,6 +19,7 @@ import (
 
 	"github.com/SisyphusMD/archiver/internal/checkin"
 	"github.com/SisyphusMD/archiver/internal/daemon"
+	"github.com/SisyphusMD/archiver/internal/localprune"
 )
 
 // Source is where configuration comes from. Tests supply their own.
@@ -85,6 +86,9 @@ type Config struct {
 	PruneBackups             bool
 	CheckBackups             bool
 	PruneKeep                string
+	PruneKeepSet             bool   // PRUNE_KEEP was given, not defaulted
+	PruneCalendar            string // PRUNE_CALENDAR: calendar retention in place of PRUNE_KEEP
+	TZ                       string // TZ: the zone of schedules and of PRUNE_CALENDAR's dates
 	PruneExhaustiveFrequency string
 	Threads                  string
 	CheckInterval            string // CHECK_INTERVAL: the default for every target
@@ -214,6 +218,9 @@ func Load(src Source, environ []string) (*Config, []string, error) {
 		NtfyNotifyOn:             strings.ToLower(src.Getenv("NTFY_NOTIFY_ON")),
 		PushoverNotifyOn:         strings.ToLower(src.Getenv("PUSHOVER_NOTIFY_ON")),
 		PruneKeep:                src.Getenv("PRUNE_KEEP"),
+		PruneKeepSet:             src.Getenv("PRUNE_KEEP") != "",
+		PruneCalendar:            src.Getenv("PRUNE_CALENDAR"),
+		TZ:                       src.Getenv("TZ"),
 		PruneExhaustiveFrequency: strings.ToLower(src.Getenv("PRUNE_EXHAUSTIVE_FREQUENCY")),
 		Threads:                  src.Getenv("DUPLICACY_THREADS"),
 		CheckInterval:            src.Getenv("CHECK_INTERVAL"),
@@ -384,6 +391,9 @@ func (c *Config) Validate(secretsDir string) error {
 	case "off", "daily", "weekly", "monthly":
 	default:
 		return fmt.Errorf("PRUNE_EXHAUSTIVE_FREQUENCY must be one of: off, daily, weekly, monthly (got '%s').", c.PruneExhaustiveFrequency)
+	}
+	if err := CheckRetention(c.PruneCalendar, c.PruneKeepSet, c.TZ); err != nil {
+		return err
 	}
 	if err := CheckPorts(c.MetricsPort, c.WebPort); err != nil {
 		return err
@@ -589,6 +599,45 @@ func (c *Config) ValidateStorage(secretsDir string) error {
 		return fmt.Errorf("STORAGE_PASSWORD must be at least 8 characters (a Duplicacy requirement); got %d.", len(c.StoragePassword))
 	}
 	return nil
+}
+
+// Retention names the retention policy in force, for logs.
+func (c *Config) Retention() string {
+	if c.PruneCalendar != "" {
+		return "PRUNE_CALENDAR=" + c.PruneCalendar
+	}
+	return "PRUNE_KEEP=" + c.PruneKeep
+}
+
+// CheckRetention refuses a PRUNE_CALENDAR that does not parse, one set beside PRUNE_KEEP
+// (which revisions survive two policies at once would be anyone's guess), and one whose TZ
+// is unknown: Go would quietly count its dates in UTC.
+func CheckRetention(calendar string, keepSet bool, tz string) error {
+	if calendar == "" {
+		return nil
+	}
+	if keepSet {
+		return fmt.Errorf("Set PRUNE_CALENDAR or PRUNE_KEEP, not both: they are two retention policies.")
+	}
+	if _, err := localprune.ParseCalendar(calendar); err != nil {
+		return fmt.Errorf("PRUNE_CALENDAR: %v.", err)
+	}
+	if _, err := CalendarZone(tz); err != nil {
+		return err
+	}
+	return nil
+}
+
+// CalendarZone is the zone PRUNE_CALENDAR counts dates in: TZ, or the local zone when unset.
+func CalendarZone(tz string) (*time.Location, error) {
+	if tz == "" {
+		return time.Local, nil
+	}
+	loc, err := time.LoadLocation(tz)
+	if err != nil {
+		return nil, fmt.Errorf("TZ '%s' is not a known time zone, and PRUNE_CALENDAR counts its dates in it.", tz)
+	}
+	return loc, nil
 }
 
 // ParseInterval reads an interval such as "7d", "12h" or "90m"; empty is zero (unset).

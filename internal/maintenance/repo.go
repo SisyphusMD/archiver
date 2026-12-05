@@ -95,6 +95,9 @@ func (r *Run) pubKey() string { return filepath.Join(r.Layout.Root, "keys", "pub
 func (r *Run) registrationID() string { return r.Hostname + "-archiver-maintenance" }
 
 func (r *Run) adopt(name string) error {
+	if r.DryRun {
+		return nil // a dry run prunes nothing, so it takes over no fossil collections
+	}
 	moved, err := adoptFossils(filepath.Join(r.repo, ".duplicacy"), name, r.urls[name], r.dirs)
 	if moved > 0 {
 		r.log.Message(logging.Info, name, fmt.Sprintf("Took over %d pending fossil collection(s) for %s from the service repositories.", moved, name))

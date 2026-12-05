@@ -718,6 +718,10 @@
       "pattern": "^$|^([Tt][Rr][Uu][Ee]|1|[Yy][Ee][Ss]|[Oo][Nn]|[Ff][Aa][Ll][Ss][Ee]|0|[Nn][Oo]|[Oo][Ff][Ff]|)$",
       "type": "string"
     },
+    "PRUNE_CALENDAR": {
+      "description": "Calendar retention in place of PRUNE_KEEP (setting both refuses to start), such as `daily:7d weekly:1m monthly:6m halfyearly:2y yearly:forever`: every revision of the last 7 days, then the first revision of each week (Monday on), month, half-year (Jan 1, Jul 1) and year, for at least as long as its tier says, in TZ dates. Preview with `archiver maintenance --dry-run`.",
+      "type": "string"
+    },
     "PRUNE_EXHAUSTIVE_FREQUENCY": {
       "anyOf": [
         {

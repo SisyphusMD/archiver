@@ -25,7 +25,25 @@ The two pipelines run concurrently and rely on Duplicacy's own lock-free design 
 
 **Format:** `-keep n:m` means keep 1 snapshot every `n` days if the snapshot is at least `m` days old.
 
-**Revisions in use are left for the next prune.** The primary's prune asks Duplicacy which revisions the policy deletes (`prune -dry-run`), leaves out any a copy worker is still copying or a restore is still reading, and deletes the rest. A revision left out costs only its space until the next maintenance run. The prune still runs alongside a backup, which Duplicacy is designed for.
+### Calendar retention
+
+`PRUNE_CALENDAR` pins retention to calendar dates instead of ages, so the revision kept for a week is Monday's and the one kept for a year is Jan 1's:
+
+```bash
+PRUNE_CALENDAR="daily:7d weekly:1m monthly:6m halfyearly:2y yearly:forever"
+```
+
+Each tier is a period and how long its anchors stay (`<n>d`, `<n>w`, `<n>m`, `<n>y` or `forever`); leave out any tier you do not want. `daily` keeps every revision of the days it covers, manual runs included. The others keep the first revision of each week (from Monday), month, half-year (from Jan 1 and Jul 1) or year: when the anchor night's backup failed, the next revision in that period stands in, and when it ran twice, the first stays. A tier keeps a period's anchor while any part of the period is inside its span, so a span is a minimum. Dates are in `TZ`. Each snapshot ID's newest revision always stays.
+
+`PRUNE_CALENDAR` replaces `PRUNE_KEEP`; setting both refuses to start. Switching from an age-based history needs no migration: each period keeps the earliest revision the old policy left in it. Before switching, preview what the first calendar prune would delete:
+
+```bash
+docker exec -e PRUNE_CALENDAR="daily:7d weekly:1m monthly:6m halfyearly:2y yearly:forever" -e PRUNE_KEEP= archiver archiver maintenance --dry-run
+```
+
+`archiver maintenance --dry-run` takes the maintenance lock, lists each existing storage maintenance prunes from a repository of its own, prints what the policy in force (calendar or `PRUNE_KEEP`, which then must be plain `-keep n:m` pairs) would delete, and checks, creates, deletes and records nothing. An unknown `TZ` refuses a calendar rather than counting its dates in UTC. Copy workers mirror the primary's deletions onto the secondaries, so a switch that deletes more than half of an ID's revisions there waits for `archiver mirror --allow-large`.
+
+**Revisions in use are left for the next prune.** The primary's prune asks which revisions the policy deletes (Duplicacy's `prune -dry-run` under `PRUNE_KEEP`, or Archiver's calendar under `PRUNE_CALENDAR`), leaves out any a copy worker is still copying or a restore is still reading, and deletes the rest. A revision left out costs only its space until the next maintenance run. The prune still runs alongside a backup, which Duplicacy is designed for.
 
 ### Exhaustive prune frequency
 

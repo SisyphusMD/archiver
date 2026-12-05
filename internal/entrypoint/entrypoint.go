@@ -143,6 +143,9 @@ func (e *Env) Warnings() (fatal string, warnings []string) {
 	if e.Getenv("CRON_SCHEDULE") != "" {
 		return "CRON_SCHEDULE was renamed to BACKUP_SCHEDULE. Rename the environment variable and restart.", nil
 	}
+	if err := config.CheckRetention(e.Getenv("PRUNE_CALENDAR"), e.Getenv("PRUNE_KEEP") != "", e.Getenv("TZ")); err != nil {
+		return err.Error() + " Fix the setting and restart.", nil
+	}
 	if e.Getenv("ROTATE_BACKUPS") != "" {
 		warnings = append(warnings, "WARNING: ROTATE_BACKUPS is deprecated; rename it to PRUNE_BACKUPS (still honored for now).")
 	}
