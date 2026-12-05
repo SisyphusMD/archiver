@@ -11,7 +11,7 @@ import (
 // A test holds it to the usage line, so a new command cannot miss its completion.
 var completions = map[string][]string{
 	"backup":           {"--detach"},
-	"maintenance":      {"exhaustive"},
+	"maintenance":      {"exhaustive", "--dry-run"},
 	"drill":            nil,
 	"deep-check":       nil,
 	"kit-drill":        nil,

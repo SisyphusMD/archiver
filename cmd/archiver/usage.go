@@ -11,7 +11,7 @@ import (
 const usageText = `Usage: archiver {backup|maintenance|drill|deep-check|kit-drill|doctor|notify test|recover|stop|pause|resume|logs|status [--json]|health --backups|migrate hooks|mirror|forget|recovery-kit|envelope|restore|auto-restore|auto-restore-all|snapshot-exists|init|healthcheck|completion|help}
 Note:
   backup runs the backup pipeline (hooks -> backup -> copies); add --detach to run it in the background.
-  maintenance runs per-storage check + prune now (normally scheduled via MAINTENANCE_SCHEDULE); 'maintenance exhaustive' forces the full-listing prune.
+  maintenance runs per-storage check + prune now (normally scheduled via MAINTENANCE_SCHEDULE); 'maintenance exhaustive' forces the full-listing prune; 'maintenance --dry-run' shows what each prune would delete, and deletes nothing.
   recover KIT [--yes] [--hook] [--out DIR] rebuilds keys, secrets and configuration from a downloaded recovery kit on a fresh host and restores every service.
   doctor [--notify] checks configuration, secrets, storages (read-only), the container and how current backups, copies, the kit and drills are; --notify also sends a test notification.
   status --json prints everything status shows, and backup health, as JSON.
@@ -119,7 +119,7 @@ func usage(args []string) int {
 	case "recovery-kit":
 		fmt.Println("'recovery-kit' takes at most one argument: force.")
 	case "maintenance":
-		fmt.Println("'maintenance' takes at most one argument: exhaustive.")
+		fmt.Println("'maintenance' takes at most one argument: exhaustive or --dry-run.")
 	case "health":
 		fmt.Println("'health' takes one argument: --backups.")
 	case "notify":

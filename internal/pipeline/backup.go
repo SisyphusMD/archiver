@@ -331,8 +331,8 @@ func (b *Backup) verifyConfig() ([]string, bool) {
 	if c.Pushover() {
 		b.log.Message(logging.Info, "", fmt.Sprintf("All required %s settings are set.", c.NotificationService))
 	}
-	b.log.Message(logging.Info, "", fmt.Sprintf("Maintenance settings: CHECK_BACKUPS=%t, PRUNE_BACKUPS=%t, PRUNE_KEEP=%s, PRUNE_EXHAUSTIVE_FREQUENCY=%s.",
-		c.CheckBackups, c.PruneBackups, c.PruneKeep, c.PruneExhaustiveFrequency))
+	b.log.Message(logging.Info, "", fmt.Sprintf("Maintenance settings: CHECK_BACKUPS=%t, PRUNE_BACKUPS=%t, %s, PRUNE_EXHAUSTIVE_FREQUENCY=%s.",
+		c.CheckBackups, c.PruneBackups, c.Retention(), c.PruneExhaustiveFrequency))
 	for _, u := range unmatched {
 		b.log.Message(logging.Error, "", fmt.Sprintf("SERVICE_DIRECTORIES entry '%s' matches no directory, so nothing there is backed up. Fix the path or the volume mount.", u))
 	}

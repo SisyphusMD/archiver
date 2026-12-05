@@ -92,6 +92,21 @@ func TestWarnings(t *testing.T) {
 	if fatal, _ := env(t, map[string]string{"CRON_SCHEDULE": "x"}).Warnings(); !strings.Contains(fatal, "renamed to BACKUP_SCHEDULE") {
 		t.Fatalf("CRON_SCHEDULE: %q", fatal)
 	}
+	for _, tc := range []struct {
+		env  map[string]string
+		want string
+	}{
+		{map[string]string{"PRUNE_CALENDAR": "weekly:1"}, "PRUNE_CALENDAR: "},
+		{map[string]string{"PRUNE_CALENDAR": "weekly:1m", "PRUNE_KEEP": "-keep 0:9"}, "Set PRUNE_CALENDAR or PRUNE_KEEP, not both"},
+		{map[string]string{"PRUNE_CALENDAR": "weekly:1m", "TZ": "Mars/Olympus"}, "not a known time zone"},
+	} {
+		if fatal, _ := env(t, tc.env).Warnings(); !strings.Contains(fatal, tc.want) {
+			t.Fatalf("%v: %q", tc.env, fatal)
+		}
+	}
+	if fatal, _ := env(t, map[string]string{"PRUNE_CALENDAR": "weekly:1m"}).Warnings(); fatal != "" {
+		t.Fatalf("a valid calendar: %q", fatal)
+	}
 	_, w := env(t, map[string]string{"BACKUP_SCHEDULE": "x", "ROTATE_BACKUPS": "true"}).Warnings()
 	if len(w) != 3 || !strings.Contains(w[0], "ROTATE_BACKUPS is deprecated") || !strings.Contains(w[1], "MAINTENANCE_SCHEDULE is not set") {
 		t.Fatalf("%q", w)

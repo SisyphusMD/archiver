@@ -459,6 +459,10 @@ jobs:
         run: |
           docker run -i --rm --hostname pu-host --cap-drop ALL --cap-add DAC_OVERRIDE \
             --entrypoint bash roundtrip:local -s < tests/integration/prune-in-use.sh
+      - name: Calendar retention prunes each period's first revision only (#405)
+        run: |
+          docker run -i --rm --hostname pc-host --cap-drop ALL --cap-add DAC_OVERRIDE \
+            --entrypoint bash roundtrip:local -s < tests/integration/prune-calendar.sh
       - name: Break-glass envelope and kit extras
         run: |
           docker run -i --rm --hostname ev-host --cap-drop ALL --cap-add DAC_OVERRIDE \

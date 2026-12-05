@@ -43,7 +43,9 @@ type Run struct {
 	Hostname        string
 	Duplicacy       string // the duplicacy binary
 	ForceExhaustive bool
-	Stdout, Stderr  io.Writer
+	// DryRun says what each prune would delete, and checks, deletes and records nothing.
+	DryRun         bool
+	Stdout, Stderr io.Writer
 	// Signals ends the run as a stop does (SIGTERM, SIGINT).
 	Signals <-chan os.Signal
 	Now     func() time.Time
@@ -67,7 +69,7 @@ type Run struct {
 func (r *Run) Execute() int {
 	code := r.execute()
 	// A run that ended early with errors, before its summary, is still one notification.
-	if !r.reported && r.log.Reportable() > 0 {
+	if !r.DryRun && !r.reported && r.log.Reportable() > 0 {
 		r.notify.Raise("maintenance", notify.Failure, "Maintenance Failed", r.log.Summary())
 	}
 	return code
@@ -81,6 +83,9 @@ func (r *Run) execute() int {
 		return 1
 	}
 	r.cfg = cfg
+	if r.DryRun {
+		return r.preview()
+	}
 	r.notify = notify.FromConfig(cfg, r.Hostname, func(failed bool, msg string) {
 		level := logging.Info
 		if failed {
@@ -121,8 +126,8 @@ func (r *Run) execute() int {
 		_ = r.lock.Record("failed")
 		return 1
 	}
-	r.log.Message(logging.Info, "", fmt.Sprintf("Maintenance settings: CHECK_BACKUPS=%t, PRUNE_BACKUPS=%t, PRUNE_KEEP=%s, PRUNE_EXHAUSTIVE_FREQUENCY=%s.",
-		cfg.CheckBackups, cfg.PruneBackups, cfg.PruneKeep, cfg.PruneExhaustiveFrequency))
+	r.log.Message(logging.Info, "", fmt.Sprintf("Maintenance settings: CHECK_BACKUPS=%t, PRUNE_BACKUPS=%t, %s, PRUNE_EXHAUSTIVE_FREQUENCY=%s.",
+		cfg.CheckBackups, cfg.PruneBackups, cfg.Retention(), cfg.PruneExhaustiveFrequency))
 	if r.ForceExhaustive && !cfg.PruneBackups {
 		r.log.Message(logging.Warning, "", "'exhaustive' requested but PRUNE_BACKUPS is false; no prune (exhaustive or otherwise) will run.")
 	}
@@ -137,6 +142,92 @@ func (r *Run) execute() int {
 		return 1
 	}
 	return 0
+}
+
+// preview is `maintenance --dry-run`: what each storage a run would prune would lose. It
+// registers only storages that exist, in a repository of its own, takes over no fossil
+// collections, and checks, deletes, records and notifies nothing. Its lines go to their own
+// log, printed when it ends.
+func (r *Run) preview() int {
+	r.log = &logging.Log{Dir: r.Layout.LogDir(), Basename: "maintenance-dry-run"}
+	_ = os.Remove(r.log.Path())
+	defer func() {
+		if b, err := os.ReadFile(r.log.Path()); err == nil {
+			_, _ = r.Stdout.Write(b)
+		}
+	}()
+	if err := r.cfg.Validate(r.Source.SecretsDir); err != nil {
+		r.log.Message(logging.Error, "", err.Error())
+		return 1
+	}
+	if !r.cfg.PruneBackups {
+		r.log.Message(logging.Info, "", "PRUNE_BACKUPS is false: maintenance prunes nothing.")
+		return 0
+	}
+	lock, _, err := runlock.Acquire(r.Layout.MaintenanceLock(), r.stopFlag(), "maintenance", "dry-run")
+	if err != nil {
+		r.log.Message(logging.Error, "", "Cannot take the maintenance lock (is maintenance running?): "+err.Error())
+		return 1
+	}
+	r.lock = lock
+	defer lock.Release()
+	policy := "PRUNE_KEEP=" + r.cfg.PruneKeep
+	if r.cfg.PruneCalendar != "" {
+		policy = "PRUNE_CALENDAR=" + r.cfg.PruneCalendar
+	}
+	r.log.Message(logging.Info, "", "Dry run under "+policy+": nothing is deleted.")
+	r.env = r.cfg.DuplicacyEnviron(r.Environ, r.Layout.SSHPrivateKey())
+	r.dirs, _ = config.ExpandServiceDirectories(r.cfg.ServiceDirectories)
+	r.repo = RepoDir(r.Layout.LogDir()) + "-dry-run"
+	last := len(r.cfg.Targets)
+	if r.workers(daemon.CmdWorkers) {
+		last = 1
+		r.log.Message(logging.Info, "", "Copy workers mirror the primary's prune onto the secondaries; `archiver mirror --dry-run` shows those.")
+	}
+	for i := 0; i < last; i++ {
+		name := r.cfg.Targets[i].StorageName()
+		err := r.existing(r.cfg.Targets[i])
+		if err == nil {
+			register := r.prepare
+			if i > 0 {
+				register = func(ctx context.Context) error { return r.addSecondary(ctx, i) }
+			}
+			var stopped bool
+			if stopped, err = r.watched(register); stopped {
+				err = errStopped
+			}
+		}
+		if err != nil {
+			r.log.Message(logging.Error, name, fmt.Sprintf("Cannot plan %s: %v", name, err))
+			if i == 0 {
+				break // the others are registered through the primary
+			}
+			continue
+		}
+		if !r.storage(i) {
+			break
+		}
+	}
+	if r.log.Errors() > 0 || r.stopRequested() {
+		return 1
+	}
+	return 0
+}
+
+// existing is a probe that also refuses a storage with no config yet, which registering
+// would create.
+func (r *Run) existing(t config.Target) error {
+	if r.Probe != nil {
+		return r.Probe(t)
+	}
+	stopped, err := r.watched(func(ctx context.Context) error {
+		_, err := kit.Probe(ctx, r.Layout, t, true)
+		return err
+	})
+	if stopped {
+		return errStopped
+	}
+	return err
 }
 
 func (r *Run) stopFlag() string {
@@ -309,7 +400,7 @@ func (r *Run) storage(i int) bool {
 	name := t.StorageName()
 	state := readState(r.Layout.MaintenanceState())
 
-	if r.cfg.CheckBackups {
+	if r.cfg.CheckBackups && !r.DryRun {
 		_ = r.lock.SetStage("storage:"+name, "check")
 		began := r.Now()
 		// -persist carries on past damage, so every damaged revision is named, not the first.
@@ -348,7 +439,20 @@ func (r *Run) storage(i int) bool {
 		r.log.Message(logging.Error, name, fmt.Sprintf("Storage %s cannot be reached (%v); its prune is skipped this run.", name, err))
 		return true
 	}
-	exhaustive := r.exhaustiveDue(state, name)
+	var calendar localprune.Calendar
+	var zone *time.Location
+	if r.cfg.PruneCalendar != "" {
+		// Refused at load already; one that fails here must still never prune.
+		var err error
+		if calendar, err = localprune.ParseCalendar(r.cfg.PruneCalendar); err == nil {
+			zone, err = config.CalendarZone(r.cfg.TZ)
+		}
+		if err != nil {
+			r.log.Message(logging.Error, name, "PRUNE_CALENDAR: "+err.Error())
+			return true
+		}
+	}
+	exhaustive := r.exhaustiveDue(state, name) && !r.DryRun
 	if exhaustive {
 		r.log.Message(logging.Info, name, fmt.Sprintf("Exhaustive prune due for %s (frequency: %s).", name, r.cfg.PruneExhaustiveFrequency))
 	}
@@ -356,7 +460,7 @@ func (r *Run) storage(i int) bool {
 	began := r.Now()
 	var before map[string]bool
 	listed := false
-	if i == 0 {
+	if i == 0 && !r.DryRun {
 		before, listed = r.revisions(name)
 	}
 	if r.stopRequested() {
@@ -384,8 +488,9 @@ func (r *Run) storage(i int) bool {
 	}()
 	out := r.log.Writer(logging.Info, name)
 	err := localprune.Run(ctx, localprune.Options{
-		Bin: r.Duplicacy, Storage: name, Keep: strings.Fields(r.cfg.PruneKeep), Threads: r.cfg.Threads,
+		Bin: r.Duplicacy, Storage: name, Keep: strings.Fields(r.cfg.PruneKeep), Calendar: calendar, Zone: zone, Threads: r.cfg.Threads,
 		Exhaustive: exhaustive, InUseDir: r.Layout.InUseDir(), Out: out, Dir: r.repo, Env: r.env,
+		Now: r.Now(), DryRun: r.DryRun,
 	})
 	out.Close()
 	stopped := ctx.Err() != nil
@@ -400,6 +505,9 @@ func (r *Run) storage(i int) bool {
 	}
 	if failed {
 		r.log.Message(logging.Error, name, "Prune failed for "+name+" storage. Review the Duplicacy logs for details.")
+		return true
+	}
+	if r.DryRun {
 		return true
 	}
 	now := r.Now().Unix()

@@ -293,3 +293,90 @@ esac
 		})
 	}
 }
+
+// Under PRUNE_CALENDAR the plan comes from the revisions' start times, listed with TZ=UTC
+// (the fake lists nothing otherwise), never from duplicacy's -keep dry run; revisions in use
+// still wait. A dry run lists and says what would go, and deletes and records nothing.
+func TestCalendarPrune(t *testing.T) {
+	for _, dry := range []bool{false, true} {
+		t.Run(map[bool]string{false: "prune", true: "dry-run"}[dry], func(t *testing.T) {
+			root := t.TempDir()
+			l := layout.Layout{Root: root, Lock: filepath.Join(root, "locks")}
+			for _, dir := range []string{l.Lock, l.LogDir()} {
+				if err := os.MkdirAll(dir, 0o700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			lock, _, err := runlock.Acquire(l.MaintenanceLock(), filepath.Join(l.Lock, "stop"), "maintenance", "prune")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer lock.Release()
+			hold, err := inuse.Hold(l.InUseDir(), "restore", []inuse.Revision{{Storage: "second", ID: "host-app", Rev: 1}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer hold.Release()
+			calls := filepath.Join(root, "calls")
+			bin := filepath.Join(root, "duplicacy")
+			script := `#!/bin/sh
+printf '%s\n' "$*" >> "$CALLS"
+case " $* " in
+  *" list "*)
+    [ "$TZ" = UTC ] || exit 0
+    echo 'Snapshot host-app revision 1 created at 2026-01-01 03:00 -hash'
+    echo 'Snapshot host-app revision 2 created at 2026-01-02 03:00 -hash'
+    echo 'Snapshot host-app revision 3 created at 2026-01-03 03:00 -hash'
+    echo 'Snapshot host-other revision 1 created at 2026-01-01 03:00 -hash'
+    ;;
+  *" -dry-run "*)
+    echo 'Deleting snapshot host-app at revision 3'
+    ;;
+esac
+`
+			if err := os.WriteFile(bin, []byte(script), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			var out strings.Builder
+			r := &Run{Layout: l, Duplicacy: bin, ForceExhaustive: true, DryRun: dry,
+				cfg: &config.Config{Targets: []config.Target{{Name: "local"}, {Name: "second"}}, PruneBackups: true, CheckBackups: true,
+					PruneKeep: "-keep 0:1", PruneCalendar: "daily:1d", Threads: "1"},
+				lock: lock, log: &logging.Log{Dir: l.LogDir(), Basename: "maintenance", Stdout: &out},
+				repo: root, env: append(os.Environ(), "CALLS="+calls, "TZ=America/Los_Angeles"),
+				Now:   func() time.Time { return time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC) },
+				Probe: func(config.Target) error { return nil },
+			}
+			if !r.storage(1) || r.log.Errors() != 0 {
+				t.Fatalf("prune failed:\n%s", out.String())
+			}
+			b, err := os.ReadFile(calls)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "-no-script list -a -storage second\n"
+			if !dry {
+				want = "-no-script check -all -storage second -fossils -resurrect -stats -persist -threads 1\n" + want +
+					"-no-script prune -id host-app -storage second -threads 1 -r 2\n" +
+					"-no-script prune -all -storage second -threads 1 -exhaustive\n"
+			}
+			if string(b) != want {
+				t.Fatalf("calls:\n%s\nwant:\n%s", b, want)
+			}
+			logged, _ := os.ReadFile(r.log.Path())
+			if !strings.Contains(string(logged), "Leaving revisions 1 of host-app for the next prune") {
+				t.Fatalf("held revision not reported:\n%s", logged)
+			}
+			s := readState(l.MaintenanceState())
+			if dry {
+				if !strings.Contains(string(logged), "Would delete revisions 2 of host-app.") {
+					t.Fatalf("dry run did not say what would go:\n%s", logged)
+				}
+				if s.get("second", fieldPrune) != 0 || s.get("second", fieldCheck) != 0 {
+					t.Fatal("a dry run recorded maintenance state")
+				}
+			} else if s.get("second", fieldPrune) == 0 {
+				t.Fatal("successful prune not recorded")
+			}
+		})
+	}
+}

@@ -1,6 +1,6 @@
 // Package localprune prunes the primary storage under its retention policy while leaving out
-// revisions a running copy or restore still needs (ADR 19). Duplicacy's own dry run decides
-// what the policy deletes; nothing here reimplements retention.
+// revisions a running copy or restore still needs (ADR 19). Under PRUNE_KEEP, Duplicacy's own
+// dry run decides what the policy deletes; under PRUNE_CALENDAR, Calendar does (ADR 55).
 package localprune
 
 import (

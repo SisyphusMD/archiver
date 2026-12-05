@@ -53,6 +53,7 @@ archiver backup            # Run the backup pipeline now (synchronous, exit code
 archiver backup --detach   # Run it in the background (follow with 'archiver logs')
 archiver maintenance       # Run per-storage check + prune now (synchronous)
 archiver maintenance exhaustive  # Same, forcing the full-listing exhaustive prune
+archiver maintenance --dry-run   # What each prune would delete under the policy in force; deletes nothing
 archiver kit-drill [STORAGE]  # Rehearse envelope recovery from offsite kits (recovery.md, "Kit drills")
 archiver drill [SERVICE] [STORAGE]  # Run a restore drill now (maintenance.md, "Restore drills")
 archiver doctor [--notify]  # Check everything read-only (maintenance.md, "Checking a deployment"); --notify sends a test

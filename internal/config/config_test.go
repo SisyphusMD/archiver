@@ -159,6 +159,13 @@ func TestTargetsAndDefaults(t *testing.T) {
 	if c.PruneKeep != "-keep 0:180 -keep 30:30 -keep 7:7 -keep 1:1" || c.PruneExhaustiveFrequency != "monthly" || c.Threads != "4" {
 		t.Errorf("defaults: %q %q %q", c.PruneKeep, c.PruneExhaustiveFrequency, c.Threads)
 	}
+	if c.PruneCalendar != "" || c.PruneKeepSet {
+		t.Errorf("calendar defaults: %q %v", c.PruneCalendar, c.PruneKeepSet)
+	}
+	c, _ = mustLoad(t, map[string]string{"PRUNE_CALENDAR": "daily:7d yearly:forever", "PRUNE_KEEP": "-keep 0:9"}, nil)
+	if c.PruneCalendar != "daily:7d yearly:forever" || !c.PruneKeepSet || c.PruneKeep != "-keep 0:9" {
+		t.Errorf("calendar: %q %v %q", c.PruneCalendar, c.PruneKeepSet, c.PruneKeep)
+	}
 	c, _ = mustLoad(t, map[string]string{"PRUNE_BACKUPS": "True", "ROTATE_BACKUPS": "false", "CHECK_BACKUPS": "no"}, nil)
 	if !c.PruneBackups || c.CheckBackups {
 		t.Errorf("PRUNE_BACKUPS must win over ROTATE_BACKUPS, and CHECK_BACKUPS=no disables checks: %v %v", c.PruneBackups, c.CheckBackups)
@@ -201,6 +208,10 @@ func TestValidate(t *testing.T) {
 		{"short password", func(c *Config) { c.StoragePassword = "seven77" }, "STORAGE_PASSWORD must be at least 8 characters (a Duplicacy requirement); got 7."},
 		{"pushover", func(c *Config) { c.NotificationService = "PushOver"; c.PushoverUserKey = "u" }, "Notification service is set to PushOver, but PUSHOVER_API_TOKEN is not set"},
 		{"frequency", func(c *Config) { c.PruneExhaustiveFrequency = "hourly" }, "PRUNE_EXHAUSTIVE_FREQUENCY must be one of"},
+		{"calendar", func(c *Config) { c.PruneCalendar = "hourly:1d" }, "PRUNE_CALENDAR: "},
+		{"empty calendar", func(c *Config) { c.PruneCalendar = "  " }, "PRUNE_CALENDAR: no tiers"},
+		{"calendar zone", func(c *Config) { c.PruneCalendar = "daily:7d"; c.TZ = "Mars/Olympus" }, "TZ 'Mars/Olympus' is not a known time zone"},
+		{"calendar and keep", func(c *Config) { c.PruneCalendar = "daily:7d"; c.PruneKeepSet = true }, "Set PRUNE_CALENDAR or PRUNE_KEEP, not both"},
 		{"relative hooks dir", func(c *Config) { c.HooksDir = "hooks" }, "HOOKS_DIR must be an absolute path"},
 		{"missing hooks dir", func(c *Config) { c.HooksDir = "/nonexistent-hooks" }, "HOOKS_DIR '/nonexistent-hooks' is not a directory"},
 		{"newline in a setting", func(c *Config) {
