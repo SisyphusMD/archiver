@@ -10,8 +10,10 @@ on:
   pull_request:
     branches: [main, 'release/**']
 
+# Every release tag shares one group: the publish job decides which release owns a rolling
+# alias, and two tags publishing at once could each move it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/tags/v') && 'release' || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -82,6 +84,8 @@ jobs:
           BATS_IMAGE=bats/bats:1.14.0@sha256:5322b877351fda0cc435de8c6116de7d0a2ec79d7c680132a0ef329a633bc66f
           tar -c . | docker run --rm -i --entrypoint sh "$BATS_IMAGE" -c \
             'apk add --no-cache git >/dev/null && mkdir /w && cd /w && tar -x && bats --print-output-on-failure tests'
+      - name: Test that a publish rerun never rebuilds a published version
+        run: python3 -m unittest discover -s tests -p test_published_release.py
 
   pr-validate:
     name: PR build & smoke test
@@ -383,6 +387,22 @@ jobs:
           username: cody
           password: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
 
+      # A rerun is still a tag push. Building again would give a published version a second
+      # digest, so a rerun only repairs rolling aliases and finishes the mirrors.
+      - name: Find what this release may publish
+        id: plan
+        env:
+          # Not github.server_url: some runners see Forgejo over plain HTTP.
+          FORGEJO_URL: https://forgejo.bryantserver.com
+          REGISTRY_REPOSITORY: ${{ env.IMAGE_NAME }}
+          REGISTRY_USER: cody
+          REGISTRY_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
+          TAG: ${{ github.ref_name }}
+          SOURCE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 -I .forgejo/scripts/published-release.py "${TAG#v}" "" "$SOURCE" | tee -a "$GITHUB_OUTPUT"
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -408,6 +428,7 @@ jobs:
       # Cache miss on first build of a new minor is non-fatal — buildkit
       # logs a warning and proceeds with a full build.
       - name: Build (multi-arch, OCI archive output)
+        if: steps.plan.outputs.digest == ''
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
           context: .
@@ -434,17 +455,44 @@ jobs:
       # `docker cp` — it streams over the docker socket and named volumes
       # don't require host path translation.
       - name: Push to cluster Forgejo via skopeo (per tag)
+        id: push
         env:
           DST_CREDS: cody:${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
-          META_TAGS: ${{ steps.meta.outputs.tags }}
           IMAGE_TAR: ${{ github.workspace }}/image.tar
+          REPO: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}
+          # The plan again, not metadata-action: a rolling alias moves only to the newest
+          # release, and a rerun re-points only aliases that do not already name it.
+          FORGEJO_URL: https://forgejo.bryantserver.com
+          REGISTRY_REPOSITORY: ${{ env.IMAGE_NAME }}
+          REGISTRY_USER: cody
+          REGISTRY_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
+          TAG: ${{ github.ref_name }}
+          SOURCE: ${{ github.sha }}
+          EXISTING: ${{ steps.plan.outputs.digest }}
         run: |
           set -euo pipefail
+          plan=$(python3 -I .forgejo/scripts/published-release.py "${TAG#v}" "" "$SOURCE")
+          [ "$(sed -n 's/^digest=//p' <<< "$plan")" = "$EXISTING" ] \
+            || { echo "::error::${TAG#v} was published by another run while this one built"; exit 1; }
+          # The mirror follows this plan, not the one taken before the build.
+          sed -n '/^owned=/p' <<< "$plan" >> "$GITHUB_OUTPUT"
+          read -ra tags <<< "$(sed -n 's/^tags=//p' <<< "$plan")"
           # Pulled through the NAS zot mirror, which keeps every quay.io/skopeo digest it has
           # served (nas services/image-mirror retention). quay garbage-collects a tag's old
           # digest when it re-pushes the tag, so a direct pin 404s before Renovate bumps it.
           # renovate: datasource=docker depName=quay.io/skopeo/stable
           SKOPEO_IMAGE=image-mirror.lan.bryantserver.com/quay.io/skopeo/stable:v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56
+
+          if [ -n "$EXISTING" ]; then
+            echo "${TAG#v} is already published as $EXISTING; not rebuilding it."
+            for tag in "${tags[@]}"; do
+              docker run --rm -e DST_CREDS "$SKOPEO_IMAGE" \
+                copy --all --preserve-digests \
+                  --src-creds "$DST_CREDS" --dest-creds "$DST_CREDS" \
+                  "docker://${REPO}@${EXISTING}" "docker://${REPO}:${tag}"
+            done
+            exit 0
+          fi
 
           docker volume create skopeo-stage >/dev/null
           trap 'docker volume rm -f skopeo-stage >/dev/null 2>&1' EXIT
@@ -453,8 +501,7 @@ jobs:
           docker cp "${IMAGE_TAR}" "${STAGE}:/data/image.tar"
           docker rm "${STAGE}" >/dev/null
 
-          while IFS= read -r dst; do
-            [ -z "$dst" ] && continue
+          for tag in "${tags[@]}"; do
             docker run --rm \
               -v skopeo-stage:/data \
               -e DST_CREDS \
@@ -463,8 +510,8 @@ jobs:
                 --dest-tls-verify=false \
                 --dest-creds "$DST_CREDS" \
                 oci-archive:/data/image.tar \
-                "docker://${dst}"
-          done <<< "$META_TAGS"
+                "docker://${REPO}:${tag}"
+          done
 
       # Full repo sync, not per-tag copy. NAS is the canonical mirror of the
       # cluster registry — DR depends on it being complete. `skopeo sync` walks
@@ -494,7 +541,7 @@ jobs:
               "$SRC" "$DST_NAMESPACE"
 
       # GHCR mirror via per-tag `skopeo copy`. `skopeo sync` would also work
-      # but copy is per-tag explicit, matching the meta-action tag list and
+      # but copy is per-tag explicit, limited to the tags this release owns and
       # keeping the GHCR namespace from accumulating any drift from other
       # tags that might end up on cluster Forgejo (e.g. historical short
       # SHAs from prior workflows). For a public mirror, less surface area
@@ -505,23 +552,27 @@ jobs:
         env:
           SRC_CREDS: cody:${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
           DST_CREDS: ${{ github.repository_owner }}:${{ secrets.GH_REGISTRY_PUSH_PAT }}
-          META_TAGS: ${{ steps.meta.outputs.tags }}
+          REPO: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}
+          # Only what this release owns: an alias a newer release holds is that release's to mirror.
+          OWNED_FROM: the push step
+          OWNED: ${{ steps.push.outputs.owned }}
         run: |
           set -euo pipefail
           # renovate: datasource=docker depName=quay.io/skopeo/stable
           SKOPEO_IMAGE=image-mirror.lan.bryantserver.com/quay.io/skopeo/stable:v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56
-          while IFS= read -r src; do
-            [ -z "$src" ] && continue
-            dst="${src/forgejo.bryantserver.com/ghcr.io}"
+          [ -n "$OWNED" ] || { echo "::error::${OWNED_FROM} exported no owned tags"; exit 1; }
+          read -ra owned <<< "$OWNED"
+          version="${owned[0]}"
+          for tag in "${owned[@]}"; do
             docker run --rm \
               -e SRC_CREDS -e DST_CREDS \
               "$SKOPEO_IMAGE" \
-              copy --all \
+              copy --all --preserve-digests \
                 --src-tls-verify=false \
                 --src-creds "$SRC_CREDS" \
                 --dest-creds "$DST_CREDS" \
-                "docker://${src}" "docker://${dst}"
-          done <<< "$META_TAGS"
+                "docker://${REPO}:${version}" "docker://${REPO/forgejo.bryantserver.com/ghcr.io}:${tag}"
+          done
 
       # Surface mirror failures as warnings only; do NOT exit 1 here. Failing
       # this job would skip create-release via `needs:`, blocking the very
