@@ -100,7 +100,7 @@ class Forge:
             request.add_header("Authorization", f"token {self.token}")
             entries = json.loads(self._open(request)[1])
             if not isinstance(entries, list):
-                raise RuntimeError("package inventory is not a list")
+                raise TypeError("package inventory is not a list")
             if not entries:
                 return tags
             tags.update(entry["version"] for entry in entries if entry.get("name") == self.name)

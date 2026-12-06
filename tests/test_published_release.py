@@ -120,7 +120,7 @@ class WorkflowTest(unittest.TestCase):
 
     def step(self, name):
         match = re.search(r"\n      - name: " + re.escape(name) + r"\n(.*?)(?=\n      - |\n  [a-z-]+:\n)",
-                          self.text, re.S)
+                          self.text, re.DOTALL)
         self.assertIsNotNone(match, name)
         return match.start(), match.group(1)
 
