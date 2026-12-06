@@ -10,8 +10,10 @@ on:
   pull_request:
     branches: [main, 'release/**']
 
+# Every release tag shares one group: the publish job decides which release owns a rolling
+# alias, and two tags publishing at once could each move it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/tags/v') && 'release' || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -105,6 +107,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test the release promotion and channel verification
         run: python3 -m unittest discover -s tests -p test_release_promotion.py
+      - name: Test that a publish rerun never rebuilds a published version
+        run: python3 -m unittest discover -s tests -p test_published_release.py
       - name: Run unit tests
         # git is added because tests/next_version.bats builds throwaway repos. The tree is
         # piped in: runner workspace bind mounts land empty in sibling containers.
@@ -696,6 +700,23 @@ jobs:
           username: cody
           password: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
 
+      # A rerun is still a tag push. Building again would give a published version a second
+      # digest, so a rerun only finishes the steps after tagging and repairs rolling aliases.
+      - name: Find what this release may publish
+        id: plan
+        env:
+          # Not github.server_url: some runners see Forgejo over plain HTTP.
+          FORGEJO_URL: https://forgejo.bryantserver.com
+          REGISTRY_REPOSITORY: ${{ env.IMAGE_NAME }}
+          REGISTRY_USER: cody
+          REGISTRY_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
+          TAG: ${{ github.ref_name }}
+          SUFFIX: ${{ matrix.variant == 'slim' && '-slim' || '' }}
+          SOURCE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 -I .forgejo/scripts/published-release.py "${TAG#v}" "$SUFFIX" "$SOURCE" | tee -a "$GITHUB_OUTPUT"
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -723,6 +744,7 @@ jobs:
       # logs a warning and proceeds with a full build.
       - name: Build (multi-arch, OCI archive output)
         id: build
+        if: steps.plan.outputs.digest == ''
         # ADR 40: attestations never fail a release: without them, the next step builds again.
         continue-on-error: true
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -792,6 +814,7 @@ jobs:
       # signed (ADR 40), so no release tag ever names an unsigned image.
       - name: Push the candidate to cluster Forgejo via skopeo
         id: push
+        if: steps.plan.outputs.digest == ''
         env:
           REGISTRY_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
           META_TAGS: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:release-candidate${{ matrix.variant == 'slim' && '-slim' || '' }}
@@ -832,19 +855,23 @@ jobs:
 
       # ADR 40: the release is signed before it is mirrored or announced. A failed signature
       # fails this job, so the mirrors and the release notes never carry an unsigned image.
+      # A rerun signs nothing: it verifies the signature the published digest already has.
       # No transparency log: the signature lives beside the image in the registry, and
       # cosign.pub in the repository verifies it.
-      - name: Sign the release (cosign)
+      - name: Sign the release, or verify the published one (cosign)
         id: sign
         env:
           REGISTRY_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
           CANDIDATE: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:release-candidate${{ matrix.variant == 'slim' && '-slim' || '' }}
-          DIGEST: ${{ steps.push.outputs.digest }}
+          DIGEST: ${{ steps.plan.outputs.digest || steps.push.outputs.digest }}
+          EXISTING: ${{ steps.plan.outputs.digest }}
         run: |
           set -euo pipefail
-          [ -n "$COSIGN_PRIVATE_KEY" ] && [ -n "$COSIGN_PASSWORD" ] || { echo "::error::COSIGN_PRIVATE_KEY or COSIGN_PASSWORD is not set; not releasing unsigned"; exit 1; }
+          if [ -z "$EXISTING" ]; then
+            [ -n "$COSIGN_PRIVATE_KEY" ] && [ -n "$COSIGN_PASSWORD" ] || { echo "::error::COSIGN_PRIVATE_KEY or COSIGN_PASSWORD is not set; not releasing unsigned"; exit 1; }
+          fi
           # renovate: datasource=docker depName=quay.io/skopeo/stable
           SKOPEO_IMAGE=image-mirror.lan.bryantserver.com/quay.io/skopeo/stable:v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56
           # renovate: datasource=docker depName=ghcr.io/sigstore/cosign/cosign
@@ -857,8 +884,10 @@ jobs:
           trap 'docker volume rm -f "$AUTH" >/dev/null 2>&1' EXIT
           docker run --rm -e REGISTRY_PAT -v "$AUTH":/cfg --entrypoint sh "$SKOPEO_IMAGE" -c \
             'printf "{\"auths\":{\"forgejo.bryantserver.com\":{\"auth\":\"%s\"}}}" "$(printf "cody:%s" "$REGISTRY_PAT" | base64 -w0)" > /cfg/config.json'
-          docker run --rm -v "$AUTH":/cfg -e DOCKER_CONFIG=/cfg -e COSIGN_PRIVATE_KEY -e COSIGN_PASSWORD "$COSIGN_IMAGE" \
-            sign --yes --key env://COSIGN_PRIVATE_KEY --use-signing-config=false --tlog-upload=false "${repo}@${digest}"
+          if [ -z "$EXISTING" ]; then
+            docker run --rm -v "$AUTH":/cfg -e DOCKER_CONFIG=/cfg -e COSIGN_PRIVATE_KEY -e COSIGN_PASSWORD "$COSIGN_IMAGE" \
+              sign --yes --key env://COSIGN_PRIVATE_KEY --use-signing-config=false --tlog-upload=false "${repo}@${digest}"
+          fi
           docker run --rm -v "$AUTH":/cfg -e DOCKER_CONFIG=/cfg -e COSIGN_PUBLIC_KEY="$(cat cosign.pub)" "$COSIGN_IMAGE" \
             verify --key env://COSIGN_PUBLIC_KEY --insecure-ignore-tlog=true "${repo}@${digest}" >/dev/null
           echo "Signed and verified ${repo}@${digest}"
@@ -868,7 +897,16 @@ jobs:
       - name: Tag the signed release
         env:
           REGISTRY_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
-          META_TAGS: ${{ steps.meta.outputs.tags }}
+          REPO: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}
+          # The plan again, not metadata-action: a rolling alias moves only to the newest
+          # release, and a rerun re-points only aliases that do not already name it.
+          FORGEJO_URL: https://forgejo.bryantserver.com
+          REGISTRY_REPOSITORY: ${{ env.IMAGE_NAME }}
+          REGISTRY_USER: cody
+          TAG: ${{ github.ref_name }}
+          SUFFIX: ${{ matrix.variant == 'slim' && '-slim' || '' }}
+          SOURCE: ${{ github.sha }}
+          EXISTING: ${{ steps.plan.outputs.digest }}
           # By digest, not the candidate tag: another release run may have moved that tag
           # since this one signed.
           SIGNED: ${{ steps.sign.outputs.signed }}
@@ -879,11 +917,15 @@ jobs:
           AUTH=skopeo-auth-tag-${{ github.run_id }}-${{ matrix.variant }}
           trap 'docker volume rm -f "$AUTH" >/dev/null 2>&1' EXIT
           bash .forgejo/scripts/registry-auth.sh "$AUTH" "$SKOPEO_IMAGE" forgejo.bryantserver.com=cody:REGISTRY_PAT
-          while IFS= read -r dst; do
-            [ -z "$dst" ] && continue
+          plan=$(python3 -I .forgejo/scripts/published-release.py "${TAG#v}" "$SUFFIX" "$SOURCE")
+          [ "$(sed -n 's/^digest=//p' <<< "$plan")" = "$EXISTING" ] \
+            || { echo "::error::${TAG#v}${SUFFIX} was published by another run while this one built"; exit 1; }
+          read -ra tags <<< "$(sed -n 's/^tags=//p' <<< "$plan")"
+          for tag in "${tags[@]}"; do
             docker run --rm -v "$AUTH":/auth:ro "$SKOPEO_IMAGE" \
-              copy --all --src-authfile /auth/auth.json --dest-authfile /auth/auth.json "docker://${SIGNED}" "docker://${dst}"
-          done <<< "$META_TAGS"
+              copy --all --preserve-digests --src-authfile /auth/auth.json --dest-authfile /auth/auth.json \
+              "docker://${SIGNED}" "docker://${REPO}:${tag}"
+          done
 
       # ADR 40: known vulnerabilities reported for each release, never blocking it (most
       # come from Debian packages with no fix available).
@@ -932,7 +974,7 @@ jobs:
               "$SRC" "$DST_NAMESPACE"
 
       # GHCR mirror via per-tag `skopeo copy`. `skopeo sync` would also work
-      # but copy is per-tag explicit, matching the meta-action tag list and
+      # but copy is per-tag explicit, limited to the tags this release owns and
       # keeping the GHCR namespace from accumulating any drift from other
       # tags that might end up on cluster Forgejo (e.g. historical short
       # SHAs from prior workflows). For a public mirror, less surface area
@@ -943,7 +985,11 @@ jobs:
         env:
           SRC_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
           DST_PAT: ${{ secrets.GH_REGISTRY_PUSH_PAT }}
-          META_TAGS: ${{ steps.meta.outputs.tags }}
+          REPO: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}
+          # Only what this release owns: an alias a newer release holds is that release's to mirror,
+          # with its own signature.
+          OWNED: ${{ steps.plan.outputs.owned }}
+          SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           set -euo pipefail
           # renovate: datasource=docker depName=quay.io/skopeo/stable
@@ -951,17 +997,16 @@ jobs:
           AUTH=skopeo-auth-ghcr-${{ github.run_id }}-${{ matrix.variant }}
           trap 'docker volume rm -f "$AUTH" >/dev/null 2>&1' EXIT
           bash .forgejo/scripts/registry-auth.sh "$AUTH" "$SKOPEO_IMAGE" forgejo.bryantserver.com=cody:SRC_PAT "ghcr.io=${{ github.repository_owner }}:DST_PAT"
-          while IFS= read -r src; do
-            [ -z "$src" ] && continue
-            dst="${src/forgejo.bryantserver.com/ghcr.io}"
+          read -ra owned <<< "$OWNED"
+          for tag in "${owned[@]}"; do
             docker run --rm \
               -v "$AUTH":/auth:ro \
               "$SKOPEO_IMAGE" \
-              copy --all \
+              copy --all --preserve-digests \
                 --src-authfile /auth/auth.json \
                 --dest-authfile /auth/auth.json \
-                "docker://${src}" "docker://${dst}"
-          done <<< "$META_TAGS"
+                "docker://${SIGNED}" "docker://${REPO/forgejo.bryantserver.com/ghcr.io}:${tag}"
+          done
           # The signature (ADR 40) travels with the image.
           sig="forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:${{ steps.sign.outputs.sig_tag }}"
           docker run --rm \
