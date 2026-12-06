@@ -1,7 +1,11 @@
 """A publish rerun never rebuilds or re-points a published release."""
 
 import importlib.util
+import os
 import re
+import subprocess
+import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -153,7 +157,8 @@ class WorkflowTest(unittest.TestCase):
 
     def test_public_mirror_copies_only_owned_tags_from_the_signed_digest(self):
         _, ghcr = self.step("Mirror to GitHub Container Registry via skopeo (per tag)")
-        self.assertIn("OWNED: ${{ steps.plan.outputs.owned }}", ghcr)
+        # The plan rechecked at tagging, not the one taken before the build.
+        self.assertIn("OWNED: ${{ steps.tag.outputs.owned }}", ghcr)
         self.assertIn('"docker://${SIGNED}"', ghcr)
         self.assertNotIn("META_TAGS", ghcr)
 
@@ -167,6 +172,82 @@ class WorkflowTest(unittest.TestCase):
 
     def test_only_one_build_output_reaches_the_registry(self):
         self.assertEqual(self.text.count("oci-archive:/data/image.tar"), 1)
+
+
+STUB_DOCKER = """#!/bin/sh
+printf '%s\\n' "$*" >> "$DOCKER_LOG"
+[ "$1" = create ] && echo stage
+exit 0
+"""
+STUB_PYTHON = """#!/bin/sh
+printf '%s\\n' "$*" >> "$PYTHON_LOG"
+printf '%s\\n' "$FAKE_PLAN"
+"""
+
+
+def run_step(test, name, env):
+    """Run a workflow step's script with docker and python3 stubbed; return (code, docker calls, outputs)."""
+    _, body = test.step(name)
+    script = textwrap.dedent(body.split("run: |\n", 1)[1])
+    script = re.sub(r"\$\{\{[^}]*\}\}", "x", script)
+    with tempfile.TemporaryDirectory() as work:
+        work = Path(work)
+        (work / "bin").mkdir()
+        for tool, stub in (("docker", STUB_DOCKER), ("python3", STUB_PYTHON)):
+            (work / "bin" / tool).write_text(stub)
+            (work / "bin" / tool).chmod(0o755)
+        (work / ".forgejo/scripts").mkdir(parents=True)
+        (work / ".forgejo/scripts/registry-auth.sh").write_text("exit 0\n")
+        (work / "docker.log").touch()
+        (work / "python.log").touch()
+        (work / "output").touch()
+        result = subprocess.run(
+            ["bash", "-c", script], cwd=work, capture_output=True, text=True, check=False,
+            env={**os.environ, **env, "PATH": f"{work / 'bin'}:{os.environ['PATH']}",
+                 "DOCKER_LOG": str(work / "docker.log"), "PYTHON_LOG": str(work / "python.log"),
+                 "GITHUB_OUTPUT": str(work / "output"), "FORGEJO_URL": "http://127.0.0.1:9"})
+        # The step asks the plan about this exact version, variant and commit.
+        test.assertEqual((work / "python.log").read_text().split(),
+                         ["-I", ".forgejo/scripts/published-release.py", "0.11.9", *([env["SUFFIX"]] if env.get("SUFFIX") else []), SOURCE])
+        return (result.returncode, (work / "docker.log").read_text().splitlines(),
+                (work / "output").read_text())
+
+
+class StepRunTest(unittest.TestCase):
+    """The tag step, run for real against stubs, writes exactly the tags the plan allows."""
+
+    step = WorkflowTest.step
+    text = WorkflowTest.text
+    REPO = "forgejo.bryantserver.com/sisyphusmd/archiver"
+    SIGNED = REPO + "@" + "sha256:" + "9" * 64
+
+    def tag(self, existing, plan):
+        env = {"REPO": self.REPO, "TAG": "v0.11.9", "SUFFIX": "", "SOURCE": SOURCE,
+               "EXISTING": existing, "SIGNED": self.SIGNED, "FAKE_PLAN": plan, "REGISTRY_PAT": "p"}
+        code, calls, output = run_step(self, "Tag the signed release", env)
+        written = [call.split()[-1].removeprefix("docker://") for call in calls if " copy " in f" {call} "]
+        return code, written, output
+
+    def test_rerun_writes_only_stale_aliases_never_the_version(self):
+        plan = f"digest={self.SIGNED.split('@')[1]}\ntags=0.11 0\nowned=0.11.9 0.11 0"
+        code, written, output = self.tag(self.SIGNED.split("@")[1], plan)
+        self.assertEqual(code, 0)
+        self.assertEqual(written, [f"{self.REPO}:0.11", f"{self.REPO}:0"])
+        self.assertIn("owned=0.11.9 0.11 0", output)
+
+    def test_rerun_with_nothing_stale_writes_nothing(self):
+        digest_ = self.SIGNED.split("@")[1]
+        code, written, _ = self.tag(digest_, f"digest={digest_}\ntags=\nowned=0.11.9")
+        self.assertEqual((code, written), (0, []))
+
+    def test_first_publication_writes_the_planned_tags(self):
+        code, written, _ = self.tag("", "digest=\ntags=0.11.9 0.11\nowned=0.11.9 0.11")
+        self.assertEqual((code, written), (0, [f"{self.REPO}:0.11.9", f"{self.REPO}:0.11"]))
+
+    def test_version_published_meanwhile_writes_nothing(self):
+        code, written, _ = self.tag("", f"digest=sha256:{'1' * 64}\ntags=0.11 0\nowned=0.11.9 0.11 0")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(written, [])
 
 
 if __name__ == "__main__":

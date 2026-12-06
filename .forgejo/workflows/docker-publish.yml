@@ -895,6 +895,7 @@ jobs:
           echo "signed=${repo}@${digest}" >> "$GITHUB_OUTPUT"
 
       - name: Tag the signed release
+        id: tag
         env:
           REGISTRY_PAT: ${{ secrets.CLUSTER_FORGEJO_REGISTRY_PUSH_PAT }}
           REPO: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}
@@ -920,6 +921,8 @@ jobs:
           plan=$(python3 -I .forgejo/scripts/published-release.py "${TAG#v}" "$SUFFIX" "$SOURCE")
           [ "$(sed -n 's/^digest=//p' <<< "$plan")" = "$EXISTING" ] \
             || { echo "::error::${TAG#v}${SUFFIX} was published by another run while this one built"; exit 1; }
+          # The mirror follows this plan, not the one taken before the build.
+          sed -n '/^owned=/p' <<< "$plan" >> "$GITHUB_OUTPUT"
           read -ra tags <<< "$(sed -n 's/^tags=//p' <<< "$plan")"
           for tag in "${tags[@]}"; do
             docker run --rm -v "$AUTH":/auth:ro "$SKOPEO_IMAGE" \
@@ -988,7 +991,8 @@ jobs:
           REPO: forgejo.bryantserver.com/${{ env.IMAGE_NAME }}
           # Only what this release owns: an alias a newer release holds is that release's to mirror,
           # with its own signature.
-          OWNED: ${{ steps.plan.outputs.owned }}
+          OWNED_FROM: the tag step
+          OWNED: ${{ steps.tag.outputs.owned }}
           SIGNED: ${{ steps.sign.outputs.signed }}
         run: |
           set -euo pipefail
@@ -997,6 +1001,7 @@ jobs:
           AUTH=skopeo-auth-ghcr-${{ github.run_id }}-${{ matrix.variant }}
           trap 'docker volume rm -f "$AUTH" >/dev/null 2>&1' EXIT
           bash .forgejo/scripts/registry-auth.sh "$AUTH" "$SKOPEO_IMAGE" forgejo.bryantserver.com=cody:SRC_PAT "ghcr.io=${{ github.repository_owner }}:DST_PAT"
+          [ -n "$OWNED" ] || { echo "::error::${OWNED_FROM} exported no owned tags"; exit 1; }
           read -ra owned <<< "$OWNED"
           for tag in "${owned[@]}"; do
             docker run --rm \
