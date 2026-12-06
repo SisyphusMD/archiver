@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Rerunning a release's publish job no longer rebuilds and re-pushes its version with a new digest. A rerun verifies the published image's source commit, skips the build, re-points only the rolling aliases it is still the newest release for, and then finishes the mirrors; `0.11` and `0` never move back to an older release, and release tags publish one at a time (#412).
+
 ## [0.11.9] - 2026-11-21
 
 ### Fixed
