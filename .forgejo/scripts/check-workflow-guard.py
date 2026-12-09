@@ -18,10 +18,12 @@ GATE = (
 # pass the test.
 TRUSTED = " && ".join(GATE)
 TAG_ONLY = "startsWith(github.ref, 'refs/tags/v')"
+QUEUE_PUSH = "github.event_name == 'push' && startsWith(github.ref, 'refs/heads/gitea-mq/')"
 TRUSTED_CONDITIONS = {
     TRUSTED,
     f"github.event_name != 'pull_request' || ({TRUSTED})",
     f"github.event_name == 'pull_request' && {TRUSTED}",
+    f"({QUEUE_PUSH}) || (github.event_name == 'pull_request' && {TRUSTED})",
 }
 
 # Exemptions have an expected condition so a release job cannot lose its tag guard.

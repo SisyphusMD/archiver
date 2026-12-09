@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Required build and test jobs also run on pushes to `gitea-mq/**` for the merge queue. Renovate labels eligible patch and digest updates `merge-queue`, leaving checksum-pinned downloads for manual review (#418).
 - Rerunning a release's publish job no longer rebuilds and re-pushes its version with a new digest. A rerun verifies the published image's source commit and signature, skips the build and signing, re-points only the rolling aliases it is still the newest release for, and then finishes the mirrors; `X.Y` and `X` never move back to an older release, and release tags publish one at a time (#410).
 - **Calendar retention: `PRUNE_CALENDAR`** keeps the first revision of each week, month, half-year and year (Mondays, the 1st, Jan 1 and Jul 1) instead of revisions by age, with every revision for its daily span (#405, ADR 55). `archiver maintenance --dry-run` shows what the policy in force would delete, and deletes nothing. `PRUNE_KEEP` stays the default; setting both refuses to start.
 - issue-archive calls project-rules' shared workflow instead of carrying a copy of the job and script (#397).

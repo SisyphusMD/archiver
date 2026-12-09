@@ -7,13 +7,15 @@ on:
   # before tagging — re-validating on the release commit would be redundant.
   push:
     tags: ['v*.*.*']
+    # The merge queue checks the PR merged onto main under the push event.
+    branches: ['gitea-mq/**']
   pull_request:
     branches: [main, 'release/**']
 
-# Every release tag shares one group: the publish job decides which release owns a rolling
-# alias, and two tags publishing at once could each move it.
 concurrency:
-  group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/tags/v') && 'release' || github.ref }}
+  # Queue runs must report independently. Release tags share a group because concurrent
+  # publishers could race when updating the same rolling alias.
+  group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/heads/gitea-mq/') && github.run_id || startsWith(github.ref, 'refs/tags/v') && 'release' || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -161,13 +163,19 @@ jobs:
 
   pr-validate:
     name: PR build & smoke test
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.flow == 0
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/gitea-mq/')) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.flow == 0)
     needs: [shellcheck, validate-changelog, dockerfile-downloads, test-pipelines, bats]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
       - name: Detect Dockerfile change (gates the slow arm64 emulation build)
         id: dockerfile
+        env:
+          BASE_REF: ${{ github.base_ref }}
         # arm64 buildability can only break via the Dockerfile (arch-specific
         # downloads: duplicacy/docker-cli) or a base-image/version bump — all of
         # which touch this file. Arch-independent shell changes can't, so skip the
@@ -176,15 +184,18 @@ jobs:
         run: |
           set -uo pipefail
           changed=true
-          if git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" 2>/dev/null; then
-            if git diff --name-only FETCH_HEAD HEAD -- Dockerfile | grep -q .; then
-              changed=true
-            else
-              changed=false
-            fi
+          base=FETCH_HEAD
+          if [ -z "$BASE_REF" ]; then
+            # A queue push: compare with main, whatever shape the queue commit has.
+            git fetch --no-tags --depth=1 origin main 2>/dev/null || base=
+          elif ! git fetch --no-tags --depth=1 origin "$BASE_REF" 2>/dev/null; then
+            base=
+          fi
+          if [ -n "$base" ] && git diff --quiet "$base" HEAD -- Dockerfile; then
+            changed=false
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
-          echo "Dockerfile changed vs ${{ github.base_ref }}: ${changed}"
+          echo "Dockerfile changed: ${changed}"
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:

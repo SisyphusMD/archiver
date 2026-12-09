@@ -61,6 +61,13 @@ The existing workflow reports these required contexts:
 - `CI / Build / Publish / Black-box suite (never-break across versions) (pull_request)`
 - `CI / Build / Publish / Host-driven integration (entrypoint + storage sidecars) (pull_request)`
 
+Those jobs also run on pushes to `gitea-mq/**`, where the queue checks the same names with
+the `(push)` suffix. The queue uses the same runners as PR CI. Image jobs need Linux
+with Docker and Buildx, access to the configured artifact and image mirrors, QEMU for the
+arm64 build, and privileged containers for the Podman test. Publishing runs on release
+tags. Renovate applies `merge-queue` to patch and digest updates except for checksum-pinned
+downloads, which need a maintainer to update the checksums.
+
 The workflow also runs `CI / Build / Publish / Check pull-request job trust gates (pull_request)`.
 
 AGit and fork pull requests receive the standard gates, shellcheck and changelog validation.
