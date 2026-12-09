@@ -74,9 +74,10 @@
       "addLabels": ["patch-update"]
     },
     {
-      "description": "Automerge patches and digests once CI passes; manual workflow_dispatch cuts the release later",
+      "description": "Queue patches and digests except checksum-pinned downloads; manual workflow_dispatch cuts the release later",
       "matchUpdateTypes": ["patch", "digest"],
-      "automerge": true
+      "matchDepNames": ["!rclone/rclone", "!moby/moby", "!gilbertchen/duplicacy"],
+      "addLabels": ["merge-queue"]
     },
     {
       "description": "Downloads pinned by checksum in the Dockerfile (*_SHA256*): Renovate bumps the version but not the checksum, so the bump fails CI until the checksums are updated by hand; never automerged",

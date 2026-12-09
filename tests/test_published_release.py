@@ -163,8 +163,11 @@ class WorkflowTest(unittest.TestCase):
         self.assertNotIn("META_TAGS", ghcr)
 
     def test_release_tags_publish_one_at_a_time(self):
-        self.assertIn("group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/tags/v') && 'release' || github.ref }}",
-                      self.text)
+        self.assertIn(
+            "group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/heads/gitea-mq/') && "
+            "github.run_id || startsWith(github.ref, 'refs/tags/v') && 'release' || github.ref }}",
+            self.text,
+        )
 
     def test_registry_lookups_use_https(self):
         self.assertNotIn("FORGEJO_URL: ${{ github.server_url }}", self.text)
