@@ -44,26 +44,30 @@ const (
 
 // State is what a worker reports and keeps across restarts.
 type State struct {
-	Target         string `json:"target"`
-	Status         string `json:"status"`
-	Paused         bool   `json:"paused,omitempty"`
-	Since          int64  `json:"since"`
-	Behind         int    `json:"behind"`
-	BehindSince    int64  `json:"behind_since,omitempty"` // when it last fell behind, kept until it catches up
-	LastSuccess    int64  `json:"last_success,omitempty"`
-	FailingSince   int64  `json:"failing_since,omitempty"`
-	DownSince      int64  `json:"down_since,omitempty"` // kept through retries, so down is reported once
-	NextRetry      int64  `json:"next_retry,omitempty"`
-	LastError      string `json:"last_error,omitempty"`
-	LastMirror     int64  `json:"last_mirror,omitempty"`
-	LastExhaustive int64  `json:"last_exhaustive,omitempty"`
-	LastCheck      int64  `json:"last_check,omitempty"`
-	CheckEvery     int64  `json:"check_every,omitempty"` // the check interval in seconds, for status
-	CheckTried     int64  `json:"check_tried,omitempty"` // the last check attempt; the schedule counts from it
-	CheckFailed    string `json:"check_failed,omitempty"`
-	MirrorRefused  string `json:"mirror_refused,omitempty"` // last refusal reported, so it is reported once
-	Window         string `json:"window,omitempty"`         // STORAGE_TARGET_<N>_COPY_WINDOW, for status and health
-	HeldUntil      int64  `json:"held_until,omitempty"`     // when the window next opens, while it is closed
+	Target            string `json:"target"`
+	Status            string `json:"status"`
+	Paused            bool   `json:"paused,omitempty"`
+	Since             int64  `json:"since"`
+	Behind            int    `json:"behind"`
+	BehindSince       int64  `json:"behind_since,omitempty"` // when it last fell behind, kept until it catches up
+	LastSuccess       int64  `json:"last_success,omitempty"`
+	LastCopy          int64  `json:"last_copy,omitempty"`
+	FailingSince      int64  `json:"failing_since,omitempty"`
+	DownSince         int64  `json:"down_since,omitempty"` // kept through retries, so down is reported once
+	NextRetry         int64  `json:"next_retry,omitempty"`
+	LastError         string `json:"last_error,omitempty"`
+	PruneFailingSince int64  `json:"prune_failing_since,omitempty"`
+	PruneDownSince    int64  `json:"prune_down_since,omitempty"` // kept through retries, so prune failure is reported once
+	PruneError        string `json:"prune_error,omitempty"`
+	LastMirror        int64  `json:"last_mirror,omitempty"`
+	LastExhaustive    int64  `json:"last_exhaustive,omitempty"`
+	LastCheck         int64  `json:"last_check,omitempty"`
+	CheckEvery        int64  `json:"check_every,omitempty"` // the check interval in seconds, for status
+	CheckTried        int64  `json:"check_tried,omitempty"` // the last check attempt; the schedule counts from it
+	CheckFailed       string `json:"check_failed,omitempty"`
+	MirrorRefused     string `json:"mirror_refused,omitempty"` // last refusal reported, so it is reported once
+	Window            string `json:"window,omitempty"`         // STORAGE_TARGET_<N>_COPY_WINDOW, for status and health
+	HeldUntil         int64  `json:"held_until,omitempty"`     // when the window next opens, while it is closed
 }
 
 // Copy is a running copy.
@@ -624,19 +628,25 @@ func (w *Worker) pass(stops int, done <-chan struct{}) {
 			w.failed(stops, err)
 			return
 		}
-		if len(missing) == 0 {
-			// Failure history clears only once upkeep has worked too, so a mirror or
-			// exhaustive prune that keeps failing still reaches down.
-			if w.upkeep(ctx, stops) {
-				w.caughtUp(stops)
-			}
-			return
-		}
 		for _, r := range missing {
 			if before[r] {
 				w.failed(stops, fmt.Errorf("the copy completed but %s is still missing on %s", r, w.Target))
 				return
 			}
+		}
+		if len(before) > 0 {
+			// Every revision the copy set out to send is now on the target: record the
+			// copy's success so transient upkeep errors between succeeding copies do not
+			// accumulate into Storage Down.
+			w.copied(stops)
+		}
+		if len(missing) == 0 {
+			// Prune failure history clears only once upkeep has worked too, so a mirror or
+			// exhaustive prune that keeps failing still escalates.
+			if w.upkeep(ctx, stops) {
+				w.caughtUp(stops)
+			}
+			return
 		}
 		before = map[string]bool{}
 		for _, r := range missing {
@@ -732,6 +742,25 @@ func (w *Worker) run(ctx context.Context, stops int, status string, behind int, 
 	return err, false
 }
 
+// copied records that a copy verified its revisions on the target. LastSuccess stays in
+// caughtUp so last-caught-up metrics do not advance while revisions remain missing. While
+// not already down, it clears copy failure history so transient upkeep errors between
+// succeeding copies do not escalate to Storage Down; prune failures stay tracked separately
+// until upkeep succeeds.
+func (w *Worker) copied(stops int) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.stops != stops {
+		return
+	}
+	w.state.LastCopy = w.Clock.Now().Unix()
+	if w.state.DownSince == 0 {
+		w.state.FailingSince, w.state.NextRetry, w.state.LastError = 0, 0, ""
+		w.attempt = 0
+	}
+	w.save()
+}
+
 func (w *Worker) caughtUp(stops int) {
 	w.mu.Lock()
 	if w.stops != stops {
@@ -747,12 +776,14 @@ func (w *Worker) caughtUp(stops int) {
 	}
 	w.state.LastSuccess, w.state.FailingSince, w.state.NextRetry, w.state.LastError = now.Unix(), 0, 0, ""
 	w.state.DownSince = 0
+	w.state.PruneFailingSince, w.state.PruneDownSince, w.state.PruneError = 0, 0, ""
 	w.attempt = 0
 	w.save()
 	w.mu.Unlock()
 	// Every caught-up pass, not only the first: a recovery notice an outage kept from a
 	// destination is retried here (Clear says nothing when no incident is open).
 	w.clear("copy:"+w.Target, "Storage Recovered", fmt.Sprintf("%s storage is caught up again.", w.Target))
+	w.clear("prune:"+w.Target, "Storage Prune Recovered", fmt.Sprintf("Prunes on %s storage succeed again.", w.Target))
 	// Caught up is not good while its last check failed: the monitor hears that until a
 	// check passes.
 	w.mu.Lock()
@@ -809,6 +840,52 @@ func (w *Worker) failed(stops int, err error) {
 	w.checkin(false, err.Error())
 	if note != "" {
 		w.raise("copy:"+w.Target, notify.Failure, "Storage Down", note)
+	}
+}
+
+// pruneFailed records a mirror or exhaustive prune failure separately from copy failures.
+// It schedules the worker's retry backoff so upkeep is retried, but escalates under its own
+// incident rather than Storage Down so healthy copies suppress false outage alerts without
+// hiding persistent prune failures.
+func (w *Worker) pruneFailed(stops int, err error) {
+	w.mu.Lock()
+	if w.stops != stops {
+		w.mu.Unlock()
+		return
+	}
+	now := w.Clock.Now()
+	if w.state.FailingSince == 0 {
+		w.state.FailingSince = now.Unix()
+	}
+	if w.state.PruneFailingSince == 0 {
+		w.state.PruneFailingSince = now.Unix()
+	}
+	delay := Backoff[min(w.attempt, len(Backoff)-1)]
+	w.attempt++
+	if w.state.PruneDownSince == 0 {
+		if toDown := time.Unix(w.state.PruneFailingSince, 0).Add(DownAfter).Sub(now); toDown > 0 && toDown < delay {
+			delay = toDown
+		}
+	}
+	w.state.NextRetry, w.state.LastError, w.state.PruneError = now.Add(delay).Unix(), err.Error(), err.Error()
+	failing := now.Sub(time.Unix(w.state.PruneFailingSince, 0))
+	var note string
+	if failing >= DownAfter {
+		if w.state.PruneDownSince == 0 {
+			w.state.PruneDownSince = now.Unix()
+		}
+		note = fmt.Sprintf("Prunes on %s storage have failed for %s (%v). Archiver keeps retrying every %s.", w.Target, failing.Round(time.Minute), err, Backoff[len(Backoff)-1])
+	}
+	w.state.Status, w.state.Since = Retrying, now.Unix()
+	if w.state.DownSince != 0 {
+		w.state.Status = Down
+	}
+	w.save()
+	w.mu.Unlock()
+	w.log("WARNING", fmt.Sprintf("Prune on %s storage failed (%v); retrying in %s.", w.Target, err, delay))
+	w.checkin(false, err.Error())
+	if note != "" {
+		w.raise("prune:"+w.Target, notify.Failure, "Storage Prune Failing", note)
 	}
 }
 

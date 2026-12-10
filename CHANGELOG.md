@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Copy workers retry mirror prunes with bounded backoff (15 s, 30 s, 60 s) when storage returns a transient error (HTTP 503/500/429, such as Backblaze B2 `ServiceUnavailable` during fossilize), reset copy failure state after each verified copy so `Storage Down` does not fire while copies keep succeeding, and track persistent prune failures under their own `Storage Prune Failing` / `Storage Prune Recovered` alert (#423).
+
 - Pull requests merge through the merge queue: label a green PR `merge-queue` and the queue tests it on top of `main` and merges it (#420).
 - Required build and test jobs also run on pushes to `gitea-mq/**` for the merge queue. Renovate labels eligible patch and digest updates `merge-queue`, leaving checksum-pinned downloads for manual review (#418).
 - Rerunning a release's publish job no longer rebuilds and re-pushes its version with a new digest. A rerun verifies the published image's source commit and signature, skips the build and signing, re-points only the rolling aliases it is still the newest release for, and then finishes the mirrors; `X.Y` and `X` never move back to an older release, and release tags publish one at a time (#410).

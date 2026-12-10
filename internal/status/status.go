@@ -205,6 +205,9 @@ func describe(s copier.State, now time.Time) string {
 	if s.MirrorRefused != "" {
 		line += "; MIRROR REFUSED: " + s.MirrorRefused
 	}
+	if s.PruneDownSince != 0 {
+		line += "; PRUNE FAILING since " + Age(s.PruneDownSince, now)
+	}
 	if s.Status == copier.Copying && s.DownSince != 0 {
 		line += ", DOWN since " + Age(s.DownSince, now)
 	}
