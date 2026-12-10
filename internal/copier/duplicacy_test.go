@@ -115,7 +115,7 @@ func TestDuplicacyStartPruneClassification(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	run := func(out string, exit string, args ...string) (error, string) {
+	run := func(out string, exit string, args ...string) (string, error) {
 		t.Helper()
 		d := &Duplicacy{
 			Bin:    bin,
@@ -130,11 +130,11 @@ func TestDuplicacyStartPruneClassification(t *testing.T) {
 		}
 		waitErr := c.Wait()
 		gotArgs, _ := os.ReadFile(argsFile)
-		return waitErr, string(gotArgs)
+		return string(gotArgs), waitErr
 	}
 
 	transientOut := "2026-12-09 12:00:01.000 ERROR CHUNK_FOSSILIZE Failed to fossilize: ServiceUnavailable:\n\tstatus code: 503\n"
-	err, gotArgs := run(transientOut, "100", "prune", "-storage", "b2", "-id", "nas-app", "-r", "1")
+	gotArgs, err := run(transientOut, "100", "prune", "-storage", "b2", "-id", "nas-app", "-r", "1")
 	if !errors.Is(err, errTransientPrune) {
 		t.Fatalf("err = %v, want errTransientPrune", err)
 	}
@@ -143,19 +143,19 @@ func TestDuplicacyStartPruneClassification(t *testing.T) {
 	}
 
 	// Non-100 exit is not classified as transient even with 503 output.
-	err, _ = run(transientOut, "1", "prune", "-storage", "b2", "-id", "nas-app", "-r", "1")
+	_, err = run(transientOut, "1", "prune", "-storage", "b2", "-id", "nas-app", "-r", "1")
 	if err == nil || errors.Is(err, errTransientPrune) {
 		t.Fatalf("exit 1 err = %v, must not be errTransientPrune", err)
 	}
 
 	// Non-transient exit 100 is not classified as transient.
-	err, _ = run("2026-12-09 12:00:01.000 ERROR SNAPSHOT_DELETE AccessDenied: status code: 403\n", "100", "prune", "-storage", "b2", "-id", "nas-app", "-r", "1")
+	_, err = run("2026-12-09 12:00:01.000 ERROR SNAPSHOT_DELETE AccessDenied: status code: 403\n", "100", "prune", "-storage", "b2", "-id", "nas-app", "-r", "1")
 	if err == nil || errors.Is(err, errTransientPrune) {
 		t.Fatalf("403 err = %v, must not be errTransientPrune", err)
 	}
 
 	// Exhaustive prune is excluded from mirror-prune retry classification.
-	err, gotArgs = run(transientOut, "100", "prune", "-all", "-exhaustive", "-storage", "b2", "-threads", "4")
+	gotArgs, err = run(transientOut, "100", "prune", "-all", "-exhaustive", "-storage", "b2", "-threads", "4")
 	if err == nil || errors.Is(err, errTransientPrune) {
 		t.Fatalf("exhaustive err = %v, must not be errTransientPrune", err)
 	}
