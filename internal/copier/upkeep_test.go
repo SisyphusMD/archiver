@@ -125,17 +125,29 @@ func TestCheckFailureReportsWithoutBackoff(t *testing.T) {
 	}
 }
 
-// A mirror prune that keeps failing escalates like a failed copy: catching up again must
-// not wipe its failure history.
-func TestFailingMirrorReachesDown(t *testing.T) {
+// A mirror prune that keeps failing escalates under its own prune incident rather than
+// Storage Down, and clears once prunes succeed again.
+func TestFailingMirrorEscalatesPruneAlert(t *testing.T) {
 	r := &fakeRunner{local: revisions("nas-app", 3, 4, 5), target: revisions("nas-app", 1, 2, 3, 4, 5), failCmd: map[string]error{"prune": errors.New("permission denied")}}
 	w, c, rec := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
-	for i := 0; i < 8 && w.State().DownSince == 0; i++ {
+	for i := 0; i < 8 && w.State().PruneDownSince == 0; i++ {
 		w.pass(w.stops, nil)
 		c.Advance(time.Unix(w.State().NextRetry, 0).Sub(c.Now()))
 	}
-	if w.State().DownSince == 0 || len(rec.titles()) == 0 || rec.titles()[0] != "Storage Down" {
-		t.Fatalf("state %+v, notes %q", w.State(), rec.titles())
+	s := w.State()
+	if s.PruneDownSince == 0 || s.DownSince != 0 || len(rec.titles()) == 0 || rec.titles()[0] != "Storage Prune Failing" {
+		t.Fatalf("state %+v, notes %q", s, rec.titles())
+	}
+	r.mu.Lock()
+	r.failCmd = nil
+	r.mu.Unlock()
+	w.pass(w.stops, nil)
+	s = w.State()
+	if s.PruneDownSince != 0 || s.PruneFailingSince != 0 || s.PruneError != "" {
+		t.Fatalf("prune failure state not cleared: %+v", s)
+	}
+	if got := rec.titles(); len(got) < 2 || got[len(got)-1] != "Storage Prune Recovered" {
+		t.Fatalf("notes %q, want Storage Prune Recovered", got)
 	}
 }
 
@@ -334,4 +346,276 @@ func TestCopyThenUpkeepNotBehind(t *testing.T) {
 	}
 	close(prune.release)
 	waitFor(t, func() bool { return w.State().Status == Idle })
+}
+
+// A mirror prune that hits transient storage errors (503/500/429) retries in-place with
+// bounded backoff and finishes the pass without failing or alerting.
+func TestMirrorPruneRetriesTransientThenSucceeds(t *testing.T) {
+	attempts := 0
+	r := &fakeRunner{
+		local:  revisions("nas-app", 3, 4, 5),
+		target: revisions("nas-app", 1, 2, 3, 4),
+		cmdHook: func(args []string) error {
+			if args[0] == "prune" {
+				attempts++
+				if attempts <= 2 {
+					return fmt.Errorf("duplicacy exited 100: %w", errTransientPrune)
+				}
+			}
+			return nil
+		},
+	}
+	w, c, rec := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+	done := make(chan struct{})
+	go func() { w.pass(w.stops, nil); close(done) }()
+
+	for i := 0; i < 2; i++ {
+		waitFor(t, func() bool { return c.hasTimerAt(PruneBackoff[i]) })
+		c.Advance(PruneBackoff[i])
+	}
+	<-done
+
+	if attempts != 3 {
+		t.Fatalf("%d prune attempts, want 3", attempts)
+	}
+	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 3, 4, 5)) {
+		t.Fatalf("target now %v, want local's revisions", r.target)
+	}
+	if s := w.State(); s.Status != Idle || s.LastMirror == 0 || s.FailingSince != 0 {
+		t.Fatalf("state %+v, want idle with LastMirror set and no failure", s)
+	}
+	if len(rec.titles()) != 0 {
+		t.Fatalf("unexpected alerts %q", rec.titles())
+	}
+
+	// Empty mirror pass (fossil collection prune) also retries transient errors.
+	fossilAttempts := 0
+	r.mu.Lock()
+	r.cmdHook = func(args []string) error {
+		if args[0] == "prune" {
+			fossilAttempts++
+			if fossilAttempts == 1 {
+				return fmt.Errorf("duplicacy exited 100: %w", errTransientPrune)
+			}
+		}
+		return nil
+	}
+	r.mu.Unlock()
+	done = make(chan struct{})
+	go func() { w.pass(w.stops, nil); close(done) }()
+	waitFor(t, func() bool { return c.hasTimerAt(PruneBackoff[0]) })
+	c.Advance(PruneBackoff[0])
+	<-done
+	if fossilAttempts != 2 || w.State().Status != Idle {
+		t.Fatalf("fossilAttempts=%d state=%+v, want 2 attempts and Idle", fossilAttempts, w.State())
+	}
+}
+
+// Once the in-pass retry budget is exhausted on transient prune errors, the pass fails
+// and hands off to the worker's normal retry backoff.
+func TestMirrorPruneTransientRetriesExhausted(t *testing.T) {
+	attempts := 0
+	r := &fakeRunner{
+		local:  revisions("nas-app", 3, 4, 5),
+		target: revisions("nas-app", 1, 2, 3, 4, 5),
+		cmdHook: func(args []string) error {
+			if args[0] == "prune" {
+				attempts++
+				return fmt.Errorf("duplicacy exited 100: %w", errTransientPrune)
+			}
+			return nil
+		},
+	}
+	w, c, rec := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+	done := make(chan struct{})
+	go func() { w.pass(w.stops, nil); close(done) }()
+
+	for _, d := range PruneBackoff {
+		waitFor(t, func() bool { return c.hasTimerAt(d) })
+		c.Advance(d)
+	}
+	<-done
+
+	if want := 1 + len(PruneBackoff); attempts != want {
+		t.Fatalf("%d prune attempts, want %d", attempts, want)
+	}
+	s := w.State()
+	if s.Status != Retrying || s.FailingSince == 0 || s.DownSince != 0 || s.PruneFailingSince == 0 || s.PruneDownSince != 0 || !strings.Contains(s.LastError, errTransientPrune.Error()) {
+		t.Fatalf("state %+v, want Retrying with transient prune error and not Down", s)
+	}
+	if len(rec.titles()) != 0 {
+		t.Fatalf("unexpected alerts %q", rec.titles())
+	}
+}
+
+// Non-transient prune errors do not burn in-pass retries.
+func TestMirrorPruneNonTransientNotRetried(t *testing.T) {
+	attempts := 0
+	r := &fakeRunner{
+		local:  revisions("nas-app", 3, 4, 5),
+		target: revisions("nas-app", 1, 2, 3, 4, 5),
+		cmdHook: func(args []string) error {
+			if args[0] == "prune" {
+				attempts++
+				return errors.New("duplicacy exited 100")
+			}
+			return nil
+		},
+	}
+	w, _, _ := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+	w.pass(w.stops, nil)
+	if attempts != 1 || w.State().Status != Retrying {
+		t.Fatalf("attempts=%d state=%+v, want 1 attempt and Retrying", attempts, w.State())
+	}
+}
+
+// Stopping a worker while it waits to retry a transient mirror prune ends the pass cleanly.
+func TestMirrorPruneStopDuringRetryBackoff(t *testing.T) {
+	attempts := 0
+	r := &fakeRunner{
+		local:  revisions("nas-app", 3, 4, 5),
+		target: revisions("nas-app", 1, 2, 3, 4, 5),
+		cmdHook: func(args []string) error {
+			if args[0] == "prune" {
+				attempts++
+				return fmt.Errorf("duplicacy exited 100: %w", errTransientPrune)
+			}
+			return nil
+		},
+	}
+	w, c, _ := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+	done := make(chan struct{})
+	go func() { w.pass(w.stops, nil); close(done) }()
+	waitFor(t, func() bool { return c.hasTimerAt(PruneBackoff[0]) })
+	w.Stop()
+	<-done
+	if attempts != 1 || w.State().Status != Stopped || w.State().FailingSince != 0 {
+		t.Fatalf("attempts=%d state=%+v, want 1 attempt and Stopped without failure", attempts, w.State())
+	}
+}
+
+// Storage Down must not fire while copies keep succeeding between transient mirror prune
+// errors, while persistent prune failures still escalate under their own alert until a
+// prune succeeds.
+func TestCopiesBetweenTransientPruneErrorsDoNotFireStorageDown(t *testing.T) {
+	failPrune := true
+	r := &fakeRunner{
+		local:  revisions("nas-app", 3, 4, 5),
+		target: revisions("nas-app", 1, 2, 3, 4),
+		cmdHook: func(args []string) error {
+			if args[0] == "prune" && failPrune {
+				return fmt.Errorf("duplicacy exited 100: %w", errTransientPrune)
+			}
+			return nil
+		},
+	}
+	w, c, rec := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+
+	runExhaustedPass := func() {
+		t.Helper()
+		done := make(chan struct{})
+		go func() { w.pass(w.stops, nil); close(done) }()
+		for _, d := range PruneBackoff {
+			waitFor(t, func() bool { return c.hasTimerAt(d) })
+			c.Advance(d)
+		}
+		<-done
+	}
+
+	// Pass 1 at t0: rev 5 copies cleanly, then mirror prune exhausts transient retries.
+	runExhaustedPass()
+	firstCopy := w.State().LastCopy
+	if firstCopy == 0 || w.State().LastSuccess != 0 || w.State().DownSince != 0 || w.State().PruneFailingSince == 0 {
+		t.Fatalf("after pass 1: state %+v", w.State())
+	}
+
+	// 20m later: new backup rev 6 copies cleanly, mirror prune exhausts retries again.
+	c.Advance(20 * time.Minute)
+	r.mu.Lock()
+	r.local["nas-app:6"] = true
+	r.mu.Unlock()
+	runExhaustedPass()
+
+	// Another 20m later (40m > DownAfter 30m): rev 7 copies cleanly, mirror prune fails again.
+	c.Advance(20 * time.Minute)
+	r.mu.Lock()
+	r.local["nas-app:7"] = true
+	r.mu.Unlock()
+	runExhaustedPass()
+
+	s := w.State()
+	if s.DownSince != 0 || s.Status == Down {
+		t.Fatalf("storage declared down despite succeeding copies: %+v", s)
+	}
+	if s.LastCopy <= firstCopy {
+		t.Fatalf("LastCopy did not advance: first=%d now=%d", firstCopy, s.LastCopy)
+	}
+	if s.LastSuccess != 0 {
+		t.Fatalf("LastSuccess advanced before catching up: %+v", s)
+	}
+	if s.PruneDownSince == 0 {
+		t.Fatalf("persistent prune failure did not escalate: %+v", s)
+	}
+	if got := rec.titles(); len(got) != 1 || got[0] != "Storage Prune Failing" {
+		t.Fatalf("alerts = %q, want [Storage Prune Failing]", got)
+	}
+
+	// Once prunes succeed, prune failure state and alert clear and LastSuccess advances.
+	r.mu.Lock()
+	failPrune = false
+	r.mu.Unlock()
+	w.pass(w.stops, nil)
+	s = w.State()
+	if s.Status != Idle || s.LastSuccess == 0 || s.PruneFailingSince != 0 || s.PruneDownSince != 0 || s.PruneError != "" {
+		t.Fatalf("after recovery: state %+v", s)
+	}
+	if got := rec.titles(); len(got) != 2 || got[1] != "Storage Prune Recovered" {
+		t.Fatalf("alerts = %q, want Storage Prune Recovered", got)
+	}
+}
+
+// LastSuccess only advances in caughtUp, not when a verified copy batch still leaves newer
+// revisions missing on the target.
+func TestLastSuccessStaysPutUntilCaughtUp(t *testing.T) {
+	r := &fakeRunner{
+		local:    revisions("nas-app", 1, 2),
+		target:   revisions("nas-app", 1),
+		block:    true,
+		noEffect: true,
+		started:  make(chan *fakeCopy, 2),
+	}
+	w, c, _ := upkeepWorker(r, Upkeep{Own: ownApp})
+
+	done := make(chan struct{})
+	go func() { w.pass(w.stops, nil); close(done) }()
+
+	// First copy sends rev 2; while it runs, a new backup adds rev 3.
+	first := <-r.started
+	c.Advance(time.Minute)
+	r.mu.Lock()
+	r.target["nas-app:2"] = true
+	r.local["nas-app:3"] = true
+	r.mu.Unlock()
+	close(first.release)
+
+	// Next listing verifies rev 2 (calling copied) while rev 3 starts copying.
+	second := <-r.started
+	mid := w.State()
+	if mid.LastCopy == 0 {
+		t.Fatalf("LastCopy not set after first verified batch: %+v", mid)
+	}
+	if mid.LastSuccess != 0 {
+		t.Fatalf("LastSuccess advanced while rev 3 still missing: %+v", mid)
+	}
+
+	c.Advance(time.Minute)
+	r.mu.Lock()
+	r.target["nas-app:3"] = true
+	r.mu.Unlock()
+	close(second.release)
+	<-done
+	final := w.State()
+	if final.Status != Idle || final.LastSuccess == 0 || final.LastSuccess <= mid.LastCopy {
+		t.Fatalf("final state %+v, want Idle with LastSuccess after catch-up", final)
+	}
 }

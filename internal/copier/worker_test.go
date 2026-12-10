@@ -77,8 +77,9 @@ type fakeRunner struct {
 	started  chan *fakeCopy
 	block    bool // copies wait for release or Terminate
 	commands [][]string
-	failCmd  map[string]error // by command name (prune, check)
-	holdCmd  string           // the next command by this name waits for release, sent on held
+	failCmd  map[string]error          // by command name (prune, check)
+	cmdHook  func(args []string) error // when set, overrides failCmd for Start
+	holdCmd  string                    // the next command by this name waits for release, sent on held
 	held     chan *fakeCopy
 }
 
@@ -86,6 +87,9 @@ func (r *fakeRunner) Start(args ...string) (Copy, error) {
 	r.mu.Lock()
 	r.commands = append(r.commands, args)
 	err := r.failCmd[args[0]]
+	if r.cmdHook != nil {
+		err = r.cmdHook(args)
+	}
 	if err == nil && args[0] == "prune" {
 		id := ""
 		for i := 0; i+1 < len(args); i++ {

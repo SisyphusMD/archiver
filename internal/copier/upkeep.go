@@ -2,6 +2,7 @@ package copier
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strconv"
@@ -11,6 +12,10 @@ import (
 	"github.com/SisyphusMD/archiver/internal/inuse"
 	"github.com/SisyphusMD/archiver/internal/notify"
 )
+
+// PruneBackoff is the wait before each in-pass retry of a mirror prune that hit a
+// transient storage error (503/500/429). Its length bounds the retries.
+var PruneBackoff = []time.Duration{15 * time.Second, 30 * time.Second, time.Minute}
 
 // AllowLarge lets the next mirror pass delete more than half of an ID's revisions on the
 // target: ADR 12's explicit override, for an intended change such as shorter retention.
@@ -110,7 +115,7 @@ func (w *Worker) upkeep(ctx context.Context, stops int) (ok bool) {
 			return false
 		}
 		if err != nil {
-			w.failed(stops, fmt.Errorf("exhaustive prune: %w", err))
+			w.pruneFailed(stops, fmt.Errorf("exhaustive prune: %w", err))
 			return false
 		}
 		w.record(stops, func(s *State) { s.LastExhaustive = w.Clock.Now().Unix() })
@@ -252,12 +257,12 @@ func (w *Worker) applyMirror(ctx context.Context, stops int, local, target map[s
 			revs = append(revs, strconv.Itoa(r))
 		}
 		w.log("INFO", fmt.Sprintf("Mirror: deleting revisions %s of %s from %s storage, as local has pruned them.", strings.Join(revs, ","), id, w.Target))
-		err, stopped := w.run(ctx, stops, Mirroring, 0, false, func() (Copy, error) { return w.Runner.Start(args...) })
+		err, stopped := w.runPrune(ctx, stops, "Mirror prune of "+id, args...)
 		if stopped {
 			return false
 		}
 		if err != nil {
-			w.failed(stops, fmt.Errorf("mirror prune of %s: %w", id, err))
+			w.pruneFailed(stops, fmt.Errorf("mirror prune of %s: %w", id, err))
 			return false
 		}
 	}
@@ -265,14 +270,12 @@ func (w *Worker) applyMirror(ctx context.Context, stops int, local, target map[s
 	// pass with nothing to delete runs one with no revisions selected, so they are reclaimed
 	// even when retention deletes nothing for a while.
 	if len(ids) == 0 {
-		err, stopped := w.run(ctx, stops, Mirroring, 0, false, func() (Copy, error) {
-			return w.Runner.Start("prune", "-storage", w.Target, "-threads", w.Upkeep.Threads)
-		})
+		err, stopped := w.runPrune(ctx, stops, "Fossil collection prune", "prune", "-storage", w.Target, "-threads", w.Upkeep.Threads)
 		if stopped {
 			return false
 		}
 		if err != nil {
-			w.failed(stops, fmt.Errorf("fossil collection prune: %w", err))
+			w.pruneFailed(stops, fmt.Errorf("fossil collection prune: %w", err))
 			return false
 		}
 	}
@@ -369,6 +372,29 @@ func joinInts(revs []int) string {
 		s[i] = strconv.Itoa(r)
 	}
 	return strings.Join(s, ",")
+}
+
+// runPrune runs one mirror prune command, retrying with bounded backoff when the storage
+// returns a transient error (503/500/429) so a brief storage blip does not fail the pass.
+func (w *Worker) runPrune(ctx context.Context, stops int, what string, args ...string) (err error, stopped bool) {
+	for i := 0; ; i++ {
+		err, stopped = w.run(ctx, stops, Mirroring, 0, false, func() (Copy, error) {
+			return w.Runner.Start(args...)
+		})
+		if stopped || err == nil || !errors.Is(err, errTransientPrune) || i >= len(PruneBackoff) {
+			return err, stopped
+		}
+		delay := PruneBackoff[i]
+		w.log("WARNING", fmt.Sprintf("%s on %s storage hit a transient error (%v); retrying in %s (%d/%d).", what, w.Target, err, delay, i+1, len(PruneBackoff)))
+		select {
+		case <-ctx.Done():
+			return nil, true
+		case <-w.Clock.After(delay):
+		}
+		if w.stoppedSince(stops) {
+			return nil, true
+		}
+	}
 }
 
 // reachable probes the target before an operation on it; one that cannot be reached fails

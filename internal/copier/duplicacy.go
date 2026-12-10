@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -174,10 +175,16 @@ func (d *Duplicacy) StartCopy(string) (Copy, error) {
 func (d *Duplicacy) Start(args ...string) (Copy, error) {
 	spec := proc.Spec{Path: d.Bin, Dir: d.Repo, Env: d.Env, Log: d.Log, Service: d.Target.StorageName(), Args: proc.NoScript(args...), Interrupt: true}
 	var out *strings.Builder
+	var prune *pruneOutput
 	var lw io.WriteCloser
 	if len(args) > 0 && args[0] == "check" {
 		out, lw = &strings.Builder{}, d.Log.Writer(logging.Info, d.Target.StorageName())
 		spec.Output = io.MultiWriter(lw, out)
+	}
+	if len(args) > 0 && args[0] == "prune" && !slices.Contains(args, "-exhaustive") {
+		prune, lw = &pruneOutput{}, d.Log.Writer(logging.Info, d.Target.StorageName())
+		spec.Args = proc.NoScript(append([]string{"-log"}, args...)...)
+		spec.Output = io.MultiWriter(lw, prune)
 	}
 	p, err := proc.Start(spec)
 	if err != nil {
@@ -186,13 +193,48 @@ func (d *Duplicacy) Start(args ...string) (Copy, error) {
 		}
 		return nil, err
 	}
-	return running{p, out, lw}, nil
+	return running{p: p, out: out, lw: lw, prune: prune}, nil
+}
+
+var errTransientPrune = errors.New("transient storage error")
+
+var pruneLogHeader = regexp.MustCompile(`(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} (\w+) \S+ `)
+var transientStorage = regexp.MustCompile(`(?i)` +
+	`(?:\b(?:HTTP(?:/\d(?:\.\d)?| error)?[ :]+|status(?: code)?[ :=]+|returned (?:status(?: code)? )?|googleapi: Error )(?:429|500|503)\b)` +
+	`|(?:(?:^|:\s+)(?:429|500|503)[ :]+(?:service[ _]?unavailable|internal(?:[ _]?server)?[ _]?error|too[ _]?many[ _]?requests)\b)` +
+	`|(?:(?:^|:\s+)(?:ServiceUnavailable|InternalError|TooManyRequests(?:Exception)?|SlowDown|Throttling(?:Exception)?|service_unavailable|internal_error|too_many_requests):)`)
+
+// Only the tail is needed for the terminating error. Prune output can be large.
+type pruneOutput struct{ bytes.Buffer }
+
+func (o *pruneOutput) Write(p []byte) (int, error) {
+	const tailSize = 8 * 1024
+	n := len(p)
+	p = p[max(0, n-tailSize):]
+	o.Next(max(0, o.Len()+len(p)-tailSize))
+	_, _ = o.Buffer.Write(p)
+	return n, nil
+}
+
+func (o *pruneOutput) transient() bool {
+	headers := pruneLogHeader.FindAllSubmatchIndex(o.Bytes(), -1)
+	end := o.Len()
+	for i := len(headers) - 1; i >= 0; i-- {
+		h := headers[i]
+		switch string(o.Bytes()[h[2]:h[3]]) {
+		case "ERROR", "FATAL":
+			return transientStorage.Match(o.Bytes()[h[1]:end])
+		}
+		end = h[0]
+	}
+	return false
 }
 
 type running struct {
-	p   *proc.Proc
-	out *strings.Builder // a check's output, read once it has exited
-	lw  io.WriteCloser
+	p     *proc.Proc
+	out   *strings.Builder // a check's output, read once it has exited
+	lw    io.WriteCloser
+	prune *pruneOutput
 }
 
 func (r running) Wait() error {
@@ -204,6 +246,9 @@ func (r running) Wait() error {
 		return err
 	}
 	if code != 0 {
+		if code == 100 && r.prune != nil && r.prune.transient() {
+			return fmt.Errorf("duplicacy exited %d: %w", code, errTransientPrune)
+		}
 		if r.out != nil {
 			if d := damage.Describe(r.out.String()); d != "" {
 				return fmt.Errorf("duplicacy exited %d; %s", code, d)
