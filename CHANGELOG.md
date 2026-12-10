@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [1.0.0-rc.8] - 2026-12-10
+
 - Copy workers retry mirror prunes with bounded backoff (15 s, 30 s, 60 s) when storage returns a transient error (HTTP 503/500/429, such as Backblaze B2 `ServiceUnavailable` during fossilize), reset copy failure state after each verified copy so `Storage Down` does not fire while copies keep succeeding, and track persistent prune failures under their own `Storage Prune Failing` / `Storage Prune Recovered` alert (#423).
 
 - Pull requests merge through the merge queue: label a green PR `merge-queue` and the queue tests it on top of `main` and merges it (#420).
@@ -34,6 +36,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 - **`archiver doctor` no longer warns that the recovery kit is not yet placed when only its `RECOVERY_KIT_EXTRA_PATHS` files changed since the last backup.** With extras that change daily (exported configs, git bundles) it warned most of every day; it still warns when settings, keys or notes changed. The next backup records what it needs, so nothing is re-uploaded for this.
+
+### Dependencies
+
+- chore(deps): update golang docker tag to v1.27.5
+- chore(deps): update golang:1.27.4-trixie docker digest to 0265811
+- fix(deps): update module github.com/aptible/supercronic to v0.2.52
+- chore(deps): update ghcr.io/sigstore/cosign/cosign docker tag to v3.1.6
+- chore(deps): update golang:1.27.4-trixie docker digest to 4309855
+- chore(deps): update ghcr.io/sigstore/cosign/cosign docker tag to v3.1.5
+- chore(deps): update golang:1.27.4-trixie docker digest to 0f82c58
+- chore(deps): update debian docker tag to trixie-20261123-slim
+- chore(deps): update golang:1.27.4-trixie docker digest to c393c00
+- chore(deps): update quay.io/skopeo/stable:v1.24.1 docker digest to 4b44009
+- chore(deps): update quay.io/podman/stable:v6.1.3 docker digest to 1d280cf
+- chore(deps): update golang:1.27.4-trixie docker digest to f18c3d7
+- chore(deps): update quay.io/skopeo/stable:v1.24.1 docker digest to 1b069d4
+- chore(deps): update quay.io/podman/stable:v6.1.3 docker digest to bf1f228
+- chore(deps): update quay.io/podman/stable docker tag to v6
 
 ## [1.0.0-rc.7] - 2026-11-13
 
