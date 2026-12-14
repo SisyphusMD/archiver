@@ -40,7 +40,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-12-02T21:03:07-08:00
 
 <!-- ai-review -->
-**AI review** of `dcecef2849`: Clean Renovate dependency bump of the pinned shellcheck Docker image from v0.11.0 to v0.12.0, updating both tag and digest in a single line. References the standing issue #349 as expected. No issues found.
+**AI review** of `d22665c6ac`: Clean Renovate dependency bump of the shellcheck Docker image from v0.11.0 to v0.12.0, updating both tag and digest in a single workflow line. Properly linked to the standing issue #349, minimal diff, no code or behavior changes.
 
 No findings.
 

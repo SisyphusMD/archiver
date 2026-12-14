@@ -2,7 +2,7 @@
 
 - Kind: pull, state: closed, by renovate, created 2026-10-16T05:02:17-07:00
 - Labels: none; milestone: none
-- refs/pull/250/head -> main, merged: True
+- renovate/golangci-golangci-lint-2.x -> main, merged: True
 
 This PR contains the following updates:
 

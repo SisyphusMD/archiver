@@ -118,7 +118,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-12-01T03:02:29-08:00
 
 <!-- ai-review -->
-**AI review** of `946b5f5a33`: Clean Renovate dependency bump of the Trivy scanner image (0.76.2 → 0.77.0) in two workflow files, pinned by digest, referencing the standing dependency-update issue #349. No problems found.
+**AI review** of `cbb0387088`: Clean Renovate minor-version bump of aquasec/trivy (0.76.2 → 0.77.0) in two CI workflow files, with matching SHA-256 digest updates and preserved renovate tracking comments. No issues found.
 
 No findings.
 

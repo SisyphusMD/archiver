@@ -1,4 +1,4 @@
-# #341 chore(deps): update dependency moby/moby to v29.10.1
+# #341 chore(deps): update dependency moby/moby to v29.10.2
 
 - Kind: pull, state: open, by renovate, created 2026-11-16T05:02:10-08:00
 - Labels: none; milestone: none
@@ -8,7 +8,7 @@ This PR contains the following updates:
 
 | Package | Update | Change |
 |---|---|---|
-| [moby/moby](https://github.com/moby/moby) | minor | `29.9.3` → `29.10.1` |
+| [moby/moby](https://github.com/moby/moby) | minor | `29.9.3` → `29.10.2` |
 
 ---
 
@@ -16,6 +16,49 @@ This PR contains the following updates:
 
 <details>
 <summary>moby/moby</summary>
+
+### [`v29.10.2`](https://github.com/moby/moby/releases/tag/docker-v29.10.2): v29.10.2
+
+[Compare Source](https://github.com/moby/moby/compare/docker-v29.10.1...docker-v29.10.2)
+
+#### 29.10.2
+
+For a full list of pull requests and changes in this release, refer to the relevant GitHub milestones:
+
+- [docker/cli, 29.10.2 milestone](https://github.com/docker/cli/issues?q=is%3Aclosed+milestone%3A29.10.2)
+- [moby/moby, 29.10.2 milestone](https://github.com/moby/moby/issues?q=is%3Aclosed+milestone%3A29.10.2)
+
+##### Security
+
+- **CVE-2026-115540** Fix Windows junction handling in scoped path resolution by updating `moby/sys/symlink` to v0.3.1. [GHSA-336h-j2jj-g2qg](https://github.com/moby/sys/security/advisories/GHSA-336h-j2jj-g2qg). [moby/moby#54427](https://github.com/moby/moby/pull/54427), [docker/cli#7602](https://github.com/docker/cli/pull/7602)
+- Enable hybrid post-quantum TLS key exchange by default for connections made by the Docker CLI. [docker/cli#7581](https://github.com/docker/cli/pull/7581)
+- Update Go runtime to [1.27.5](https://go.dev/doc/devel/release#go1.27.5). [moby/moby#54394](https://github.com/moby/moby/pull/54394), [docker/cli#7583](https://github.com/docker/cli/pull/7583)
+- Update `golang.org/x/crypto` to v0.60.0, which includes security fixes for SSH certificate validation and sanitization of peer-controlled strings. [moby/moby#54401](https://github.com/moby/moby/pull/54401)
+- Update `golang.org/x/net` to v0.64.0. [moby/moby#54401](https://github.com/moby/moby/pull/54401), [docker/cli#7589](https://github.com/docker/cli/pull/7589)
+  - **CVE-2026-97044** Fix excessive CPU usage when converting Unicode hostnames to ASCII. [GHSA-h87h-c7mg-j78c](https://github.com/advisories/GHSA-h87h-c7mg-j78c)
+  - **CVE-2026-97047** Fix excessive CPU usage when processing HTTP/2 trailers. [GHSA-2r57-3jv8-m8j5](https://github.com/advisories/GHSA-2r57-3jv8-m8j5)
+- Update gRPC to v1.85.1, which includes a security fix for a resource leak when rejecting RPCs through a server-side tap handler. [moby/moby#54415](https://github.com/moby/moby/pull/54415)
+- Update BuildKit to [v0.35.2](https://github.com/moby/buildkit/releases/tag/v0.35.2), which includes fixes for the following vulnerabilities. [moby/moby#54425](https://github.com/moby/moby/pull/54425)
+  - **CVE-2026-147367** Prevent temporary file writes outside the BuildKit state directory during local source transfers. [GHSA-43mw-2ggh-m759](https://github.com/moby/buildkit/security/advisories/GHSA-43mw-2ggh-m759)
+  - **CVE-2026-147368** Prevent writes outside the BuildKit state directory through invalid local source entries. [GHSA-vwjg-v86h-w7hx](https://github.com/moby/buildkit/security/advisories/GHSA-vwjg-v86h-w7hx)
+  - **CVE-2026-147362** Prevent daemon crashes caused by invalid frontend source policies. [GHSA-5xgc-gv33-27m7](https://github.com/moby/buildkit/security/advisories/GHSA-5xgc-gv33-27m7)
+  - **CVE-2026-147363** Prevent daemon crashes when decoding malformed protobuf map entries. [GHSA-jhrp-65gh-wmqg](https://github.com/moby/buildkit/security/advisories/GHSA-jhrp-65gh-wmqg)
+  - **CVE-2026-147364** Prevent daemon crashes when processing invalid OpenTelemetry trace data. [GHSA-8xhm-pfx2-vgm2](https://github.com/moby/buildkit/security/advisories/GHSA-8xhm-pfx2-vgm2)
+  - **CVE-2026-147365** Prevent build cache poisoning caused by ambiguous Git references. [GHSA-2mhm-hpgm-wp93](https://github.com/moby/buildkit/security/advisories/GHSA-2mhm-hpgm-wp93)
+  - **CVE-2026-147366** Prevent build cache poisoning and incorrect signature verification caused by inconsistent Git tag metadata. [GHSA-9524-c648-7r6j](https://github.com/moby/buildkit/security/advisories/GHSA-9524-c648-7r6j)
+  - **CVE-2026-147369** Prevent daemon crashes caused by invalid LLB mount operations. [GHSA-629v-58qm-3gw6](https://github.com/moby/buildkit/security/advisories/GHSA-629v-58qm-3gw6)
+  - **CVE-2026-148832** Reject unsigned content appended to signed Git tag messages. [GHSA-q3w6-f9jc-6rqw](https://github.com/moby/buildkit/security/advisories/GHSA-q3w6-f9jc-6rqw)
+
+##### Bug fixes and enhancements
+
+- Fix error reporting for failed HTTP connection upgrades, preserving the daemon's error message and error classification. [docker/cli#7600](https://github.com/docker/cli/pull/7600)
+- Fix spurious connection errors when canceling streaming API requests with Go 1.27.2 and later. [docker/cli#7600](https://github.com/docker/cli/pull/7600)
+- Update containerd (static binaries) to [v2.4.3](https://github.com/containerd/containerd/releases/tag/v2.4.3). [moby/moby#54423](https://github.com/moby/moby/pull/54423)
+- Restore Windows junction handling. [docker/cli#7599](https://github.com/docker/cli/pull/7599)
+
+##### Rootless
+
+- Update RootlessKit to [v3.4.0](https://github.com/rootless-containers/rootlesskit/releases/tag/v3.4.0). [moby/moby#54409](https://github.com/moby/moby/pull/54409)
 
 ### [`v29.10.1`](https://github.com/moby/moby/releases/tag/docker-v29.10.1): v29.10.1
 
@@ -168,19 +211,19 @@ For installation instructions, see [AlmaLinux](/manuals/engine/install/almalinux
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDQuMSIsInVwZGF0ZWRJblZlciI6IjQ0LjI2MC4zIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJtaW5vci11cGRhdGUiXX0=-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDQuMSIsImxhYmVscyI6WyJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjI4LjUifQ==-->
 
 
 ## forgejo-actions, 2026-11-17T15:02:37-08:00
 
 <!-- ai-review -->
-**AI review** of `6fae8b17e0`: The PR updates the Docker CLI version but fails to update the corresponding SHA256 checksums, which will cause the Docker image build to fail during the verification step.
+**AI review** of `3f9be30266`: The PR bumps DOCKER_CLI_VERSION to 29.10.2 but leaves the SHA256 checksums at the 29.9.3 values, which will cause the Dockerfile's checksum verification to reject the new archives and fail the image build. This is the exact scenario CONTRIBUTING.md warns about for checksum-pinned downloads.
 
 ### Open
 
-- **F1** (**blocking**, `Dockerfile:159`) SHA256 checksums not updated for new version: The version is bumped to 29.10.1 but DOCKER_CLI_SHA256_AMD64 (line 159) and DOCKER_CLI_SHA256_ARM64 (line 160) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.1 downloads and the image build will fail. Update both ARG values to the SHA256 digests of the 29.10.1 docker-cli archives (amd64 and arm64) before merging.
-  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step.
+- **F1** (**blocking**, `Dockerfile:160`) SHA256 checksums not updated for new version: DOCKER_CLI_VERSION is bumped to 29.10.2 but DOCKER_CLI_SHA256_AMD64 (line 160) and DOCKER_CLI_SHA256_ARM64 (line 161) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.2 downloads and the image build will fail. CONTRIBUTING.md states: 'checksum-pinned downloads, which need a maintainer to update the checksums.' Update both ARG values to the SHA256 digests of the 29.10.2 docker-cli archives (amd64 and arm64) before merging.
+  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step. This is exactly the case CONTRIBUTING.md calls out: 'checksum-pinned downloads, which need a maintainer to update the checksums.'
 
 
 Disagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.
-<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNTksICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gaXMgYnVtcGVkIHRvIDI5LjEwLjEgYnV0IERPQ0tFUl9DTElfU0hBMjU2X0FNRDY0IChsaW5lIDE1OSkgYW5kIERPQ0tFUl9DTElfU0hBMjU2X0FSTTY0IChsaW5lIDE2MCkgc3RpbGwgaG9sZCB0aGUgZGlnZXN0cyBvZiB0aGUgMjkuOS4zIGFyY2hpdmVzLiBUaGUgRG9ja2VyZmlsZSBjb21tZW50IHNheXMgdGhlc2UgYXJlICd0aGUgZGlnZXN0cyBvZiB0aGUgcmV2aWV3ZWQgYXJjaGl2ZXMnLCBzbyB0aGUgYnVpbGQncyBjaGVja3N1bSB2ZXJpZmljYXRpb24gd2lsbCByZWplY3QgdGhlIDI5LjEwLjEgZG93bmxvYWRzIGFuZCB0aGUgaW1hZ2UgYnVpbGQgd2lsbCBmYWlsLiBVcGRhdGUgYm90aCBBUkcgdmFsdWVzIHRvIHRoZSBTSEEyNTYgZGlnZXN0cyBvZiB0aGUgMjkuMTAuMSBkb2NrZXItY2xpIGFyY2hpdmVzIChhbWQ2NCBhbmQgYXJtNjQpIGJlZm9yZSBtZXJnaW5nLiIsICJyZXNwb25zZSI6ICJObyByZXBseSBmcm9tIHRoZSBhdXRob3IgYW5kIHRoZSBkaWZmIGlzIHVuY2hhbmdlZC4gVGhlIGNoZWNrc3VtcyBtdXN0IG1hdGNoIHRoZSBuZXcgYXJjaGl2ZXMgb3IgdGhlIGJ1aWxkIGZhaWxzIGF0IHRoZSB2ZXJpZmljYXRpb24gc3RlcC4ifV0= -->
+<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNjAsICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiRE9DS0VSX0NMSV9WRVJTSU9OIGlzIGJ1bXBlZCB0byAyOS4xMC4yIGJ1dCBET0NLRVJfQ0xJX1NIQTI1Nl9BTUQ2NCAobGluZSAxNjApIGFuZCBET0NLRVJfQ0xJX1NIQTI1Nl9BUk02NCAobGluZSAxNjEpIHN0aWxsIGhvbGQgdGhlIGRpZ2VzdHMgb2YgdGhlIDI5LjkuMyBhcmNoaXZlcy4gVGhlIERvY2tlcmZpbGUgY29tbWVudCBzYXlzIHRoZXNlIGFyZSAndGhlIGRpZ2VzdHMgb2YgdGhlIHJldmlld2VkIGFyY2hpdmVzJywgc28gdGhlIGJ1aWxkJ3MgY2hlY2tzdW0gdmVyaWZpY2F0aW9uIHdpbGwgcmVqZWN0IHRoZSAyOS4xMC4yIGRvd25sb2FkcyBhbmQgdGhlIGltYWdlIGJ1aWxkIHdpbGwgZmFpbC4gQ09OVFJJQlVUSU5HLm1kIHN0YXRlczogJ2NoZWNrc3VtLXBpbm5lZCBkb3dubG9hZHMsIHdoaWNoIG5lZWQgYSBtYWludGFpbmVyIHRvIHVwZGF0ZSB0aGUgY2hlY2tzdW1zLicgVXBkYXRlIGJvdGggQVJHIHZhbHVlcyB0byB0aGUgU0hBMjU2IGRpZ2VzdHMgb2YgdGhlIDI5LjEwLjIgZG9ja2VyLWNsaSBhcmNoaXZlcyAoYW1kNjQgYW5kIGFybTY0KSBiZWZvcmUgbWVyZ2luZy4iLCAicmVzcG9uc2UiOiAiTm8gcmVwbHkgZnJvbSB0aGUgYXV0aG9yIGFuZCB0aGUgZGlmZiBpcyB1bmNoYW5nZWQuIFRoZSBjaGVja3N1bXMgbXVzdCBtYXRjaCB0aGUgbmV3IGFyY2hpdmVzIG9yIHRoZSBidWlsZCBmYWlscyBhdCB0aGUgdmVyaWZpY2F0aW9uIHN0ZXAuIFRoaXMgaXMgZXhhY3RseSB0aGUgY2FzZSBDT05UUklCVVRJTkcubWQgY2FsbHMgb3V0OiAnY2hlY2tzdW0tcGlubmVkIGRvd25sb2Fkcywgd2hpY2ggbmVlZCBhIG1haW50YWluZXIgdG8gdXBkYXRlIHRoZSBjaGVja3N1bXMuJyJ9XQ== -->

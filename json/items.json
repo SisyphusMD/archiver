@@ -20,7 +20,7 @@
  },
  {
   "assignees": [],
-  "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\n## Open\n\nThe following updates have all been created. To force a retry/rebase of any, click on a checkbox below.\n\n - [ ] <!-- rebase-branch=renovate/gilbertchen-duplicacy-3.3.x -->[chore(deps): update dependency gilbertchen/duplicacy to v3.3.1](pulls/346)\n - [ ] <!-- rebase-branch=renovate/aquasec-trivy-0.x -->[chore(deps): update aquasec/trivy docker tag to v0.77.0](pulls/403)\n - [ ] <!-- rebase-branch=renovate/moby-moby-29.x -->[chore(deps): update dependency moby/moby to v29.10.1](pulls/341)\n - [ ] <!-- rebase-branch=renovate/docker-29.x -->[chore(deps): update docker docker tag to v29.10.1](pulls/343)\n - [ ] <!-- rebase-branch=renovate/koalaman-shellcheck-0.x -->[chore(deps): update koalaman/shellcheck docker tag to v0.12.0](pulls/404)\n - [ ] <!-- rebase-branch=renovate/quay.io-podman-stable-6.x -->[chore(deps): update quay.io/podman/stable docker tag to v6.2.1](pulls/362)\n - [ ] <!-- rebase-branch=renovate/quay.io-skopeo-stable-1.x -->[chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1](pulls/363)\n - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**\n\n## Detected Dependencies\n\n<details><summary>dockerfile (3)</summary>\n<blockquote>\n\n<details><summary>Dockerfile (4)</summary>\n\n - `golang 1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28`\n - `golang 1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n\n</details>\n\n<details><summary>tests/e2e/Dockerfile (2)</summary>\n\n - `docker 29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1` → [Updates: `29.10.1-cli`]\n - `golang 1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28`\n\n</details>\n\n<details><summary>tests/fakes/Dockerfile (2)</summary>\n\n - `golang 1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>github-actions (4)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (34)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `koalaman/shellcheck v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d` → [Updates: `v0.12.0`]\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/login-action v4.8.0@8aa5831fb8d48d8f76594c7ddde61ae58019f550`\n - `docker/metadata-action v6.2.0@dc802804100637a589fabce1cb79ff13a1411302`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/release.yml (5)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>gomod (1)</summary>\n<blockquote>\n\n<details><summary>go.mod (2)</summary>\n\n - `go 1.27.4`\n - `github.com/aptible/supercronic v0.2.52`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>regex (6)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (11)</summary>\n\n - `bats/bats 1.14.0@sha256:5322b877351fda0cc435de8c6116de7d0a2ec79d7c680132a0ef329a633bc66f`\n - `golang 1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28`\n - `golangci/golangci-lint v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481`\n - `golang 1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28`\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `ghcr.io/sigstore/cosign/cosign v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769`\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `golang 1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28`\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (2)</summary>\n\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0`\n - `moby/moby 29.9.3` → [Updates: `29.10.1`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0`\n - `moby/moby 29.9.3` → [Updates: `29.10.1`]\n\n</details>\n\n<details><summary>tests/integration/podman.sh (1)</summary>\n\n - `quay.io/podman/stable v6.1.3@sha256:1d280cfab8e4cdaa221229c121f681c67463fbd82ad2fa6d13fdcf91c6fc747e` → [Updates: `v6.2.1`]\n\n</details>\n\n</blockquote>\n</details>\n\n",
+  "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\n## Open\n\nThe following updates have all been created. To force a retry/rebase of any, click on a checkbox below.\n\n - [ ] <!-- rebase-branch=renovate/golang-1.27.5-trixie -->[chore(deps): update golang:1.27.5-trixie docker digest to 0927a69](pulls/427)\n - [ ] <!-- rebase-branch=renovate/gilbertchen-duplicacy-3.3.x -->[chore(deps): update dependency gilbertchen/duplicacy to v3.3.1](pulls/346)\n - [ ] <!-- rebase-branch=renovate/rclone-rclone-1.76.x -->[chore(deps): update dependency rclone/rclone to v1.76.1](pulls/422)\n - [ ] <!-- rebase-branch=renovate/aquasec-trivy-0.x -->[chore(deps): update aquasec/trivy docker tag to v0.77.0](pulls/403)\n - [ ] <!-- rebase-branch=renovate/moby-moby-29.x -->[chore(deps): update dependency moby/moby to v29.10.2](pulls/341)\n - [ ] <!-- rebase-branch=renovate/docker-29.x -->[chore(deps): update docker docker tag to v29.10.2](pulls/343)\n - [ ] <!-- rebase-branch=renovate/golangci-golangci-lint-2.x -->[chore(deps): update golangci/golangci-lint docker tag to v2.16.0](pulls/417)\n - [ ] <!-- rebase-branch=renovate/koalaman-shellcheck-0.x -->[chore(deps): update koalaman/shellcheck docker tag to v0.12.0](pulls/404)\n - [ ] <!-- rebase-branch=renovate/quay.io-podman-stable-6.x -->[chore(deps): update quay.io/podman/stable docker tag to v6.2.1](pulls/362)\n - [ ] <!-- rebase-branch=renovate/quay.io-skopeo-stable-1.x -->[chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1](pulls/363)\n - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**\n\n## Detected Dependencies\n\n<details><summary>dockerfile (3)</summary>\n<blockquote>\n\n<details><summary>Dockerfile (4)</summary>\n\n - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]\n - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n\n</details>\n\n<details><summary>tests/e2e/Dockerfile (2)</summary>\n\n - `docker 29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1` → [Updates: `29.10.2-cli`]\n - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]\n\n</details>\n\n<details><summary>tests/fakes/Dockerfile (2)</summary>\n\n - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>github-actions (4)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (34)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `koalaman/shellcheck v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d` → [Updates: `v0.12.0`]\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/login-action v4.8.0@8aa5831fb8d48d8f76594c7ddde61ae58019f550`\n - `docker/metadata-action v6.2.0@dc802804100637a589fabce1cb79ff13a1411302`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/release.yml (5)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>gomod (1)</summary>\n<blockquote>\n\n<details><summary>go.mod (2)</summary>\n\n - `go 1.27.4`\n - `github.com/aptible/supercronic v0.2.52`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>regex (6)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (11)</summary>\n\n - `bats/bats 1.14.0@sha256:5322b877351fda0cc435de8c6116de7d0a2ec79d7c680132a0ef329a633bc66f`\n - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]\n - `golangci/golangci-lint v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481` → [Updates: `v2.16.0`]\n - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `ghcr.io/sigstore/cosign/cosign v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769`\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (2)</summary>\n\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0` → [Updates: `1.76.1`]\n - `moby/moby 29.9.3` → [Updates: `29.10.2`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0` → [Updates: `1.76.1`]\n - `moby/moby 29.9.3` → [Updates: `29.10.2`]\n\n</details>\n\n<details><summary>tests/integration/podman.sh (1)</summary>\n\n - `quay.io/podman/stable v6.1.3@sha256:1d280cfab8e4cdaa221229c121f681c67463fbd82ad2fa6d13fdcf91c6fc747e` → [Updates: `v6.2.1`]\n\n</details>\n\n</blockquote>\n</details>\n\n",
   "closed_at": null,
   "comments": [],
   "created_at": "2026-05-05T16:30:21-07:00",
@@ -4794,7 +4794,7 @@
    }
   ],
   "created_at": "2026-10-16T05:02:17-07:00",
-  "head": "refs/pull/250/head",
+  "head": "renovate/golangci-golangci-lint-2.x",
   "kind": "pull",
   "labels": [],
   "merge_commit_sha": "56b5bb572fbcd47b641918ce13daaf97129893ee",
@@ -6550,14 +6550,14 @@
  {
   "assignees": [],
   "base": "main",
-  "body": "This PR contains the following updates:\n\n| Package | Update | Change |\n|---|---|---|\n| [moby/moby](https://github.com/moby/moby) | minor | `29.9.3` → `29.10.1` |\n\n---\n\n### Release Notes\n\n<details>\n<summary>moby/moby</summary>\n\n### [`v29.10.1`](https://github.com/moby/moby/releases/tag/docker-v29.10.1): v29.10.1\n\n[Compare Source](https://github.com/moby/moby/compare/docker-v29.10.0-rc.2...docker-v29.10.1)\n\n#### 29.10.1\n\nFor a full list of pull requests and changes in this release, refer to the relevant GitHub milestones:\n\n- [docker/cli, 29.10.1 milestone](https://github.com/docker/cli/issues?q=is%3Aclosed+milestone%3A29.10.1)\n- [moby/moby, 29.10.1 milestone](https://github.com/moby/moby/issues?q=is%3Aclosed+milestone%3A29.10.1)\n\n##### Security\n\nThis release includes fixes for multiple security vulnerabilities affecting Docker Engine and related components.\n\n- **CVE-2026-135844** Fix unbounded reads when parsing user, group, and ID mapping files\\\n  [GHSA-ffh6-8jcg-cjmw](https://github.com/moby/sys/security/advisories/GHSA-ffh6-8jcg-cjmw)\n- **CVE-2026-135124** A process in a running container could make a read-only bind mount writable while `docker cp` copied files into the container, letting the copied files modify the host directory behind that mount\\\n  [GHSA-vfmq-r373-x89f](https://github.com/moby/moby/security/advisories/GHSA-vfmq-r373-x89f)\n\n##### Bug fixes and enhancements\n\n- Fix image builds failing with \"http: invalid Read on closed Body\" when uploading a buid context with `Expect: 100-continue` header. [moby/moby#54228](https://github.com/moby/moby/pull/54228)\n- Fix the default AppArmor profile blocking processes in the same container from signalling or tracing each other on hosts with `kernel.apparmor_restrict_unprivileged_unconfined=1`, such as recent Ubuntu releases. [moby/profiles#58](https://github.com/moby/profiles/pull/58). [moby/moby#54271](https://github.com/moby/moby/pull/54271)\n- Update `docker login` to mention OATs as an additional authentication mechanism. [docker/cli#7539](https://github.com/docker/cli/pull/7539)\n- Update BuildKit to [v0.35.1](https://github.com/moby/buildkit/releases/tag/v0.35.1). [moby/moby#54231](https://github.com/moby/moby/pull/54231)\n- Update the Windows docker.exe icon to the new Docker logo. [docker/cli#7534](https://github.com/docker/cli/pull/7534)\n- Update the Windows dockerd.exe icon to the new Docker logo. [moby/moby#54226](https://github.com/moby/moby/pull/54226)\n\n##### Networking\n\n- Fix `docker network rm` failing with \"has active endpoints\" for endpoints that no longer exist, after containers on the network were restarted or disconnected concurrently with other network operations. [moby/moby#54281](https://github.com/moby/moby/pull/54281)\n- Fix a race between connecting a container to a Swarm network and removing its endpoint that could bring back an endpoint whose IP addresses were already released. [moby/moby#54282](https://github.com/moby/moby/pull/54282)\n\n### [`v29.10.0`](https://github.com/moby/moby/releases/tag/docker-v29.10.0): v29.10.0\n\n[Compare Source](https://github.com/moby/moby/compare/docker-v29.9.3...docker-v29.10.0-rc.2)\n\n#### 29.10.0\n\nFor a full list of pull requests and changes in this release, refer to the relevant GitHub milestones:\n\n- [docker/cli, 29.10.0 milestone](https://github.com/docker/cli/issues?q=is%3Aclosed+milestone%3A29.10.0)\n- [moby/moby, 29.10.0 milestone](https://github.com/moby/moby/issues?q=is%3Aclosed+milestone%3A29.10.0)\n\n##### ⚠️ Potential breaking change: local registry connections\n\nIf you explicitly configure `insecure-registries` in `daemon.json` or use `--insecure-registry`, Docker Engine no longer automatically treats loopback addresses (`127.0.0.0/8` and `::1/128`) as insecure registries.\n\n> \\[!WARNING]\n> After upgrading, pulls and pushes to local registries that use HTTP or untrusted TLS certificates may fail unless those registries are explicitly included in your insecure registry configuration.\n> Configure TLS with a trusted certificate, or add only the required local registry addresses, such as `localhost:5000`, to your existing insecure registry configuration.\n\nWhen `insecure-registries` is omitted, loopback registries remain insecure by default.\nSetting `\"insecure-registries\": []` in `daemon.json` disables all default insecure registries. [moby/moby#53868](https://github.com/moby/moby/pull/53868)\n\n##### 🧻 Engine API specification moves to OpenAPI 3.2\n\nThe Engine API specification now uses OpenAPI 3.2 as its source format, in [`api/openapi.yaml`](https://github.com/moby/moby/blob/api/v1.57.0/api/openapi.yaml).\nA Swagger 2.0 specification generated from it is still published for existing tooling, in [`api/swagger.yaml`](https://github.com/moby/moby/blob/api/v1.57.0/api/swagger.yaml).\nFor the transition, this release also includes a Swagger 2.0 copy pinned to API v1.57, in [`api/docs/v1.57-swagger.yaml`](https://github.com/moby/moby/blob/api/v1.57.0/api/docs/v1.57-swagger.yaml).\nFuture API versions won't get a per-version Swagger 2.0 copy, so update tooling that depends on these files to use the OpenAPI 3.2 specifications. [moby/moby#53630](https://github.com/moby/moby/pull/53630)\n\n##### 📦 Packages for AlmaLinux, Oracle Linux, and Rocky Linux\n\nDocker Engine packages are available for AlmaLinux, Oracle Linux, and Rocky Linux.\nFor installation instructions, see [AlmaLinux](/manuals/engine/install/almalinux.md), [Oracle Linux](/manuals/engine/install/oraclelinux.md), and [Rocky Linux](/manuals/engine/install/rockylinux.md).\n\n***\n\n##### New\n\n- Add experimental support for jobs: run one-shot and cron-scheduled workloads natively managed by the daemon, as an opt-in built-in extension enabled with `--enable-extension org.mobyproject.jobs.v0`. [moby/moby#53485](https://github.com/moby/moby/pull/53485)\n- Add support for customizing Docker’s embedded containerd using configuration files in `/etc/docker/containerd.d/`. [moby/moby#53946](https://github.com/moby/moby/pull/53946)\n- Introduce `restarting` attribute for  `die` events to let consumer know container is going to restart. [moby/moby#50908](https://github.com/moby/moby/pull/50908)\n\n##### Bug fixes and enhancements\n\n- Block obsolete socket families in the default AppArmor and seccomp profiles. [moby/moby#54093](https://github.com/moby/moby/pull/54093)\n- containerd image store: Fix `docker image inspect` and `docker image ls` reporting an empty image when the host platform of a multi-platform image is not pulled but another platform is. [moby/moby#54040](https://github.com/moby/moby/pull/54040)\n- Don't wait for the telemetry export timeout when the OTLP endpoint refuses connections. [docker/cli#7495](https://github.com/docker/cli/pull/7495)\n- Fix `docker <unknown-command> --version` printing the CLI version instead of an \"unknown command\" error. [docker/cli#7408](https://github.com/docker/cli/pull/7408)\n- Fix `docker cp` printing a \"Successfully copied\" message when the copy fails. [docker/cli#7515](https://github.com/docker/cli/pull/7515)\n- Fix `docker manifest annotate` rejecting valid platforms not included in its predefined list of OS/architecture combinations, such as `linux/loong64`. [docker/cli#7448](https://github.com/docker/cli/pull/7448)\n- Fix `docker ps` printing an empty `NAMES` column when all of a container's names contain a slash, such as when connected to a classic Swarm API. [docker/cli#7481](https://github.com/docker/cli/pull/7481)\n- Fix the daemon deleting the docker0 interface on restart when it is configured with a user-managed bridge and default-address-pools. [moby/moby#54157](https://github.com/moby/moby/pull/54157)\n- Fix Windows layer exports containing NTFS sparse files. [moby/moby#53745](https://github.com/moby/moby/pull/53745)\n- Fix: Include HTTP status codes in JSON streaming errors to allow clients to correctly classify failures. [moby/moby#54133](https://github.com/moby/moby/pull/54133)\n- Improve image selection on ARM64 Linux hosts to prefer the highest image variant supported by the host CPU. [moby/moby#53910](https://github.com/moby/moby/pull/53910)\n- manifest annotate: add shell-completion for `--os` and `--arch`. [docker/cli#7449](https://github.com/docker/cli/pull/7449)\n- Reject duplicate GPU counts consistently when shorthand and explicit count options are mixed. [docker/cli#7312](https://github.com/docker/cli/pull/7312)\n- Stop automatically treating loopback registries as insecure when `insecure-registries` is explicitly configured, and allow disabling the default insecure registries by setting `\"insecure-registries\": []` in `daemon.json`. [moby/moby#53868](https://github.com/moby/moby/pull/53868)\n- Update runc (in static binaries) to [v1.5.3](https://github.com/opencontainers/runc/releases/tag/v1.5.3). [moby/moby#54183](https://github.com/moby/moby/pull/54183)\n\n##### Packaging updates\n\n- Update BuildKit to [v0.35.0](https://github.com/moby/buildkit/releases/tag/v0.35.0). [moby/moby#54180](https://github.com/moby/moby/pull/54180)\n- Update Go runtime to [1.27.4](https://go.dev/doc/devel/release#go1.27.4). [moby/moby#54176](https://github.com/moby/moby/pull/54176), [docker/cli#7506](https://github.com/docker/cli/pull/7506)\n\n##### Networking\n\n- Engines using the nftables firewall backend can now join a Swarm. (Experimental). [moby/moby#53125](https://github.com/moby/moby/pull/53125)\n- Fix `docker network ls --filter type=builtin --filter type=custom` listing a random subset of networks. [moby/moby#54127](https://github.com/moby/moby/pull/54127)\n- Fix a \"rule exists\" error when publishing more than one host port for the same container port with the nftables firewall backend and the userland proxy disabled. [moby/moby#54031](https://github.com/moby/moby/pull/54031)\n- Fix a container starting with no networking after an earlier start failed with a network error, such as a published port already being in use. [moby/moby#52480](https://github.com/moby/moby/pull/52480)\n- Fix DNS resolution on user-defined networks when the host's /etc/resolv.conf is missing or contains no valid nameservers. [moby/moby#54140](https://github.com/moby/moby/pull/54140)\n- Fix iptables rules and an empty `DOCKER` chain left behind when the daemon switches to the nftables firewall backend after a release older than 28.0.1 ran with iptables. [moby/moby#54129](https://github.com/moby/moby/pull/54129)\n- Fix iptables rules not being restored after firewalld is stopped, or started after the daemon. [moby/moby#54012](https://github.com/moby/moby/pull/54012)\n- Fix overlay network driver errors when a container gets the IP address of a container that was just removed on another node. [moby/moby#53833](https://github.com/moby/moby/pull/53833)\n- Fix overlay networking failing to reconverge after a network partition when a Swarm manager has been replaced at a new address. [moby/moby#53715](https://github.com/moby/moby/pull/53715)\n- Fix swarm services leaking a virtual IP address on their other networks each time allocation fails on one network, which could exhaust the subnets of those networks. [moby/moby#54148](https://github.com/moby/moby/pull/54148)\n- Fix Swarm tasks failing to reach a service's published port via their own node's address when a host firewall, such as ufw, drops unsolicited incoming traffic. [moby/moby#54006](https://github.com/moby/moby/pull/54006)\n- Fix the MTU of overlay network interfaces being 20 bytes too large when the Swarm data path is IPv6. [moby/moby#54067](https://github.com/moby/moby/pull/54067)\n- Reduce nftables port-publishing overhead by batching firewall updates per endpoint and address family. [moby/moby#54011](https://github.com/moby/moby/pull/54011)\n- Stop nodes in a Swarm cluster from exchanging full overlay network state with every manager once a minute when the cluster is healthy. [moby/moby#53715](https://github.com/moby/moby/pull/53715)\n\n##### Rootless\n\n- Allow the overlay2 storage driver in rootless mode when SELinux is enabled. [moby/moby#54048](https://github.com/moby/moby/pull/54048)\n- Fix `docker cp` failing with \"remount-ro ... operation not permitted\" in rootless mode on containers with a read-only bind mount from a `nosuid` or `nodev` filesystem. [moby/moby#53981](https://github.com/moby/moby/pull/53981)\n\n##### API\n\n- Update API version to 1.57. [moby/moby#53972](https://github.com/moby/moby/pull/53972)\n\n</details>\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDQuMSIsInVwZGF0ZWRJblZlciI6IjQ0LjI2MC4zIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJtaW5vci11cGRhdGUiXX0=-->\n",
+  "body": "This PR contains the following updates:\n\n| Package | Update | Change |\n|---|---|---|\n| [moby/moby](https://github.com/moby/moby) | minor | `29.9.3` → `29.10.2` |\n\n---\n\n### Release Notes\n\n<details>\n<summary>moby/moby</summary>\n\n### [`v29.10.2`](https://github.com/moby/moby/releases/tag/docker-v29.10.2): v29.10.2\n\n[Compare Source](https://github.com/moby/moby/compare/docker-v29.10.1...docker-v29.10.2)\n\n#### 29.10.2\n\nFor a full list of pull requests and changes in this release, refer to the relevant GitHub milestones:\n\n- [docker/cli, 29.10.2 milestone](https://github.com/docker/cli/issues?q=is%3Aclosed+milestone%3A29.10.2)\n- [moby/moby, 29.10.2 milestone](https://github.com/moby/moby/issues?q=is%3Aclosed+milestone%3A29.10.2)\n\n##### Security\n\n- **CVE-2026-115540** Fix Windows junction handling in scoped path resolution by updating `moby/sys/symlink` to v0.3.1. [GHSA-336h-j2jj-g2qg](https://github.com/moby/sys/security/advisories/GHSA-336h-j2jj-g2qg). [moby/moby#54427](https://github.com/moby/moby/pull/54427), [docker/cli#7602](https://github.com/docker/cli/pull/7602)\n- Enable hybrid post-quantum TLS key exchange by default for connections made by the Docker CLI. [docker/cli#7581](https://github.com/docker/cli/pull/7581)\n- Update Go runtime to [1.27.5](https://go.dev/doc/devel/release#go1.27.5). [moby/moby#54394](https://github.com/moby/moby/pull/54394), [docker/cli#7583](https://github.com/docker/cli/pull/7583)\n- Update `golang.org/x/crypto` to v0.60.0, which includes security fixes for SSH certificate validation and sanitization of peer-controlled strings. [moby/moby#54401](https://github.com/moby/moby/pull/54401)\n- Update `golang.org/x/net` to v0.64.0. [moby/moby#54401](https://github.com/moby/moby/pull/54401), [docker/cli#7589](https://github.com/docker/cli/pull/7589)\n  - **CVE-2026-97044** Fix excessive CPU usage when converting Unicode hostnames to ASCII. [GHSA-h87h-c7mg-j78c](https://github.com/advisories/GHSA-h87h-c7mg-j78c)\n  - **CVE-2026-97047** Fix excessive CPU usage when processing HTTP/2 trailers. [GHSA-2r57-3jv8-m8j5](https://github.com/advisories/GHSA-2r57-3jv8-m8j5)\n- Update gRPC to v1.85.1, which includes a security fix for a resource leak when rejecting RPCs through a server-side tap handler. [moby/moby#54415](https://github.com/moby/moby/pull/54415)\n- Update BuildKit to [v0.35.2](https://github.com/moby/buildkit/releases/tag/v0.35.2), which includes fixes for the following vulnerabilities. [moby/moby#54425](https://github.com/moby/moby/pull/54425)\n  - **CVE-2026-147367** Prevent temporary file writes outside the BuildKit state directory during local source transfers. [GHSA-43mw-2ggh-m759](https://github.com/moby/buildkit/security/advisories/GHSA-43mw-2ggh-m759)\n  - **CVE-2026-147368** Prevent writes outside the BuildKit state directory through invalid local source entries. [GHSA-vwjg-v86h-w7hx](https://github.com/moby/buildkit/security/advisories/GHSA-vwjg-v86h-w7hx)\n  - **CVE-2026-147362** Prevent daemon crashes caused by invalid frontend source policies. [GHSA-5xgc-gv33-27m7](https://github.com/moby/buildkit/security/advisories/GHSA-5xgc-gv33-27m7)\n  - **CVE-2026-147363** Prevent daemon crashes when decoding malformed protobuf map entries. [GHSA-jhrp-65gh-wmqg](https://github.com/moby/buildkit/security/advisories/GHSA-jhrp-65gh-wmqg)\n  - **CVE-2026-147364** Prevent daemon crashes when processing invalid OpenTelemetry trace data. [GHSA-8xhm-pfx2-vgm2](https://github.com/moby/buildkit/security/advisories/GHSA-8xhm-pfx2-vgm2)\n  - **CVE-2026-147365** Prevent build cache poisoning caused by ambiguous Git references. [GHSA-2mhm-hpgm-wp93](https://github.com/moby/buildkit/security/advisories/GHSA-2mhm-hpgm-wp93)\n  - **CVE-2026-147366** Prevent build cache poisoning and incorrect signature verification caused by inconsistent Git tag metadata. [GHSA-9524-c648-7r6j](https://github.com/moby/buildkit/security/advisories/GHSA-9524-c648-7r6j)\n  - **CVE-2026-147369** Prevent daemon crashes caused by invalid LLB mount operations. [GHSA-629v-58qm-3gw6](https://github.com/moby/buildkit/security/advisories/GHSA-629v-58qm-3gw6)\n  - **CVE-2026-148832** Reject unsigned content appended to signed Git tag messages. [GHSA-q3w6-f9jc-6rqw](https://github.com/moby/buildkit/security/advisories/GHSA-q3w6-f9jc-6rqw)\n\n##### Bug fixes and enhancements\n\n- Fix error reporting for failed HTTP connection upgrades, preserving the daemon's error message and error classification. [docker/cli#7600](https://github.com/docker/cli/pull/7600)\n- Fix spurious connection errors when canceling streaming API requests with Go 1.27.2 and later. [docker/cli#7600](https://github.com/docker/cli/pull/7600)\n- Update containerd (static binaries) to [v2.4.3](https://github.com/containerd/containerd/releases/tag/v2.4.3). [moby/moby#54423](https://github.com/moby/moby/pull/54423)\n- Restore Windows junction handling. [docker/cli#7599](https://github.com/docker/cli/pull/7599)\n\n##### Rootless\n\n- Update RootlessKit to [v3.4.0](https://github.com/rootless-containers/rootlesskit/releases/tag/v3.4.0). [moby/moby#54409](https://github.com/moby/moby/pull/54409)\n\n### [`v29.10.1`](https://github.com/moby/moby/releases/tag/docker-v29.10.1): v29.10.1\n\n[Compare Source](https://github.com/moby/moby/compare/docker-v29.10.0-rc.2...docker-v29.10.1)\n\n#### 29.10.1\n\nFor a full list of pull requests and changes in this release, refer to the relevant GitHub milestones:\n\n- [docker/cli, 29.10.1 milestone](https://github.com/docker/cli/issues?q=is%3Aclosed+milestone%3A29.10.1)\n- [moby/moby, 29.10.1 milestone](https://github.com/moby/moby/issues?q=is%3Aclosed+milestone%3A29.10.1)\n\n##### Security\n\nThis release includes fixes for multiple security vulnerabilities affecting Docker Engine and related components.\n\n- **CVE-2026-135844** Fix unbounded reads when parsing user, group, and ID mapping files\\\n  [GHSA-ffh6-8jcg-cjmw](https://github.com/moby/sys/security/advisories/GHSA-ffh6-8jcg-cjmw)\n- **CVE-2026-135124** A process in a running container could make a read-only bind mount writable while `docker cp` copied files into the container, letting the copied files modify the host directory behind that mount\\\n  [GHSA-vfmq-r373-x89f](https://github.com/moby/moby/security/advisories/GHSA-vfmq-r373-x89f)\n\n##### Bug fixes and enhancements\n\n- Fix image builds failing with \"http: invalid Read on closed Body\" when uploading a buid context with `Expect: 100-continue` header. [moby/moby#54228](https://github.com/moby/moby/pull/54228)\n- Fix the default AppArmor profile blocking processes in the same container from signalling or tracing each other on hosts with `kernel.apparmor_restrict_unprivileged_unconfined=1`, such as recent Ubuntu releases. [moby/profiles#58](https://github.com/moby/profiles/pull/58). [moby/moby#54271](https://github.com/moby/moby/pull/54271)\n- Update `docker login` to mention OATs as an additional authentication mechanism. [docker/cli#7539](https://github.com/docker/cli/pull/7539)\n- Update BuildKit to [v0.35.1](https://github.com/moby/buildkit/releases/tag/v0.35.1). [moby/moby#54231](https://github.com/moby/moby/pull/54231)\n- Update the Windows docker.exe icon to the new Docker logo. [docker/cli#7534](https://github.com/docker/cli/pull/7534)\n- Update the Windows dockerd.exe icon to the new Docker logo. [moby/moby#54226](https://github.com/moby/moby/pull/54226)\n\n##### Networking\n\n- Fix `docker network rm` failing with \"has active endpoints\" for endpoints that no longer exist, after containers on the network were restarted or disconnected concurrently with other network operations. [moby/moby#54281](https://github.com/moby/moby/pull/54281)\n- Fix a race between connecting a container to a Swarm network and removing its endpoint that could bring back an endpoint whose IP addresses were already released. [moby/moby#54282](https://github.com/moby/moby/pull/54282)\n\n### [`v29.10.0`](https://github.com/moby/moby/releases/tag/docker-v29.10.0): v29.10.0\n\n[Compare Source](https://github.com/moby/moby/compare/docker-v29.9.3...docker-v29.10.0-rc.2)\n\n#### 29.10.0\n\nFor a full list of pull requests and changes in this release, refer to the relevant GitHub milestones:\n\n- [docker/cli, 29.10.0 milestone](https://github.com/docker/cli/issues?q=is%3Aclosed+milestone%3A29.10.0)\n- [moby/moby, 29.10.0 milestone](https://github.com/moby/moby/issues?q=is%3Aclosed+milestone%3A29.10.0)\n\n##### ⚠️ Potential breaking change: local registry connections\n\nIf you explicitly configure `insecure-registries` in `daemon.json` or use `--insecure-registry`, Docker Engine no longer automatically treats loopback addresses (`127.0.0.0/8` and `::1/128`) as insecure registries.\n\n> \\[!WARNING]\n> After upgrading, pulls and pushes to local registries that use HTTP or untrusted TLS certificates may fail unless those registries are explicitly included in your insecure registry configuration.\n> Configure TLS with a trusted certificate, or add only the required local registry addresses, such as `localhost:5000`, to your existing insecure registry configuration.\n\nWhen `insecure-registries` is omitted, loopback registries remain insecure by default.\nSetting `\"insecure-registries\": []` in `daemon.json` disables all default insecure registries. [moby/moby#53868](https://github.com/moby/moby/pull/53868)\n\n##### 🧻 Engine API specification moves to OpenAPI 3.2\n\nThe Engine API specification now uses OpenAPI 3.2 as its source format, in [`api/openapi.yaml`](https://github.com/moby/moby/blob/api/v1.57.0/api/openapi.yaml).\nA Swagger 2.0 specification generated from it is still published for existing tooling, in [`api/swagger.yaml`](https://github.com/moby/moby/blob/api/v1.57.0/api/swagger.yaml).\nFor the transition, this release also includes a Swagger 2.0 copy pinned to API v1.57, in [`api/docs/v1.57-swagger.yaml`](https://github.com/moby/moby/blob/api/v1.57.0/api/docs/v1.57-swagger.yaml).\nFuture API versions won't get a per-version Swagger 2.0 copy, so update tooling that depends on these files to use the OpenAPI 3.2 specifications. [moby/moby#53630](https://github.com/moby/moby/pull/53630)\n\n##### 📦 Packages for AlmaLinux, Oracle Linux, and Rocky Linux\n\nDocker Engine packages are available for AlmaLinux, Oracle Linux, and Rocky Linux.\nFor installation instructions, see [AlmaLinux](/manuals/engine/install/almalinux.md), [Oracle Linux](/manuals/engine/install/oraclelinux.md), and [Rocky Linux](/manuals/engine/install/rockylinux.md).\n\n***\n\n##### New\n\n- Add experimental support for jobs: run one-shot and cron-scheduled workloads natively managed by the daemon, as an opt-in built-in extension enabled with `--enable-extension org.mobyproject.jobs.v0`. [moby/moby#53485](https://github.com/moby/moby/pull/53485)\n- Add support for customizing Docker’s embedded containerd using configuration files in `/etc/docker/containerd.d/`. [moby/moby#53946](https://github.com/moby/moby/pull/53946)\n- Introduce `restarting` attribute for  `die` events to let consumer know container is going to restart. [moby/moby#50908](https://github.com/moby/moby/pull/50908)\n\n##### Bug fixes and enhancements\n\n- Block obsolete socket families in the default AppArmor and seccomp profiles. [moby/moby#54093](https://github.com/moby/moby/pull/54093)\n- containerd image store: Fix `docker image inspect` and `docker image ls` reporting an empty image when the host platform of a multi-platform image is not pulled but another platform is. [moby/moby#54040](https://github.com/moby/moby/pull/54040)\n- Don't wait for the telemetry export timeout when the OTLP endpoint refuses connections. [docker/cli#7495](https://github.com/docker/cli/pull/7495)\n- Fix `docker <unknown-command> --version` printing the CLI version instead of an \"unknown command\" error. [docker/cli#7408](https://github.com/docker/cli/pull/7408)\n- Fix `docker cp` printing a \"Successfully copied\" message when the copy fails. [docker/cli#7515](https://github.com/docker/cli/pull/7515)\n- Fix `docker manifest annotate` rejecting valid platforms not included in its predefined list of OS/architecture combinations, such as `linux/loong64`. [docker/cli#7448](https://github.com/docker/cli/pull/7448)\n- Fix `docker ps` printing an empty `NAMES` column when all of a container's names contain a slash, such as when connected to a classic Swarm API. [docker/cli#7481](https://github.com/docker/cli/pull/7481)\n- Fix the daemon deleting the docker0 interface on restart when it is configured with a user-managed bridge and default-address-pools. [moby/moby#54157](https://github.com/moby/moby/pull/54157)\n- Fix Windows layer exports containing NTFS sparse files. [moby/moby#53745](https://github.com/moby/moby/pull/53745)\n- Fix: Include HTTP status codes in JSON streaming errors to allow clients to correctly classify failures. [moby/moby#54133](https://github.com/moby/moby/pull/54133)\n- Improve image selection on ARM64 Linux hosts to prefer the highest image variant supported by the host CPU. [moby/moby#53910](https://github.com/moby/moby/pull/53910)\n- manifest annotate: add shell-completion for `--os` and `--arch`. [docker/cli#7449](https://github.com/docker/cli/pull/7449)\n- Reject duplicate GPU counts consistently when shorthand and explicit count options are mixed. [docker/cli#7312](https://github.com/docker/cli/pull/7312)\n- Stop automatically treating loopback registries as insecure when `insecure-registries` is explicitly configured, and allow disabling the default insecure registries by setting `\"insecure-registries\": []` in `daemon.json`. [moby/moby#53868](https://github.com/moby/moby/pull/53868)\n- Update runc (in static binaries) to [v1.5.3](https://github.com/opencontainers/runc/releases/tag/v1.5.3). [moby/moby#54183](https://github.com/moby/moby/pull/54183)\n\n##### Packaging updates\n\n- Update BuildKit to [v0.35.0](https://github.com/moby/buildkit/releases/tag/v0.35.0). [moby/moby#54180](https://github.com/moby/moby/pull/54180)\n- Update Go runtime to [1.27.4](https://go.dev/doc/devel/release#go1.27.4). [moby/moby#54176](https://github.com/moby/moby/pull/54176), [docker/cli#7506](https://github.com/docker/cli/pull/7506)\n\n##### Networking\n\n- Engines using the nftables firewall backend can now join a Swarm. (Experimental). [moby/moby#53125](https://github.com/moby/moby/pull/53125)\n- Fix `docker network ls --filter type=builtin --filter type=custom` listing a random subset of networks. [moby/moby#54127](https://github.com/moby/moby/pull/54127)\n- Fix a \"rule exists\" error when publishing more than one host port for the same container port with the nftables firewall backend and the userland proxy disabled. [moby/moby#54031](https://github.com/moby/moby/pull/54031)\n- Fix a container starting with no networking after an earlier start failed with a network error, such as a published port already being in use. [moby/moby#52480](https://github.com/moby/moby/pull/52480)\n- Fix DNS resolution on user-defined networks when the host's /etc/resolv.conf is missing or contains no valid nameservers. [moby/moby#54140](https://github.com/moby/moby/pull/54140)\n- Fix iptables rules and an empty `DOCKER` chain left behind when the daemon switches to the nftables firewall backend after a release older than 28.0.1 ran with iptables. [moby/moby#54129](https://github.com/moby/moby/pull/54129)\n- Fix iptables rules not being restored after firewalld is stopped, or started after the daemon. [moby/moby#54012](https://github.com/moby/moby/pull/54012)\n- Fix overlay network driver errors when a container gets the IP address of a container that was just removed on another node. [moby/moby#53833](https://github.com/moby/moby/pull/53833)\n- Fix overlay networking failing to reconverge after a network partition when a Swarm manager has been replaced at a new address. [moby/moby#53715](https://github.com/moby/moby/pull/53715)\n- Fix swarm services leaking a virtual IP address on their other networks each time allocation fails on one network, which could exhaust the subnets of those networks. [moby/moby#54148](https://github.com/moby/moby/pull/54148)\n- Fix Swarm tasks failing to reach a service's published port via their own node's address when a host firewall, such as ufw, drops unsolicited incoming traffic. [moby/moby#54006](https://github.com/moby/moby/pull/54006)\n- Fix the MTU of overlay network interfaces being 20 bytes too large when the Swarm data path is IPv6. [moby/moby#54067](https://github.com/moby/moby/pull/54067)\n- Reduce nftables port-publishing overhead by batching firewall updates per endpoint and address family. [moby/moby#54011](https://github.com/moby/moby/pull/54011)\n- Stop nodes in a Swarm cluster from exchanging full overlay network state with every manager once a minute when the cluster is healthy. [moby/moby#53715](https://github.com/moby/moby/pull/53715)\n\n##### Rootless\n\n- Allow the overlay2 storage driver in rootless mode when SELinux is enabled. [moby/moby#54048](https://github.com/moby/moby/pull/54048)\n- Fix `docker cp` failing with \"remount-ro ... operation not permitted\" in rootless mode on containers with a read-only bind mount from a `nosuid` or `nodev` filesystem. [moby/moby#53981](https://github.com/moby/moby/pull/53981)\n\n##### API\n\n- Update API version to 1.57. [moby/moby#53972](https://github.com/moby/moby/pull/53972)\n\n</details>\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDQuMSIsImxhYmVscyI6WyJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjI4LjUifQ==-->\n",
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `6fae8b17e0`: The PR updates the Docker CLI version but fails to update the corresponding SHA256 checksums, which will cause the Docker image build to fail during the verification step.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:159`) SHA256 checksums not updated for new version: The version is bumped to 29.10.1 but DOCKER_CLI_SHA256_AMD64 (line 159) and DOCKER_CLI_SHA256_ARM64 (line 160) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.1 downloads and the image build will fail. Update both ARG values to the SHA256 digests of the 29.10.1 docker-cli archives (amd64 and arm64) before merging.\n  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNTksICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gaXMgYnVtcGVkIHRvIDI5LjEwLjEgYnV0IERPQ0tFUl9DTElfU0hBMjU2X0FNRDY0IChsaW5lIDE1OSkgYW5kIERPQ0tFUl9DTElfU0hBMjU2X0FSTTY0IChsaW5lIDE2MCkgc3RpbGwgaG9sZCB0aGUgZGlnZXN0cyBvZiB0aGUgMjkuOS4zIGFyY2hpdmVzLiBUaGUgRG9ja2VyZmlsZSBjb21tZW50IHNheXMgdGhlc2UgYXJlICd0aGUgZGlnZXN0cyBvZiB0aGUgcmV2aWV3ZWQgYXJjaGl2ZXMnLCBzbyB0aGUgYnVpbGQncyBjaGVja3N1bSB2ZXJpZmljYXRpb24gd2lsbCByZWplY3QgdGhlIDI5LjEwLjEgZG93bmxvYWRzIGFuZCB0aGUgaW1hZ2UgYnVpbGQgd2lsbCBmYWlsLiBVcGRhdGUgYm90aCBBUkcgdmFsdWVzIHRvIHRoZSBTSEEyNTYgZGlnZXN0cyBvZiB0aGUgMjkuMTAuMSBkb2NrZXItY2xpIGFyY2hpdmVzIChhbWQ2NCBhbmQgYXJtNjQpIGJlZm9yZSBtZXJnaW5nLiIsICJyZXNwb25zZSI6ICJObyByZXBseSBmcm9tIHRoZSBhdXRob3IgYW5kIHRoZSBkaWZmIGlzIHVuY2hhbmdlZC4gVGhlIGNoZWNrc3VtcyBtdXN0IG1hdGNoIHRoZSBuZXcgYXJjaGl2ZXMgb3IgdGhlIGJ1aWxkIGZhaWxzIGF0IHRoZSB2ZXJpZmljYXRpb24gc3RlcC4ifV0= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `3f9be30266`: The PR bumps DOCKER_CLI_VERSION to 29.10.2 but leaves the SHA256 checksums at the 29.9.3 values, which will cause the Dockerfile's checksum verification to reject the new archives and fail the image build. This is the exact scenario CONTRIBUTING.md warns about for checksum-pinned downloads.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:160`) SHA256 checksums not updated for new version: DOCKER_CLI_VERSION is bumped to 29.10.2 but DOCKER_CLI_SHA256_AMD64 (line 160) and DOCKER_CLI_SHA256_ARM64 (line 161) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.2 downloads and the image build will fail. CONTRIBUTING.md states: 'checksum-pinned downloads, which need a maintainer to update the checksums.' Update both ARG values to the SHA256 digests of the 29.10.2 docker-cli archives (amd64 and arm64) before merging.\n  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step. This is exactly the case CONTRIBUTING.md calls out: 'checksum-pinned downloads, which need a maintainer to update the checksums.'\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNjAsICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiRE9DS0VSX0NMSV9WRVJTSU9OIGlzIGJ1bXBlZCB0byAyOS4xMC4yIGJ1dCBET0NLRVJfQ0xJX1NIQTI1Nl9BTUQ2NCAobGluZSAxNjApIGFuZCBET0NLRVJfQ0xJX1NIQTI1Nl9BUk02NCAobGluZSAxNjEpIHN0aWxsIGhvbGQgdGhlIGRpZ2VzdHMgb2YgdGhlIDI5LjkuMyBhcmNoaXZlcy4gVGhlIERvY2tlcmZpbGUgY29tbWVudCBzYXlzIHRoZXNlIGFyZSAndGhlIGRpZ2VzdHMgb2YgdGhlIHJldmlld2VkIGFyY2hpdmVzJywgc28gdGhlIGJ1aWxkJ3MgY2hlY2tzdW0gdmVyaWZpY2F0aW9uIHdpbGwgcmVqZWN0IHRoZSAyOS4xMC4yIGRvd25sb2FkcyBhbmQgdGhlIGltYWdlIGJ1aWxkIHdpbGwgZmFpbC4gQ09OVFJJQlVUSU5HLm1kIHN0YXRlczogJ2NoZWNrc3VtLXBpbm5lZCBkb3dubG9hZHMsIHdoaWNoIG5lZWQgYSBtYWludGFpbmVyIHRvIHVwZGF0ZSB0aGUgY2hlY2tzdW1zLicgVXBkYXRlIGJvdGggQVJHIHZhbHVlcyB0byB0aGUgU0hBMjU2IGRpZ2VzdHMgb2YgdGhlIDI5LjEwLjIgZG9ja2VyLWNsaSBhcmNoaXZlcyAoYW1kNjQgYW5kIGFybTY0KSBiZWZvcmUgbWVyZ2luZy4iLCAicmVzcG9uc2UiOiAiTm8gcmVwbHkgZnJvbSB0aGUgYXV0aG9yIGFuZCB0aGUgZGlmZiBpcyB1bmNoYW5nZWQuIFRoZSBjaGVja3N1bXMgbXVzdCBtYXRjaCB0aGUgbmV3IGFyY2hpdmVzIG9yIHRoZSBidWlsZCBmYWlscyBhdCB0aGUgdmVyaWZpY2F0aW9uIHN0ZXAuIFRoaXMgaXMgZXhhY3RseSB0aGUgY2FzZSBDT05UUklCVVRJTkcubWQgY2FsbHMgb3V0OiAnY2hlY2tzdW0tcGlubmVkIGRvd25sb2Fkcywgd2hpY2ggbmVlZCBhIG1haW50YWluZXIgdG8gdXBkYXRlIHRoZSBjaGVja3N1bXMuJyJ9XQ== -->",
     "created_at": "2026-11-17T15:02:37-08:00",
     "id": 36637,
-    "updated_at": "2026-11-30T19:03:27-08:00",
+    "updated_at": "2026-12-11T02:03:05-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -6571,7 +6571,7 @@
   "number": 341,
   "reviews": [],
   "state": "open",
-  "title": "chore(deps): update dependency moby/moby to v29.10.1",
+  "title": "chore(deps): update dependency moby/moby to v29.10.2",
   "user": "renovate"
  },
  {
@@ -6596,14 +6596,14 @@
  {
   "assignees": [],
   "base": "main",
-  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [docker](https://hub.docker.com/_/docker) ([source](https://github.com/docker-library/docker)) | stage | minor | `29.9.3-cli` → `29.10.1-cli` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDcuMSIsInVwZGF0ZWRJblZlciI6IjQ0LjI2MC4zIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXX0=-->\n",
+  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [docker](https://hub.docker.com/_/docker) ([source](https://github.com/docker-library/docker)) | stage | minor | `29.9.3-cli` → `29.10.2-cli` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDcuMSIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjI4LjUifQ==-->\n",
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `54bdd9e95d`: Clean Renovate dependency bump of the Docker CLI image (29.9.3-cli → 29.10.1-cli) in the e2e test Dockerfile. One-line diff, correct digest update, properly scoped to the standing dependency-update issue #349, and exercised by the existing black-box and round-trip suites.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `087fd0dcbe`: Straightforward Renovate minor-version bump of the Docker CLI image used in the e2e test Dockerfile, with the digest updated in lockstep. The diff is one line, references the standing dependency-update issue #349, and touches only test infrastructure. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T15:03:02-08:00",
     "id": 36639,
-    "updated_at": "2026-11-30T19:03:30-08:00",
+    "updated_at": "2026-12-12T00:03:51-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -6617,7 +6617,7 @@
   "number": 343,
   "reviews": [],
   "state": "open",
-  "title": "chore(deps): update docker docker tag to v29.10.1",
+  "title": "chore(deps): update docker docker tag to v29.10.2",
   "user": "renovate"
  },
  {
@@ -6665,10 +6665,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `d2e6b3dcbf`: The Duplicacy version bump from 3.3.0 to 3.3.1 is correct, but the SHA256 integrity hash on the next line was not updated, which will cause the Docker build's download-integrity check to fail. The README also still references 3.3.0.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:29`) DUPLICACY_SOURCE_SHA256 not updated for 3.3.1: The version was bumped to 3.3.1 but `ARG DUPLICACY_SOURCE_SHA256` still holds the hash for the 3.3.0 artifact (`dea27ecb…`). The Docker build's integrity check will reject the 3.3.1 download and the image build will fail. The Renovate annotation on line 27 only tracks the ENV version, not the ARG hash, so this must be updated manually. Verify the published checksum for the v3.3.1 source tarball and update the ARG value.\n  - Reviewer: Still open. The diff confirms the ARG line is unchanged (context line, no +/-). The 3.3.1 release notes state it was built with Go 1.26.11, so the tarball content and its SHA256 differ from 3.3.0. The `Dockerfile download integrity` CI check will fail. Please update the hash to the correct value for the v3.3.1 source tarball.\n- **F2** (suggestion, `README.md:1`) README still references Duplicacy 3.3.0: Rule 10 requires docs to change in the same PR as the behaviour they describe. The README links to `…/tree/v3.3.0` and names \"Duplicacy 3.3.0\" in both the intro paragraph and the Licensing section. Update those references to 3.3.1 so the docs match the code.\n  - Reviewer: Still open. The README should be updated in this PR to match the new Duplicacy version. Renovate cannot do this automatically, so the maintainer should amend the PR or push a follow-up commit before merge.\n\n### Withdrawn\n\n- **F3** (suggestion, `.forgejo/scripts/prepare-release-tree.sh:1`) PR bundles a release-workflow redesign with a one-line dependency bump (rules 7, 8): Withdrawn: the actual diff contains only the single Dockerfile line change. No release-workflow files appear in the diff.\n  - Reviewer: The diff I can see is limited to the one-line Dockerfile change. There are no release-workflow files in the diff, so the bundling concern does not apply. Withdrawing.\n- **F4** (suggestion, `.forgejo/scripts/ai-review.py:286`) Unrelated ai-review.py redesign bundled with a dependency bump (rules 7, 8): Withdrawn: the diff provided contains only the Dockerfile change. There is no ai-review.py or ai-review.yml modification in this PR. The finding was based on content not present in the diff. (Not blocking: it did not cite a changed file and line.)\n  - Reviewer: Re-examining the diff, it contains only the single Dockerfile ENV line change. No ai-review.py or ai-review.yml changes are present. Withdrawing this finding.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAyOSwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIkRVUExJQ0FDWV9TT1VSQ0VfU0hBMjU2IG5vdCB1cGRhdGVkIGZvciAzLjMuMSIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gd2FzIGJ1bXBlZCB0byAzLjMuMSBidXQgYEFSRyBEVVBMSUNBQ1lfU09VUkNFX1NIQTI1NmAgc3RpbGwgaG9sZHMgdGhlIGhhc2ggZm9yIHRoZSAzLjMuMCBhcnRpZmFjdCAoYGRlYTI3ZWNiXHUyMDI2YCkuIFRoZSBEb2NrZXIgYnVpbGQncyBpbnRlZ3JpdHkgY2hlY2sgd2lsbCByZWplY3QgdGhlIDMuMy4xIGRvd25sb2FkIGFuZCB0aGUgaW1hZ2UgYnVpbGQgd2lsbCBmYWlsLiBUaGUgUmVub3ZhdGUgYW5ub3RhdGlvbiBvbiBsaW5lIDI3IG9ubHkgdHJhY2tzIHRoZSBFTlYgdmVyc2lvbiwgbm90IHRoZSBBUkcgaGFzaCwgc28gdGhpcyBtdXN0IGJlIHVwZGF0ZWQgbWFudWFsbHkuIFZlcmlmeSB0aGUgcHVibGlzaGVkIGNoZWNrc3VtIGZvciB0aGUgdjMuMy4xIHNvdXJjZSB0YXJiYWxsIGFuZCB1cGRhdGUgdGhlIEFSRyB2YWx1ZS4iLCAicmVzcG9uc2UiOiAiU3RpbGwgb3Blbi4gVGhlIGRpZmYgY29uZmlybXMgdGhlIEFSRyBsaW5lIGlzIHVuY2hhbmdlZCAoY29udGV4dCBsaW5lLCBubyArLy0pLiBUaGUgMy4zLjEgcmVsZWFzZSBub3RlcyBzdGF0ZSBpdCB3YXMgYnVpbHQgd2l0aCBHbyAxLjI2LjExLCBzbyB0aGUgdGFyYmFsbCBjb250ZW50IGFuZCBpdHMgU0hBMjU2IGRpZmZlciBmcm9tIDMuMy4wLiBUaGUgYERvY2tlcmZpbGUgZG93bmxvYWQgaW50ZWdyaXR5YCBDSSBjaGVjayB3aWxsIGZhaWwuIFBsZWFzZSB1cGRhdGUgdGhlIGhhc2ggdG8gdGhlIGNvcnJlY3QgdmFsdWUgZm9yIHRoZSB2My4zLjEgc291cmNlIHRhcmJhbGwuIn0sIHsiaWQiOiAiRjIiLCAiZmlsZSI6ICJSRUFETUUubWQiLCAibGluZSI6IDEsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIlJFQURNRSBzdGlsbCByZWZlcmVuY2VzIER1cGxpY2FjeSAzLjMuMCIsICJkZXRhaWwiOiAiUnVsZSAxMCByZXF1aXJlcyBkb2NzIHRvIGNoYW5nZSBpbiB0aGUgc2FtZSBQUiBhcyB0aGUgYmVoYXZpb3VyIHRoZXkgZGVzY3JpYmUuIFRoZSBSRUFETUUgbGlua3MgdG8gYFx1MjAyNi90cmVlL3YzLjMuMGAgYW5kIG5hbWVzIFwiRHVwbGljYWN5IDMuMy4wXCIgaW4gYm90aCB0aGUgaW50cm8gcGFyYWdyYXBoIGFuZCB0aGUgTGljZW5zaW5nIHNlY3Rpb24uIFVwZGF0ZSB0aG9zZSByZWZlcmVuY2VzIHRvIDMuMy4xIHNvIHRoZSBkb2NzIG1hdGNoIHRoZSBjb2RlLiIsICJyZXNwb25zZSI6ICJTdGlsbCBvcGVuLiBUaGUgUkVBRE1FIHNob3VsZCBiZSB1cGRhdGVkIGluIHRoaXMgUFIgdG8gbWF0Y2ggdGhlIG5ldyBEdXBsaWNhY3kgdmVyc2lvbi4gUmVub3ZhdGUgY2Fubm90IGRvIHRoaXMgYXV0b21hdGljYWxseSwgc28gdGhlIG1haW50YWluZXIgc2hvdWxkIGFtZW5kIHRoZSBQUiBvciBwdXNoIGEgZm9sbG93LXVwIGNvbW1pdCBiZWZvcmUgbWVyZ2UuIn0sIHsiaWQiOiAiRjMiLCAiZmlsZSI6ICIuZm9yZ2Vqby9zY3JpcHRzL3ByZXBhcmUtcmVsZWFzZS10cmVlLnNoIiwgImxpbmUiOiAxLCAic2V2ZXJpdHkiOiAic3VnZ2VzdGlvbiIsICJzdGF0dXMiOiAid2l0aGRyYXduIiwgInRpdGxlIjogIlBSIGJ1bmRsZXMgYSByZWxlYXNlLXdvcmtmbG93IHJlZGVzaWduIHdpdGggYSBvbmUtbGluZSBkZXBlbmRlbmN5IGJ1bXAgKHJ1bGVzIDcsIDgpIiwgImRldGFpbCI6ICJXaXRoZHJhd246IHRoZSBhY3R1YWwgZGlmZiBjb250YWlucyBvbmx5IHRoZSBzaW5nbGUgRG9ja2VyZmlsZSBsaW5lIGNoYW5nZS4gTm8gcmVsZWFzZS13b3JrZmxvdyBmaWxlcyBhcHBlYXIgaW4gdGhlIGRpZmYuIiwgInJlc3BvbnNlIjogIlRoZSBkaWZmIEkgY2FuIHNlZSBpcyBsaW1pdGVkIHRvIHRoZSBvbmUtbGluZSBEb2NrZXJmaWxlIGNoYW5nZS4gVGhlcmUgYXJlIG5vIHJlbGVhc2Utd29ya2Zsb3cgZmlsZXMgaW4gdGhlIGRpZmYsIHNvIHRoZSBidW5kbGluZyBjb25jZXJuIGRvZXMgbm90IGFwcGx5LiBXaXRoZHJhd2luZy4ifSwgeyJpZCI6ICJGNCIsICJmaWxlIjogIi5mb3JnZWpvL3NjcmlwdHMvYWktcmV2aWV3LnB5IiwgImxpbmUiOiAyODYsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJ3aXRoZHJhd24iLCAidGl0bGUiOiAiVW5yZWxhdGVkIGFpLXJldmlldy5weSByZWRlc2lnbiBidW5kbGVkIHdpdGggYSBkZXBlbmRlbmN5IGJ1bXAgKHJ1bGVzIDcsIDgpIiwgImRldGFpbCI6ICJXaXRoZHJhd246IHRoZSBkaWZmIHByb3ZpZGVkIGNvbnRhaW5zIG9ubHkgdGhlIERvY2tlcmZpbGUgY2hhbmdlLiBUaGVyZSBpcyBubyBhaS1yZXZpZXcucHkgb3IgYWktcmV2aWV3LnltbCBtb2RpZmljYXRpb24gaW4gdGhpcyBQUi4gVGhlIGZpbmRpbmcgd2FzIGJhc2VkIG9uIGNvbnRlbnQgbm90IHByZXNlbnQgaW4gdGhlIGRpZmYuIChOb3QgYmxvY2tpbmc6IGl0IGRpZCBub3QgY2l0ZSBhIGNoYW5nZWQgZmlsZSBhbmQgbGluZS4pIiwgInJlc3BvbnNlIjogIlJlLWV4YW1pbmluZyB0aGUgZGlmZiwgaXQgY29udGFpbnMgb25seSB0aGUgc2luZ2xlIERvY2tlcmZpbGUgRU5WIGxpbmUgY2hhbmdlLiBObyBhaS1yZXZpZXcucHkgb3IgYWktcmV2aWV3LnltbCBjaGFuZ2VzIGFyZSBwcmVzZW50LiBXaXRoZHJhd2luZyB0aGlzIGZpbmRpbmcuIn1d -->",
+    "body": "<!-- ai-review -->\n**AI review** of `575f9fb6b4`: The version bump to 3.3.1 is correct but the SHA256 checksum for the source tarball was not updated, which will cause the Dockerfile download integrity check and the image build to fail. The README still references 3.3.0.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:28`) DUPLICACY_SOURCE_SHA256 not updated for 3.3.1: The version was bumped to 3.3.1 but `ARG DUPLICACY_SOURCE_SHA256` still holds the hash for the 3.3.0 artifact (`dea27ecb…`). The 3.3.1 release notes confirm the tarball was rebuilt with Go 1.26.11, so its SHA256 differs. The `Dockerfile download integrity` CI check will reject the download and the image build will fail. The Renovate annotation on line 26 only tracks the ENV version, not the ARG hash, so this must be updated manually. Look up the published checksum for the v3.3.1 source tarball and update the ARG value.\n  - Reviewer: Still open. The diff confirms the ARG line is unchanged (context line, no +/-). The 3.3.1 release notes state it was built with Go 1.26.11, so the tarball content and its SHA256 differ from 3.3.0. The `Dockerfile download integrity` CI check will fail. Please update the hash to the correct value for the v3.3.1 source tarball.\n- **F2** (suggestion, `README.md:1`) README still references Duplicacy 3.3.0: Rule 10 requires docs to change in the same PR as the behaviour they describe. The README links to `…/tree/v3.3.0` and names \"Duplicacy 3.3.0\" in both the intro paragraph and the Licensing section. Update those references to 3.3.1 so the docs match the code.\n  - Reviewer: Still open. The README should be updated in this PR to match the new Duplicacy version. Renovate cannot do this automatically, so the maintainer should amend the PR or push a follow-up commit before merge.\n\n### Withdrawn\n\n- **F3** (suggestion, `.forgejo/scripts/prepare-release-tree.sh:1`) PR bundles a release-workflow redesign with a one-line dependency bump (rules 7, 8): Withdrawn: the actual diff contains only the single Dockerfile line change. No release-workflow files appear in the diff.\n  - Reviewer: The diff I can see is limited to the one-line Dockerfile change. There are no release-workflow files in the diff, so the bundling concern does not apply. Withdrawing.\n- **F4** (suggestion, `.forgejo/scripts/ai-review.py:286`) Unrelated ai-review.py redesign bundled with a dependency bump (rules 7, 8): Withdrawn: the diff provided contains only the Dockerfile change. There is no ai-review.py or ai-review.yml modification in this PR. The finding was based on content not present in the diff. (Not blocking: it did not cite a changed file and line.)\n  - Reviewer: Re-examining the diff, it contains only the single Dockerfile ENV line change. No ai-review.py or ai-review.yml changes are present. Withdrawing this finding.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAyOCwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIkRVUExJQ0FDWV9TT1VSQ0VfU0hBMjU2IG5vdCB1cGRhdGVkIGZvciAzLjMuMSIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gd2FzIGJ1bXBlZCB0byAzLjMuMSBidXQgYEFSRyBEVVBMSUNBQ1lfU09VUkNFX1NIQTI1NmAgc3RpbGwgaG9sZHMgdGhlIGhhc2ggZm9yIHRoZSAzLjMuMCBhcnRpZmFjdCAoYGRlYTI3ZWNiXHUyMDI2YCkuIFRoZSAzLjMuMSByZWxlYXNlIG5vdGVzIGNvbmZpcm0gdGhlIHRhcmJhbGwgd2FzIHJlYnVpbHQgd2l0aCBHbyAxLjI2LjExLCBzbyBpdHMgU0hBMjU2IGRpZmZlcnMuIFRoZSBgRG9ja2VyZmlsZSBkb3dubG9hZCBpbnRlZ3JpdHlgIENJIGNoZWNrIHdpbGwgcmVqZWN0IHRoZSBkb3dubG9hZCBhbmQgdGhlIGltYWdlIGJ1aWxkIHdpbGwgZmFpbC4gVGhlIFJlbm92YXRlIGFubm90YXRpb24gb24gbGluZSAyNiBvbmx5IHRyYWNrcyB0aGUgRU5WIHZlcnNpb24sIG5vdCB0aGUgQVJHIGhhc2gsIHNvIHRoaXMgbXVzdCBiZSB1cGRhdGVkIG1hbnVhbGx5LiBMb29rIHVwIHRoZSBwdWJsaXNoZWQgY2hlY2tzdW0gZm9yIHRoZSB2My4zLjEgc291cmNlIHRhcmJhbGwgYW5kIHVwZGF0ZSB0aGUgQVJHIHZhbHVlLiIsICJyZXNwb25zZSI6ICJTdGlsbCBvcGVuLiBUaGUgZGlmZiBjb25maXJtcyB0aGUgQVJHIGxpbmUgaXMgdW5jaGFuZ2VkIChjb250ZXh0IGxpbmUsIG5vICsvLSkuIFRoZSAzLjMuMSByZWxlYXNlIG5vdGVzIHN0YXRlIGl0IHdhcyBidWlsdCB3aXRoIEdvIDEuMjYuMTEsIHNvIHRoZSB0YXJiYWxsIGNvbnRlbnQgYW5kIGl0cyBTSEEyNTYgZGlmZmVyIGZyb20gMy4zLjAuIFRoZSBgRG9ja2VyZmlsZSBkb3dubG9hZCBpbnRlZ3JpdHlgIENJIGNoZWNrIHdpbGwgZmFpbC4gUGxlYXNlIHVwZGF0ZSB0aGUgaGFzaCB0byB0aGUgY29ycmVjdCB2YWx1ZSBmb3IgdGhlIHYzLjMuMSBzb3VyY2UgdGFyYmFsbC4ifSwgeyJpZCI6ICJGMiIsICJmaWxlIjogIlJFQURNRS5tZCIsICJsaW5lIjogMSwgInNldmVyaXR5IjogInN1Z2dlc3Rpb24iLCAic3RhdHVzIjogIm9wZW4iLCAidGl0bGUiOiAiUkVBRE1FIHN0aWxsIHJlZmVyZW5jZXMgRHVwbGljYWN5IDMuMy4wIiwgImRldGFpbCI6ICJSdWxlIDEwIHJlcXVpcmVzIGRvY3MgdG8gY2hhbmdlIGluIHRoZSBzYW1lIFBSIGFzIHRoZSBiZWhhdmlvdXIgdGhleSBkZXNjcmliZS4gVGhlIFJFQURNRSBsaW5rcyB0byBgXHUyMDI2L3RyZWUvdjMuMy4wYCBhbmQgbmFtZXMgXCJEdXBsaWNhY3kgMy4zLjBcIiBpbiBib3RoIHRoZSBpbnRybyBwYXJhZ3JhcGggYW5kIHRoZSBMaWNlbnNpbmcgc2VjdGlvbi4gVXBkYXRlIHRob3NlIHJlZmVyZW5jZXMgdG8gMy4zLjEgc28gdGhlIGRvY3MgbWF0Y2ggdGhlIGNvZGUuIiwgInJlc3BvbnNlIjogIlN0aWxsIG9wZW4uIFRoZSBSRUFETUUgc2hvdWxkIGJlIHVwZGF0ZWQgaW4gdGhpcyBQUiB0byBtYXRjaCB0aGUgbmV3IER1cGxpY2FjeSB2ZXJzaW9uLiBSZW5vdmF0ZSBjYW5ub3QgZG8gdGhpcyBhdXRvbWF0aWNhbGx5LCBzbyB0aGUgbWFpbnRhaW5lciBzaG91bGQgYW1lbmQgdGhlIFBSIG9yIHB1c2ggYSBmb2xsb3ctdXAgY29tbWl0IGJlZm9yZSBtZXJnZS4ifSwgeyJpZCI6ICJGMyIsICJmaWxlIjogIi5mb3JnZWpvL3NjcmlwdHMvcHJlcGFyZS1yZWxlYXNlLXRyZWUuc2giLCAibGluZSI6IDEsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJ3aXRoZHJhd24iLCAidGl0bGUiOiAiUFIgYnVuZGxlcyBhIHJlbGVhc2Utd29ya2Zsb3cgcmVkZXNpZ24gd2l0aCBhIG9uZS1saW5lIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGFjdHVhbCBkaWZmIGNvbnRhaW5zIG9ubHkgdGhlIHNpbmdsZSBEb2NrZXJmaWxlIGxpbmUgY2hhbmdlLiBObyByZWxlYXNlLXdvcmtmbG93IGZpbGVzIGFwcGVhciBpbiB0aGUgZGlmZi4iLCAicmVzcG9uc2UiOiAiVGhlIGRpZmYgSSBjYW4gc2VlIGlzIGxpbWl0ZWQgdG8gdGhlIG9uZS1saW5lIERvY2tlcmZpbGUgY2hhbmdlLiBUaGVyZSBhcmUgbm8gcmVsZWFzZS13b3JrZmxvdyBmaWxlcyBpbiB0aGUgZGlmZiwgc28gdGhlIGJ1bmRsaW5nIGNvbmNlcm4gZG9lcyBub3QgYXBwbHkuIFdpdGhkcmF3aW5nLiJ9LCB7ImlkIjogIkY0IiwgImZpbGUiOiAiLmZvcmdlam8vc2NyaXB0cy9haS1yZXZpZXcucHkiLCAibGluZSI6IDI4NiwgInNldmVyaXR5IjogInN1Z2dlc3Rpb24iLCAic3RhdHVzIjogIndpdGhkcmF3biIsICJ0aXRsZSI6ICJVbnJlbGF0ZWQgYWktcmV2aWV3LnB5IHJlZGVzaWduIGJ1bmRsZWQgd2l0aCBhIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGRpZmYgcHJvdmlkZWQgY29udGFpbnMgb25seSB0aGUgRG9ja2VyZmlsZSBjaGFuZ2UuIFRoZXJlIGlzIG5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIG1vZGlmaWNhdGlvbiBpbiB0aGlzIFBSLiBUaGUgZmluZGluZyB3YXMgYmFzZWQgb24gY29udGVudCBub3QgcHJlc2VudCBpbiB0aGUgZGlmZi4gKE5vdCBibG9ja2luZzogaXQgZGlkIG5vdCBjaXRlIGEgY2hhbmdlZCBmaWxlIGFuZCBsaW5lLikiLCAicmVzcG9uc2UiOiAiUmUtZXhhbWluaW5nIHRoZSBkaWZmLCBpdCBjb250YWlucyBvbmx5IHRoZSBzaW5nbGUgRG9ja2VyZmlsZSBFTlYgbGluZSBjaGFuZ2UuIE5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIGNoYW5nZXMgYXJlIHByZXNlbnQuIFdpdGhkcmF3aW5nIHRoaXMgZmluZGluZy4ifV0= -->",
     "created_at": "2026-11-17T15:02:42-08:00",
     "id": 36638,
-    "updated_at": "2026-11-30T19:03:34-08:00",
+    "updated_at": "2026-12-10T00:04:10-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7036,10 +7036,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `97fc425522`: Single-line Renovate bump of the pinned Podman integration-test image from v6..1.3 to v6.2.1 (with new digest), referencing the standing dependency-update issue #349. The change is minimal, correctly pinned by SHA-256, and follows the existing pattern in the file.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `d0e18272cf`: Single-line Renovate update of the Podman test image from v6.1.3 to v6.2.1 (digest-pinned) in the integration test script, referencing the standing dependency-update issue #349. The change is minimal, correctly scoped, and includes upstream security fixes; no issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:02:29-08:00",
     "id": 37031,
-    "updated_at": "2026-12-03T20:03:05-08:00",
+    "updated_at": "2026-12-13T20:04:11-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7063,10 +7063,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `309ed4b8ec`: Clean Renovate dependency bump of skopeo from v1.24.1 to v1.25.1 across 6 pinned references in two workflow files. All occurrences are updated consistently, the image remains pinned by digest, the PR references the standing dependency-update issue #349, and the diff is minimal and focused.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `1fbac10b01`: Straightforward Renovate minor bump of the pinned skopeo image (v1.24.1 → v1.25.1) across all six occurrences in two workflow files, with a new digest. The change is consistent, small, linked to the standing dependency issue #349, and includes upstream CVE fixes. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:03:19-08:00",
     "id": 37038,
-    "updated_at": "2026-12-03T20:03:04-08:00",
+    "updated_at": "2026-12-13T20:04:13-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -8098,10 +8098,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `946b5f5a33`: Clean Renovate dependency bump of the Trivy scanner image (0.76.2 → 0.77.0) in two workflow files, pinned by digest, referencing the standing dependency-update issue #349. No problems found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `cbb0387088`: Clean Renovate minor-version bump of aquasec/trivy (0.76.2 → 0.77.0) in two CI workflow files, with matching SHA-256 digest updates and preserved renovate tracking comments. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-12-01T03:02:29-08:00",
     "id": 60162,
-    "updated_at": "2026-12-01T03:02:29-08:00",
+    "updated_at": "2026-12-10T00:04:20-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -8125,10 +8125,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `dcecef2849`: Clean Renovate dependency bump of the pinned shellcheck Docker image from v0.11.0 to v0.12.0, updating both tag and digest in a single line. References the standing issue #349 as expected. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `d22665c6ac`: Clean Renovate dependency bump of the shellcheck Docker image from v0.11.0 to v0.12.0, updating both tag and digest in a single workflow line. Properly linked to the standing issue #349, minimal diff, no code or behavior changes.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-12-02T21:03:07-08:00",
     "id": 65728,
-    "updated_at": "2026-12-02T21:03:07-08:00",
+    "updated_at": "2026-12-10T00:04:44-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -8144,5 +8144,710 @@
   "state": "open",
   "title": "chore(deps): update koalaman/shellcheck docker tag to v0.12.0",
   "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "body": "Cody, 2026-12-05, planning the Humble Pixels Mac mini backups (humblepixels/macmini-vms#40 on forgejo.humblepixels.com): retention should be anchored to calendar dates, not to the age of revisions.\n\n## Wanted\n\nRetention tiers pinned to the calendar, for example:\n\n- every nightly revision for the last 7 days\n- the revision from each Monday for about a month\n- the revision from the 1st of every month for 6 months\n- the revisions from Jan 1 and Jul 1 until 2 years\n- the revision from Jan 1 forever\n\nHis words: \"maybe it shouldn't be about account but instead about date? Like Jan 1 and July 1 for 6mo. Jan 1 for yearly. 1st of all months for monthly. Every Monday for weekly.\"\n\n## Today\n\n`PRUNE_KEEP` passes Duplicacy's age-based `-keep n:m` (\"one revision every n days for revisions older than m days\"). Which revision survives a tier depends on when backups ran, so the yearly one drifts away from Jan 1 and the weekly one from Monday.\n\n## Notes for the design gate\n\n- archiver already decides deletions itself before pruning (`internal/localprune`: `prune -dry-run`, drop in-use revisions, prune the rest with `-r` per snapshot ID), so a calendar policy could choose the revisions to delete and reuse that path, including the in-use registry and the secondary mirror rails.\n- Open points: which revision counts as \"the Jan 1 one\" when that night's backup failed or ran twice (nearest after? first of the day?), time zone (`TZ`), how the setting is spelled next to `PRUNE_KEEP` and whether the two can mix, how mirroring to secondaries follows it, and a migration from an age-based history (revisions already pruned become the nearest anchors).\n- Consumers: nas and vps today; the Mac mini's `core` and `apps` VMs will start on age-based tiers (daily 7 days, weekly to a month, monthly to 6 months, every 6 months to 2 years, yearly forever) and switch when this ships.",
+  "closed_at": "2026-12-05T12:33:17-08:00",
+  "comments": [
+   {
+    "body": "Taken by a Claude session (from the bench orchestrator, at Cody's request). Technical calls follow as comments; judgment calls go to Cody one at a time.",
+    "created_at": "2026-12-05T10:58:16-08:00",
+    "id": 70812,
+    "updated_at": "2026-12-05T10:58:16-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: The anchor for a calendar period is the earliest revision of that snapshot ID created in the period (week from Monday, month, half-year from Jan 1 or Jul 1, year from Jan 1). A missed anchor night falls to the next revision in the period; two runs on the anchor day keep the first. Why: It is \"nearest after the anchor date\", it never needs a revision that does not exist, and because the earliest revision of a period is never deleted while a tier covers it, the choice is stable from run to run: a nightly prune and one prune after years keep the same set.\n\nDecided by: Claude, 2026-12-05.",
+    "created_at": "2026-12-05T10:59:48-08:00",
+    "id": 70817,
+    "updated_at": "2026-12-05T10:59:48-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: The daily tier keeps every revision inside its window, not one per day. Why: Cody asked for \"every nightly revision\"; a manual backup taken mid-day before a risky change should not vanish at the next maintenance. Where two readings differ, the one that keeps more wins.\n\nDecided by: Claude, 2026-12-05.",
+    "created_at": "2026-12-05T10:59:49-08:00",
+    "id": 70818,
+    "updated_at": "2026-12-05T10:59:49-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: Dates are calendar dates in the container TZ (the existing setting, default UTC). Archiver lists revisions with TZ=UTC forced on the duplicacy child, parses the UTC start time and converts it to TZ itself. Why: duplicacy list prints the revision start time to the minute in its own process zone; forcing UTC removes any chance of the child and the parser disagreeing near midnight. Calendar arithmetic in Go on local dates is DST-safe (a 23 or 25 hour day is still one date).\n\nDecided by: Claude, 2026-12-05.",
+    "created_at": "2026-12-05T10:59:49-08:00",
+    "id": 70819,
+    "updated_at": "2026-12-05T10:59:49-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: The calendar planner replaces only the duplicacy dry run inside internal/localprune: under the same exclusive in-use gate it lists the revisions, chooses deletions, and the existing Split (in-use revisions wait), prune -id -r per snapshot ID and fossil reclaim run unchanged. It applies to every storage maintenance prunes directly, as PRUNE_KEEP does today. Why: Reuses the proven deletion path and the in-use registry instead of a second one.\n\nDecided by: Claude, 2026-12-05.",
+    "created_at": "2026-12-05T10:59:49-08:00",
+    "id": 70820,
+    "updated_at": "2026-12-05T10:59:49-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: The planner fails closed and keeps its own rails: a failed listing deletes nothing; an ID with any revision whose time cannot be read deletes nothing; an ID's newest revision is never selected; a bad policy refuses container start, and no policy string can mean keep nothing. Why: Retention deletes backups; any doubt must keep data, not drop it.\n\nDecided by: Claude, 2026-12-05.",
+    "created_at": "2026-12-05T10:59:50-08:00",
+    "id": 70821,
+    "updated_at": "2026-12-05T10:59:50-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: Mirroring to secondaries needs no change: copy workers already delete on a secondary exactly the revisions the primary no longer has, under the existing rails. The first prune after switching policy may trip the more-than-half rail; archiver mirror --allow-large passes it, as after any retention change. Why: PlanMirror follows whatever local deleted, so a calendar-pruned primary is mirrored with no second policy.\n\nDecided by: Claude, 2026-12-05.",
+    "created_at": "2026-12-05T10:59:50-08:00",
+    "id": 70822,
+    "updated_at": "2026-12-05T10:59:50-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: Migration from an age-based history is the same rule: on the first calendar prune every period keeps the earliest revision that survived the age-based policy, so nothing is lost that the calendar policy could keep. Archiver will show what a policy would delete without deleting before anyone switches (a dry-run command, like mirror --dry-run). Why: The earliest-in-period rule needs no special migration step, and a preview is how the switch gets proven on real storage before it deletes anything.\n\nDecided by: Claude, 2026-12-05.",
+    "created_at": "2026-12-05T10:59:50-08:00",
+    "id": 70823,
+    "updated_at": "2026-12-05T10:59:50-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Technical call: Calendar retention is a separate setting, PRUNE_CALENDAR=\"daily:7d weekly:1m monthly:6m halfyearly:2y yearly:forever\" (each tier a calendar period and how long its anchors stay; d/w/m/y or forever; tiers optional). Setting it together with PRUNE_KEEP refuses container start. The default stays the age-based PRUNE_KEEP, so nas and vps change nothing until they opt in. An ADR records that archiver now chooses its own deletions. Why: PRUNE_KEEP stays literally Duplicacy's -keep arguments; mixing two policies would make it unclear which revision survives; opt-in keeps live pruning unchanged.\n\nDecided by: Claude (bench orchestrator), 2026-12-05.",
+    "created_at": "2026-12-05T11:01:35-08:00",
+    "id": 70837,
+    "updated_at": "2026-12-05T11:01:35-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Dry-run proof against real storage (nas primary `local`, read-only), 2026-12-05 11:21 PST.\n\nHow: `duplicacy -no-script list -a -storage local` run with `TZ=UTC` inside the running nas archiver container, in its maintenance repository, with nothing running but a cowanserver copy (listing is lock-free). Only the snapshot lines left the container: 82 revisions over 9 snapshot IDs. That listing then went through this branch's own `localprune.Listed` and `Calendar.Plan`, with `TZ=America/Los_Angeles` as on nas. Nothing on nas changed.\n\n- **The issue's tiers** (`daily:7d weekly:1m monthly:6m halfyearly:2y yearly:forever`): **0 deletions**, no unreadable IDs. nas's age-based history (`-keep 0:33 -keep 7:4 -keep 1:1`) holds one revision a week back to Nov 2-8 plus the dailies since Dec 1. Each weekly survivor is its week's first and Nov 2-4 is November's first, so switching keeps everything there now, as the migration rule intends.\n- **A tighter policy, to show what gets selected** (`daily:3d weekly:2w`): 19 deletions, checked by hand. Every ID loses its Nov 2-4 and Nov 8-11 weeklies, the weeks before the span's Nov 21. Garage also loses Dec 1 (rev 252), because Monday Nov 30 (rev 251) anchors that week and Dec 1 is before the 3-day window. Dec 2-5 and the Nov 17 week onward stay.\n\nnas and vps still run `PRUNE_KEEP`, so nothing live changes when this merges or releases until a deployment sets `PRUNE_CALENDAR`. Before any deployment switches, `archiver maintenance --dry-run` on the released image repeats this proof through the real path.",
+    "created_at": "2026-12-05T11:21:47-08:00",
+    "id": 70888,
+    "updated_at": "2026-12-05T11:21:47-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Status: done. PR #406 merged (main 24e6f85; head d130416 verified as an ancestor of main).\n\n- Shipped on main: `PRUNE_CALENDAR` (opt-in; setting it beside `PRUNE_KEEP` refuses to start), `archiver maintenance --dry-run` and ADR 55. Not released yet: it goes out with the next rc.\n- Live: nothing changed. nas and vps still run `PRUNE_KEEP`. Switching one of them, or the Humble Pixels Mac mini VMs (humblepixels/macmini-vms#40), is a separate step that needs its own go, after a release. The step before it: run `archiver maintenance --dry-run` on the released image with `PRUNE_CALENDAR` set and `PRUNE_KEEP=` cleared.\n- Verified: unit tests with `-race`, a real-duplicacy integration test (new CI step), every required check, the AI review (F1 withdrawn), the Codex review (5 findings, all fixed) and the read-only nas dry-run proof above.\n- Blockers: none.",
+    "created_at": "2026-12-05T12:33:54-08:00",
+    "id": 71054,
+    "updated_at": "2026-12-05T12:33:54-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Added requirement from humblepixels/macmini-vms#40: storages may sit behind B2 Object Lock (governance, 30-day default), and prune must still succeed there.\n\nFinding, from Duplicacy 3.3.0 source (the version archiver pins):\n- Native B2 backend (`b2://`): fossilizing a chunk is a hide (allowed under Object Lock), but deleting a fossil and deleting a pruned revision's snapshot file call b2_delete_file_version, which B2 refuses for a locked version. `duplicacy_snapshotmanager.go` returns false on the first failed snapshot delete, so prune would fail nightly once any pruned revision is younger than the lock (hourly revisions are dropped after 2 days, the lock is 30).\n- S3 backend against B2's S3 endpoint (`s3://`): DeleteObject without a version id becomes a hide marker, and MoveFile is CopyObject plus that delete, so prune never deletes a locked version. A bucket lifecycle rule removes hidden versions once their lock expires. Cost: deleted data stays about 30 more days, and fossils are a server-side copy.\n- NAS (SFTP plus read-only snapshots): no conflict.\n\nGate before anything relies on the bucket: on a throwaway B2 bucket with Object Lock (governance, 1-day default), run archiver backup, prune, check and restore over the S3 endpoint, confirm the lifecycle rule removes hidden versions after the lock expires, and confirm the recovery kit upload and the read-only envelope key work over S3. Fallback if it fails: no Object Lock on B2, relying on NAS snapshots plus a B2 key without delete rights; that needs Cody's yes first.",
+    "created_at": "2026-12-05T13:59:06-08:00",
+    "id": 71307,
+    "updated_at": "2026-12-05T13:59:06-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Test result for the Object Lock requirement (from humblepixels/macmini-vms#40):\n\nObject Lock test, 2026-12-05 (Pacific), throwaway bucket `hp-locktest-51nsar5v` (governance, 1-day default, lifecycle \"keep only the last version\"), Duplicacy from the pinned archiver image 1.0.0-rc.7, same steps over each path: 3 backups, `prune -r 1`, backup, `prune -r 2`, check, restore.\n\n- **Native B2 API (`b2://`)**: backups, check and restore pass, but both prunes exit 100. The pruned revisions' snapshot files were never removed (B2 still holds one plain upload of each, no hide), and the next prune reports \"should have been deleted already\". This is the failure predicted from the source.\n- **S3 endpoint (`s3://us-west-004@s3.us-west-004.backblazeb2.com/...`)**: every prune exits 0. Snapshot files of pruned revisions become hide markers; chunks are fossilized as copy plus hide; fossils deleted by `prune -all -exhaustive -exclusive` become hide markers. `check -a -fossils` passes and a restore matches byte for byte. All 61 uploaded versions still exist under governance retention, so nothing was actually erased.\n- Non-exclusive fossil deletion (step 2) did not run within the session because of Duplicacy's timing rule; it calls the same `DeleteFile` that the exclusive prune exercised.\n\nAlso found:\n- The B2 web UI sets the bucket default to **compliance**, not governance; set the mode with `b2_update_bucket`.\n- A web-UI \"Read and Write\" key includes `bypassGovernance` and `writeFileRetentions`, which defeat governance. Production backup keys must be created through `b2_create_key` with an explicit capability list that excludes both.\n- An older bucket `humblepixels-archiver` (Object Lock on, 9 GB, June 2025) exists, referenced by no HP repo; its key has `bypassGovernance`. Left untouched; for Cody.\n\nStill open before the gate passes:\n1. After the lock expires (from 2026-12-07), confirm the lifecycle rule removed the hidden versions.\n2. In the archiver build: recovery kit upload and the read-only envelope key over the S3 path.\nThen delete the test bucket (its key expires on its own after 3 days).",
+    "created_at": "2026-12-05T14:37:24-08:00",
+    "id": 71391,
+    "updated_at": "2026-12-05T14:37:24-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-05T10:52:00-08:00",
+  "kind": "issue",
+  "labels": [
+   "type:feature"
+  ],
+  "milestone": null,
+  "number": 405,
+  "state": "closed",
+  "title": "Calendar-anchored retention (Mondays, 1st of the month, Jan 1 and Jul 1, Jan 1 yearly)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #405\n\nCody wants retention pinned to the calendar: Mondays for about a month, the 1st for half a year, Jan 1 and Jul 1 for two years, Jan 1 forever. `PRUNE_KEEP` is Duplicacy's age-based `-keep n:m`, so the revision a tier keeps depends on when backups ran, and the yearly one drifts away from Jan 1.\n\nWhat changes:\n\n- **`PRUNE_CALENDAR`**, e.g. `daily:7d weekly:1m monthly:6m halfyearly:2y yearly:forever`. The daily tier keeps every revision of its days. The other tiers keep the earliest revision of each week (from Monday), month, half-year or year whose period their span still overlaps, counted in `TZ` dates. A missed anchor night falls to the next revision in the period; of two runs on the anchor day, the first stays. Each ID's newest revision always stays. It is opt-in: the `PRUNE_KEEP` default is untouched, so nas and vps change nothing. Setting both refuses to start, and so do a bad spec and an unknown `TZ` while a calendar is set (Go would otherwise count dates in UTC without saying so).\n- **The plan replaces only Duplicacy's dry run** in `internal/localprune`. Under the same in-use gate it runs `list -a` with `TZ=UTC` and converts the start times itself. `Split`, `prune -id -r` and the fossil reclaim stay as they were. The planner fails closed: an ID with an unreadable, repeated or out-of-order listing line keeps everything, and a failed listing deletes nothing. Mirroring needs no change, because copy workers already delete on secondaries exactly what the primary dropped.\n- **`archiver maintenance --dry-run`** prints what the policy in force (calendar or `PRUNE_KEEP`) would delete. It works in a repository of its own and registers only storages that already exist. It adopts no fossil collections, and it checks, deletes, records and notifies nothing. In a preview, `PRUNE_KEEP` must be plain `-keep n:m` pairs, because it lands after `-dry-run` on duplicacy's command line.\n- ADR 55 records that Archiver now chooses these deletions itself (the bench orchestrator decided the spelling and the ADR on #405).\n\nWhat the tests reject:\n\n- **Path independence:** nightly prunes over four years of random missed and doubled nights must keep the same set as one prune at the end, and re-planning must delete nothing. A planner that checks each revision's own age against the span fails this test (tried).\n- **Edge cases:** a missed or doubled anchor night, a daily tier dropping a manual run, dates judged in UTC instead of `TZ`, 24-hour day arithmetic across DST, midnight-skipping DST (Asuncion 2023-10-01; the old planner fails it), month spans from the 31st, and a newest revision dropped.\n- **Listing and dry run:** a listing duplicacy prints in its own zone (the maintenance test's fake lists nothing without `TZ=UTC`), a failed listing that still prunes, a preview that runs `prune`, and a `PRUNE_KEEP` like `-dry-run=false` reaching a preview.\n- **Config:** a bad spec, both policies set, or an unknown zone that does not refuse.\n- `tests/integration/prune-calendar.sh` (new CI step) runs the real duplicacy on six revisions with rewritten listing dates. The dry run must name revisions 2,4 and delete nothing. Maintenance must then delete exactly those, and a second dry run must find nothing. A missing secondary must not be created by a preview.\n\nEvidence: `go test -race ./cmd/... ./internal/...`, vet and gofmt are clean. `prune-calendar.sh` and `prune-in-use.sh` pass on an image built from this branch. The new tests failed against a stub planner, and the DST and listing tests failed against the planner before the review fixes.\n\nCross-model review (Codex) found five issues, all fixed here: `-dry-run=false` in a preview, unanchored listing lines, midnight-skipping DST, unknown `TZ`, and the preview touching the live repository and adopting fossils. The residual tag risk: a multi-line snapshot tag could still forge a listing line at the very end. Archiver never tags backups, so that needs a foreign writer on the storage.\n\nLarge diff: one feature whose parts cannot ship apart. The planner and its rails are the feature. The preview is how the switch is proven on real storage before anything deletes (#405). Rule 10 puts the ADR, generated config reference and docs in the same PR.\n",
+  "closed_at": "2026-12-05T12:33:17-08:00",
+  "comments": [
+   {
+    "body": "Labelled risk:data-loss and risk:backup after opening (the repo had no risk: labels until #407). Please re-route the AI review to the strong route: this changes which backup revisions maintenance deletes.",
+    "created_at": "2026-12-05T11:20:14-08:00",
+    "id": 70884,
+    "updated_at": "2026-12-05T11:20:14-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `d1304164f6`: Calendar-anchored retention (PRUNE_CALENDAR) and maintenance --dry-run are well-implemented with comprehensive tests covering path independence, DST, missed/double runs, fail-closed rails, and an integration test against real duplicacy. The earlier F1 finding is withdrawn per the documented design decision.\n\n### Withdrawn\n\n- **F1** (suggestion, `internal/localprune/calendar.go:163`) Daily tier keeps N+1 calendar days, not N: Cody confirmed this is deliberate: a span counts back from today (which is inside the span), so daily:7d covers today plus 7 days before it. The docs state 'a span is a minimum' and 'for at least as long as its tier says', and the #405 decision records 'where two readings differ, the one that keeps more wins.' Code and docs agree; no change needed.\n  - Reviewer: Withdrawn. The N+1 behaviour is the documented, decided design: a span is a minimum and rounding keeps more. The docs and the issue decision both state this explicitly.\n\n(The model's first answer was rejected (no JSON object in the model's answer); this is its second, with any finding the first had that it left out.)\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJpbnRlcm5hbC9sb2NhbHBydW5lL2NhbGVuZGFyLmdvIiwgImxpbmUiOiAxNjMsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJ3aXRoZHJhd24iLCAidGl0bGUiOiAiRGFpbHkgdGllciBrZWVwcyBOKzEgY2FsZW5kYXIgZGF5cywgbm90IE4iLCAiZGV0YWlsIjogIkNvZHkgY29uZmlybWVkIHRoaXMgaXMgZGVsaWJlcmF0ZTogYSBzcGFuIGNvdW50cyBiYWNrIGZyb20gdG9kYXkgKHdoaWNoIGlzIGluc2lkZSB0aGUgc3BhbiksIHNvIGRhaWx5OjdkIGNvdmVycyB0b2RheSBwbHVzIDcgZGF5cyBiZWZvcmUgaXQuIFRoZSBkb2NzIHN0YXRlICdhIHNwYW4gaXMgYSBtaW5pbXVtJyBhbmQgJ2ZvciBhdCBsZWFzdCBhcyBsb25nIGFzIGl0cyB0aWVyIHNheXMnLCBhbmQgdGhlICM0MDUgZGVjaXNpb24gcmVjb3JkcyAnd2hlcmUgdHdvIHJlYWRpbmdzIGRpZmZlciwgdGhlIG9uZSB0aGF0IGtlZXBzIG1vcmUgd2lucy4nIENvZGUgYW5kIGRvY3MgYWdyZWU7IG5vIGNoYW5nZSBuZWVkZWQuIiwgInJlc3BvbnNlIjogIldpdGhkcmF3bi4gVGhlIE4rMSBiZWhhdmlvdXIgaXMgdGhlIGRvY3VtZW50ZWQsIGRlY2lkZWQgZGVzaWduOiBhIHNwYW4gaXMgYSBtaW5pbXVtIGFuZCByb3VuZGluZyBrZWVwcyBtb3JlLiBUaGUgZG9jcyBhbmQgdGhlIGlzc3VlIGRlY2lzaW9uIGJvdGggc3RhdGUgdGhpcyBleHBsaWNpdGx5LiJ9XQ== -->",
+    "created_at": "2026-12-05T11:50:51-08:00",
+    "id": 70940,
+    "updated_at": "2026-12-05T12:32:00-08:00",
+    "user": "forgejo-actions"
+   },
+   {
+    "body": "F1: the extra period is deliberate, and the docs already say so. A span counts back from today, which is itself inside the span, so `daily:7d` covers today plus the 7 days before it. Rounding toward keeping more is the rule recorded on #405 (\"where two readings differ, the one that keeps more wins\"): retention mistakes should fail toward keeping data. docs/maintenance.md says \"A tier keeps a period's anchor while any part of the period is inside its span, so a span is a minimum\", and the PRUNE_CALENDAR reference says \"for at least as long as its tier says\". Code and docs agree, so no change.",
+    "created_at": "2026-12-05T12:06:13-08:00",
+    "id": 70985,
+    "updated_at": "2026-12-05T12:06:13-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-05T11:19:53-08:00",
+  "head": "refs/pull/406/head",
+  "kind": "pull",
+  "labels": [
+   "risk:backup",
+   "risk:data-loss"
+  ],
+  "merge_commit_sha": "24e6f850192afd6d4ebeef889a4463938b94991d",
+  "merged": true,
+  "milestone": null,
+  "number": 406,
+  "reviews": [],
+  "state": "closed",
+  "title": "feat(maintenance): calendar-anchored retention (PRUNE_CALENDAR) and maintenance --dry-run",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "The repo lacks the six risk: labels rule 15 routes the AI review by (found opening #406, calendar retention, which needs risk:data-loss and risk:backup). Brought in with fj-issues bootstrap under Cody's standing step-0 instruction (2026-11-16).",
+  "closed_at": "2026-12-05T11:20:15-08:00",
+  "comments": [
+   {
+    "body": "Done: bootstrap created risk:security, risk:auth, risk:data-loss, risk:migration, risk:backup and risk:destructive-infra. Nothing else was missing from the generic set. Closing.",
+    "created_at": "2026-12-05T11:20:15-08:00",
+    "id": 70886,
+    "updated_at": "2026-12-05T11:20:15-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-05T11:20:06-08:00",
+  "kind": "issue",
+  "labels": [
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 407,
+  "state": "closed",
+  "title": "Add the project rules' risk labels",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Follow-up to #405 / PR #406 (calendar retention, ADR 0055), merged 2026-12-05 with no release.\n\nTrigger: the next release candidate that contains #406.\n\nPlan: for each host (nas, then vps), run the read-only dry-run planner against that host's live storage with the chosen PRUNE_CALENDAR tiers, check the planned deletions by hand, then switch the host from PRUNE_KEEP to PRUNE_CALENDAR and verify the first real prune deletes only what the dry run listed. Each host's switch needs an explicit go; this is backup data.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-12-05T12:34:25-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 408,
+  "state": "open",
+  "title": "Switch nas and vps from PRUNE_KEEP to PRUNE_CALENDAR after the next release",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Found on humblepixels/macmini-vms#40 (forgejo.humblepixels.com), archiver 1.0.0-rc.7.\n\nAn SFTP account chrooted at its share (Synology \"user root directory\") makes the share itself the natural storage, so `STORAGE_TARGET_N_SFTP_PATH=/`. archiver builds `sftp://user@host:port///` from it (`internal/config/types.go`, `sftpType`: `//%s`). Duplicacy 3.3.0 `CreateSFTPStorage` strips trailing slashes in a loop (`for storageDir[len(storageDir)-1] == '/'`), reaches the empty string, and panics: `runtime error: index out of range [-1]` at duplicacy_sftpstorage.go:89. archiver reports only \"Primary storage initialization failed\".\n\nExpected: either accept the root (pass `.` or the path without the extra slash, as Duplicacy treats a relative path from the login directory), or refuse `/` (and any path of only slashes) at configuration time with a message saying to use a folder. The VMs now use a folder in the share as a workaround.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-12-05T15:42:38-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:ready",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 409,
+  "state": "open",
+  "title": "An SFTP target whose path is / panics Duplicacy at init",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "## Problem\n\nA release tag push runs `build-and-push` in `.forgejo/workflows/docker-publish.yml`. Rerunning that job (or the whole run) for a tag that already published builds the image again, signs the new digest and copies it over every tag the release owns: `X.Y.Z` and, for a stable release, `X.Y` and `X` (and the `-slim` twins). The mirrors then copy those tags to the NAS registry and GHCR. A numbered release can therefore silently get a second digest, so anyone who pinned or verified the first one sees the tag change under them. Rerunning an older stable tag also moves `X.Y` and `X` back to it.\n\n`publish-release.yml` is not affected: it only pushes the release's Git tag and already treats an existing, matching tag as done.\n\n## Fix\n\nBefore building, each variant leg reads the registry's package inventory (every page; an unreadable inventory fails the job rather than reading as \"never published\"):\n\n- Version not published yet: build, sign and tag as today, except that `X.Y` and `X` move only where this version is the newest release for them. Prereleases own no rolling alias.\n- Version already published: skip the build, the candidate push and the signing. Check that the existing image's `org.opencontainers.image.revision` label is the tagged commit and that `cosign.pub` verifies its signature, then point only the rolling aliases this version is still the newest release for, copying registry to registry so the digest stays the same. The trivy scan, mirrors and release reconciliation then run as before, so a rerun still repairs a failed mirror.\n\nThe decision lives in a small script with unit tests (first publication, rerun with correct aliases, rerun repairing aliases a failed run left behind, aliases owned by a newer release or another line, prereleases, the slim suffix, an unreadable inventory) and a test that the workflow puts the build, sign and tag steps behind it.\n\nLimit: a rerun uses the workflow of its tagged commit, so releases tagged before this fix still rebuild if rerun.\n",
+  "closed_at": "2026-12-06T13:31:10-08:00",
+  "comments": [
+   {
+    "body": "In progress: fix on branch fix/410-publish-rerun, PR to follow.",
+    "created_at": "2026-12-06T11:34:34-08:00",
+    "id": 74236,
+    "updated_at": "2026-12-06T11:34:34-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Fixed on main by #411 (merge 96ba930); releases tagged from main from now on skip the rebuild on a rerun. The release/0.11 line is #412. End-to-end check: rerun the next release's publish job and confirm its digest does not change.",
+    "created_at": "2026-12-06T13:32:16-08:00",
+    "id": 74802,
+    "updated_at": "2026-12-06T13:32:16-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-06T11:34:27-08:00",
+  "kind": "issue",
+  "labels": [
+   "risk:security",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 410,
+  "state": "closed",
+  "title": "A rerun of a release's publish job rebuilds and re-pushes a published version",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #410\n\nA release tag rerun no longer rebuilds. Each variant leg of `build-and-push` first runs `.forgejo/scripts/published-release.py`, which reads the package inventory (every page; an error fails the job) and decides:\n\n- Not published yet: build, sign and tag as before, but `X.Y` and `X` move only where this version is the newest stable release for them. Prereleases own no rolling alias.\n- Already published: the build, candidate push and signing are skipped. The script checks that every platform image's `org.opencontainers.image.revision` is the tagged commit, cosign verifies the existing signature with `cosign.pub`, and only owned aliases that do not already name the digest are re-pointed (registry to registry, `--preserve-digests`).\n\nAlso, from the cross-model review:\n\n- Release tags share one concurrency group, and the tag step runs the plan again right before writing, so two releases cannot move an alias backwards between them. A version another run published in the meantime fails the job.\n- The GHCR mirror copies only the tags this release owns, from the signed digest, so it never carries a newer release's alias without that release's signature.\n- The cosign private key is required only when signing a new digest.\n- Registry lookups use the HTTPS registry origin, not `github.server_url`, which is plain HTTP on some runners.\n\nProof:\n\n- `tests/test_published_release.py` (18 tests, now run in the Bats job): first publication, reruns with correct and with stale aliases, older reruns, prereleases, slim, a foreign source commit, an unreadable inventory, plus the workflow wiring. Against the current workflow, 3 wiring tests fail; with this change, all pass.\n- A live read-only run of the script: 1.0.0-rc.7, 1.0.0-rc.7-slim and 0.11.9 return their existing digests with nothing to write; 1.0.0-rc.8 would get only its own tag; 0.11.10 would get `0.11.10 0.11 0`; a wrong source commit and a bad token both fail.\n- End to end: rerun the next release's publish job and check that its digest does not change.\n\nLimit: a rerun uses its tagged commit's workflow, so releases tagged before this one still rebuild if rerun. release/0.11 needs the same change for its own tags.\n",
+  "closed_at": "2026-12-06T13:31:10-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `a991a96d3f`: Well-designed and thoroughly tested change that prevents a release publish rerun from rebuilding a published version. The plan script, workflow gating, alias ownership logic, and fail-closed error handling are all correct; the 18 tests cover the important cases including reruns, stale aliases, prereleases, slim variants, foreign commits, and the workflow wiring.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-06T11:52:36-08:00",
+    "id": 74280,
+    "updated_at": "2026-12-06T13:26:14-08:00",
+    "user": "forgejo-actions"
+   },
+   {
+    "body": "Follow-up in a991a96, from a second review pass (done while porting to release/0.11, #412):\n\n- The GHCR mirror now takes its tag list from the plan rechecked in the tag step, not from the one taken before the build. A release published in between can therefore no longer move GHCR's aliases back.\n- New tests run the tag step's real script against stub `docker` and `python3`, and assert the tags it writes: a rerun writes only stale aliases, never the version; a rerun with nothing stale writes nothing; a version published meanwhile writes nothing. If the loop also writes the version tag, three of them fail.\n- The mirror step fails loudly if that tag list ever arrives empty.\n\nNot done: retrying transient registry errors in the plan. A failed lookup fails the job closed, and with this change a rerun is safe, so rerunning is the retry.\n",
+    "created_at": "2026-12-06T13:10:26-08:00",
+    "id": 74674,
+    "updated_at": "2026-12-06T13:10:26-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-06T11:34:49-08:00",
+  "head": "refs/pull/411/head",
+  "kind": "pull",
+  "labels": [
+   "risk:security",
+   "type:bug"
+  ],
+  "merge_commit_sha": "96ba930c352bf6e087758e7ddd0bbbab930a50aa",
+  "merged": true,
+  "milestone": null,
+  "number": 411,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(release): a publish rerun never rebuilds a published version (#410)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "A release tag runs the workflow of its own commit, so the fix for #410 on main does not cover tags cut from `release/0.11`. Rerunning a 0.11.x publish job would still rebuild and re-push that version.\n\nTrigger: #411 merged on main.\n\nPlan: cherry-pick #411 onto `release/0.11` and adapt it to that branch's `docker-publish.yml` (it may differ in variants, signing and mirror steps). Same tests, run there in CI; a read-only check that a published 0.11.x version plans no build and no tag writes.\n",
+  "closed_at": "2026-12-06T13:47:07-08:00",
+  "comments": [
+   {
+    "body": "Unblocked: #411 merged (main 96ba930). Port in progress as #413.",
+    "created_at": "2026-12-06T13:32:07-08:00",
+    "id": 74797,
+    "updated_at": "2026-12-06T13:32:07-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Fixed on release/0.11 by #413 (merge cdc988e): 0.11.x tags cut from now on skip the rebuild on a rerun. The #413 merge closed this issue.\n",
+    "created_at": "2026-12-06T13:47:43-08:00",
+    "id": 74872,
+    "updated_at": "2026-12-06T13:48:26-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-06T12:12:47-08:00",
+  "kind": "issue",
+  "labels": [
+   "risk:security",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 412,
+  "state": "closed",
+  "title": "Port the publish-rerun fix (#410) to release/0.11",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "release/0.11",
+  "body": "Closes #412\n\nPort of #411 to the 0.11 line: a 0.11.x tag runs this branch's own `docker-publish.yml`, so the fix on main does not cover it.\n\nThis branch's publish job is simpler than main's (one image, no signing, pushed per tag straight from the build archive), so the port is:\n\n- `Find what this release may publish` runs `.forgejo/scripts/published-release.py` (same script as main) before the build. The build runs only when the version is not published yet.\n- The push step runs the plan again right before writing.\n  - Already published: it checks the existing image's `org.opencontainers.image.revision` and copies the published digest to stale owned aliases only (`--preserve-digests`), with no rebuild.\n  - Not yet published: it pushes the build to the version plus the aliases this version is the newest release for, so `0.11` and `0` never move back to an older release.\n  - A version another run published in the meantime fails the step.\n- The GHCR mirror copies only the tags this release owns, as rechecked in the push step.\n- Release tags share one concurrency group, and registry lookups use the HTTPS registry origin.\n\nProof: `tests/test_published_release.py` (21 tests, added to the Bats job) covers the plan, the workflow wiring, and a run of the real push step against stub `docker` and `python3`. That run asserts a rerun never writes the version tag and writes nothing when no alias is stale. Against the current 0.11 workflow, 5 wiring tests fail. Making the rerun loop also write the version fails 2 of the step tests. A live read-only run of the script for 0.11.9 returns its existing digest with nothing to write.\n\nSame limit as main: releases tagged before this one still rebuild if rerun.\n",
+  "closed_at": "2026-12-06T13:47:07-08:00",
+  "comments": [],
+  "created_at": "2026-12-06T13:31:57-08:00",
+  "head": "refs/pull/413/head",
+  "kind": "pull",
+  "labels": [
+   "risk:security",
+   "type:bug"
+  ],
+  "merge_commit_sha": "cdc988e7fd687caf13ee99314ddc11740cf90c96",
+  "merged": true,
+  "milestone": null,
+  "number": 413,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(release): a publish rerun never rebuilds a published version, 0.11 line (#412)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "#411 (main) and #413 (release/0.11) make a rerun of a release's publish job skip the build for a version that is already published. Unit tests and a stubbed run of the real tag/push step cover it, but no actual rerun has happened yet.\n\nTrigger: the next archiver release, on either line. Its tag is the first to run the fixed workflow.\n\nPlan: once its publish run has finished, record the release's digest for each tag it owns (and `-slim` on main), rerun the `build-and-push` job, then check:\n\n- the job logs say the version is already published, and no build or candidate push ran;\n- every tag the release owns still names the same digest on Forgejo and on GHCR;\n- on main, cosign verifies the unchanged digest with `cosign.pub`.\n",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-12-06T13:48:27-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:blocked",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 414,
+  "state": "open",
+  "title": "Prove a publish rerun leaves the next release's digest unchanged",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Refs SisyphusMD/project-rules#183\n\nRe-copy of the shared CI caller after SisyphusMD/project-rules#202: `cancel-in-progress: false` keeps PR check runs queued instead of cancelled, because Forgejo kept re-posting a cancelled run's \"Has been cancelled\" failure over the newer green run. Copies match requires it.\n\nNo tests: copies the shared CI caller; the shared gate's Copies match check proves the copy.\n\n\nRe-run after SisyphusMD/project-rules#202 merged.",
+  "closed_at": "2026-12-07T14:26:55-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `ac9e92139e`: Single-line change to `cancel-in-progress` in the CI workflow, re-copied from the shared gate after project-rules#202. The change directly addresses issue #183 (cancelled runs posting stale failure statuses over green runs), the diff is minimal, and the 'No tests' justification is valid since the Copies match check verifies the copy.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-07T13:56:40-08:00",
+    "id": 79251,
+    "updated_at": "2026-12-07T14:11:31-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-07T13:48:31-08:00",
+  "head": "refs/pull/415/head",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": "c5a03afe1adcb6d7299b537d0005d12a92a46412",
+  "merged": true,
+  "milestone": null,
+  "number": 415,
+  "reviews": [],
+  "state": "closed",
+  "title": "ci: queue PR check runs instead of cancelling them",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) |  | patch | `1.27.4-trixie` → `1.27.5-trixie` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | stage | patch | `1.27.4-trixie` → `1.27.5-trixie` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | final | patch | `1.27.4-trixie` → `1.27.5-trixie` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Enabled.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about these updates again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4yMy4wIiwibGFiZWxzIjpbImRvY2tlciIsInBhdGNoLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuMjMuMCJ9-->\n",
+  "closed_at": "2026-12-08T13:03:10-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `1fa92b7cdf`: Clean Renovate patch bump of the golang Docker image (1.27.4-trixie → 1.27.5-trixie) across all 7 pinned references, with consistent SHA256 digest updates. Properly linked to the standing dependency-update issue #349. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-08T11:04:31-08:00",
+    "id": 82140,
+    "updated_at": "2026-12-08T12:03:37-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-08T11:04:05-08:00",
+  "head": "refs/pull/416/head",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": "1fa92b7cdff8aeecdcc235e34a1dff79ff13b085",
+  "merged": true,
+  "milestone": null,
+  "number": 416,
+  "reviews": [],
+  "state": "closed",
+  "title": "chore(deps): update golang docker tag to v1.27.5",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Update | Change |\n|---|---|---|\n| [golangci/golangci-lint](https://github.com/golangci/golangci-lint) | minor | `v2.15.0` → `v2.16.0` |\n\n---\n\n### Release Notes\n\n<details>\n<summary>golangci/golangci-lint</summary>\n\n### [`v2.16.0`](https://github.com/golangci/golangci-lint/blob/HEAD/CHANGELOG.md#v2160)\n\n[Compare Source](https://github.com/golangci/golangci-lint/compare/v2.15.0...v2.16.0)\n\n*Released on 2026-12-09*\n\n1. Linters new features or changes\n   - `depguard`: from 2.2.1 to 2.3.0\n   - `errchkjson`: from 0.4.1 to 0.5.0\n   - `exhaustive`: from 0.15.0 to 0.18.0\n   - `gosec`: from 2.29.0 to 2.30.0\n   - `govet-modernize`: from 0.52.0 to 0.53.0\n   - `predeclared`: from 0.3.0 to 0.4.0\n   - `unparam`: to [`394cd0a`](https://github.com/golangci/golangci-lint/commit/394cd0a56cd5)\n2. Linters bug fixes\n   - `bodyclose`: to [`8bb60b1`](https://github.com/golangci/golangci-lint/commit/8bb60b19bea4)\n   - `canonicalheader`: from [`e18e5c5`](https://github.com/golangci/golangci-lint/commit/e18e5c5a078) to v1.1.3\n   - `errorlint`: from 1.9.0 to 1.9.1\n   - `funcorder`: from 0.6.0 to 0.6.1\n   - `golines`: from 0.16.0 to 0.16.1\n   - `loggercheck`: from 0.13.0 to 0.13.1\n   - `protogetter`: from 1.0.1 to 1.0.2\n   - `recvcheck`: from 0.3.1 to 0.3.2\n3. Bug fixes\n   - fix: don't copy the facts of the dependencies into each action\n   - fix: remove empty line when fixing unused nolint directives\n   - fix: split CompiledGoFiles and IgnoredFiles hash\n   - fix: use GOOS/GOARCH as cache salt\n   - fix(teamcity): don't cut on escaped characters\n   - fix(teamcity): filepath encoding\n\n</details>\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4yNC42IiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuMjQuNiJ9-->\n",
+  "closed_at": null,
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `5826b55df0`: Clean Renovate minor-version bump of the golangci-lint Docker image (v2.15.0 → v2.16.0) with the matching SHA256 digest. Two-line diff, references the standing dependency-update issue #349, no application code touched.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-09T05:05:43-08:00",
+    "id": 83996,
+    "updated_at": "2026-12-10T00:04:38-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-09T05:03:49-08:00",
+  "head": "renovate/golangci-golangci-lint-2.x",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": null,
+  "merged": false,
+  "milestone": null,
+  "number": 417,
+  "reviews": [],
+  "state": "open",
+  "title": "chore(deps): update golangci/golangci-lint docker tag to v2.16.0",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "body": "Merge queue batch 2 (cody/agents#826), step 1: run the required checks on pushes to `gitea-mq/**` under the same job names, so the queue can test each PR merged onto main. Renovate automerge becomes the `merge-queue` label. CONTRIBUTING and CHANGELOG are updated to match.",
+  "closed_at": "2026-12-09T07:30:56-08:00",
+  "comments": [],
+  "created_at": "2026-12-09T06:53:43-08:00",
+  "kind": "issue",
+  "labels": [],
+  "milestone": null,
+  "number": 418,
+  "state": "closed",
+  "title": "Run the PR checks on merge-queue branches",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #418\n\nMerge queue batch 2 (cody/agents#826), step 1: the required PR checks also run on pushes to `gitea-mq/**`, where the queue reads them as `(push)`. Publishing stays on its existing triggers. Each queue push gets its own concurrency group; PRs and tags keep one group per ref. Renovate's automerge becomes the `merge-queue` label. CONTRIBUTING and CHANGELOG are updated to match.\n\nJobs the queue's checks need (such as the CHANGELOG check) run on every event, and publish jobs stay gated on version tags, so a queue push never publishes. The proof run shows every queue context green.\n\nProof: this head is pushed to `gitea-mq/proof-418`, where mqcheck reads every queue context.\n\nNo tests: CI workflow and config only. The proof push is the test.\n",
+  "closed_at": "2026-12-09T07:30:54-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `a7f438dbe5`: Clean CI workflow change that adds `gitea-mq/**` push triggers, adjusts concurrency groups for queue runs, extends the `pr-validate` job condition, rewrites Dockerfile-change detection to handle queue pushes, switches Renovate from automerge to the `merge-queue` label, and updates docs/tests accordingly. No correctness, security, or rule violations found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-09T07:01:35-08:00",
+    "id": 84129,
+    "updated_at": "2026-12-09T07:01:35-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-09T07:00:25-08:00",
+  "head": "refs/pull/419/head",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": "1fe1d10cfd35699f743fd46016a05e89f5020b8f",
+  "merged": true,
+  "milestone": null,
+  "number": 419,
+  "reviews": [],
+  "state": "closed",
+  "title": "ci: run the PR checks on gitea-mq merge branches (merge queue step 1)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "PRs here now merge through the merge queue: required check `gitea-mq`, merged by the queue bot. This issue tracks the one-PR proof (a PR behind `main`, tested on `gitea-mq/<n>`, merged by the bot, `main` then contains its head).",
+  "closed_at": "2026-12-09T08:34:40-08:00",
+  "comments": [],
+  "created_at": "2026-12-09T07:38:28-08:00",
+  "kind": "issue",
+  "labels": [],
+  "milestone": null,
+  "number": 420,
+  "state": "closed",
+  "title": "Merge through the merge queue",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #420\n\nOne line in `CHANGELOG.md`. Branched one commit behind `main` on purpose: this PR is the proof that the queue tests a behind PR on `gitea-mq/<n>` and merges it.\n\nNo tests: documentation only.",
+  "closed_at": "2026-12-09T08:34:40-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `07ad1170e7`: Single-line CHANGELOG entry documenting the merge queue process, correctly linked to #420. No code changes, no tests needed, no issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-09T07:46:19-08:00",
+    "id": 84174,
+    "updated_at": "2026-12-09T07:46:32-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-09T07:45:59-08:00",
+  "head": "chore/mq-proof",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "a57999d81d8a0dcdb5136eb0de5c022b6bd7eb3a",
+  "merged": true,
+  "milestone": null,
+  "number": 421,
+  "reviews": [],
+  "state": "closed",
+  "title": "docs: say pull requests merge through the merge queue",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Update | Change |\n|---|---|---|\n| [rclone/rclone](https://github.com/rclone/rclone) | patch | `1.76.0` → `1.76.1` |\n\n---\n\n### Release Notes\n\n<details>\n<summary>rclone/rclone</summary>\n\n### [`v1.76.1`](https://github.com/rclone/rclone/releases/tag/v1.76.1): rclone v1.76.1\n\n[Compare Source](https://github.com/rclone/rclone/compare/v1.76.0...v1.76.1)\n\nThis is the v1.76.1 release of rclone.\n\nFull details of the changes can be found in [the changelog](https://rclone.org/changelog/#v1-76-1-2026-12-09).\n\n</details>\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4yNS4yIiwibGFiZWxzIjpbInBhdGNoLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuMjUuMiJ9-->\n",
+  "closed_at": null,
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `76eb08eac6`: The rclone version is bumped to 1.76.1 but the SHA256 checksums for the amd64 and arm64 binaries are unchanged from 1.76.0, which will cause the Docker build to fail at the download verification step.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:53`) SHA256 checksums not updated for rclone 1.76.1: RCLONE_VERSION is bumped to 1.76.1 but RCLONE_SHA256_AMD64 (line 54) and RCLONE_SHA256_ARM64 (line 55) still hold the 1.76.0 digests. The Dockerfile's download step verifies these checksums, so the build will fail. Per CONTRIBUTING.md, checksum-pinned downloads need a maintainer to update the checksums. Replace both ARG values with the correct SHA256 digests for the rclone 1.76.1 linux-amd64 and linux-arm64 binaries.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiA1MywgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIlNIQTI1NiBjaGVja3N1bXMgbm90IHVwZGF0ZWQgZm9yIHJjbG9uZSAxLjc2LjEiLCAiZGV0YWlsIjogIlJDTE9ORV9WRVJTSU9OIGlzIGJ1bXBlZCB0byAxLjc2LjEgYnV0IFJDTE9ORV9TSEEyNTZfQU1ENjQgKGxpbmUgNTQpIGFuZCBSQ0xPTkVfU0hBMjU2X0FSTTY0IChsaW5lIDU1KSBzdGlsbCBob2xkIHRoZSAxLjc2LjAgZGlnZXN0cy4gVGhlIERvY2tlcmZpbGUncyBkb3dubG9hZCBzdGVwIHZlcmlmaWVzIHRoZXNlIGNoZWNrc3Vtcywgc28gdGhlIGJ1aWxkIHdpbGwgZmFpbC4gUGVyIENPTlRSSUJVVElORy5tZCwgY2hlY2tzdW0tcGlubmVkIGRvd25sb2FkcyBuZWVkIGEgbWFpbnRhaW5lciB0byB1cGRhdGUgdGhlIGNoZWNrc3Vtcy4gUmVwbGFjZSBib3RoIEFSRyB2YWx1ZXMgd2l0aCB0aGUgY29ycmVjdCBTSEEyNTYgZGlnZXN0cyBmb3IgdGhlIHJjbG9uZSAxLjc2LjEgbGludXgtYW1kNjQgYW5kIGxpbnV4LWFybTY0IGJpbmFyaWVzLiIsICJyZXNwb25zZSI6ICIifV0= -->",
+    "created_at": "2026-12-09T13:03:42-08:00",
+    "id": 84586,
+    "updated_at": "2026-12-10T00:04:03-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-09T13:03:23-08:00",
+  "head": "renovate/rclone-rclone-1.76.x",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": null,
+  "merged": false,
+  "milestone": null,
+  "number": 422,
+  "reviews": [],
+  "state": "open",
+  "title": "chore(deps): update dependency rclone/rclone to v1.76.1",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "body": "**Seen:** Humble Pixels `core` (Mac mini VM), 2026-12-09. The `b2` mirror copy fails with `mirror prune of core-caddy: duplicacy exited 100` and the \"Storage Down\" alert fired at 13:27 PT after 40 minutes of failures.\n\n**Cause (from the archiver log):** during the mirror prune, Backblaze B2's S3 API answers one chunk's fossilize with `503 ServiceUnavailable: Service unavailable, please try again later` (request ids 70817560e9e7d2ab, 52316a70dbeacff3, 56f9632615acf507). duplicacy exits 100 on that single 503 and the archiver fails the whole copy, then backs off (5 min, then 30 min). 40 such 503s in 24 hours; between them the same copy succeeds (5 of 13 runs in 6 hours completed). The NAS copy is unaffected.\n\n**Ask:** a transient 503 (and 500/429) from the storage during prune should be retried for that operation (with backoff), not fail the copy run; and the Storage Down alert should not fire while copies keep succeeding between transient errors. Options to weigh: duplicacy's own retry setting for the S3 backend, a bounded re-run of the prune step only, or fewer prune threads for B2.\n",
+  "closed_at": "2026-12-09T23:35:43-08:00",
+  "comments": [
+   {
+    "body": "Released and live: fix merged in #424, shipped as v1.0.0-rc.8 (release #425/#426), and the NAS has run rc.8 since 12/10 00:59 PT (bryantserver/nas#239). Transient B2 errors during the mirror prune now retry with backoff instead of failing the copy run; Storage Down no longer fires while copies succeed, and a prune that keeps failing raises its own Storage Prune Failing alert. Renovate now follows archiver release candidates.",
+    "created_at": "2026-12-10T00:59:30-08:00",
+    "id": 85233,
+    "updated_at": "2026-12-10T00:59:30-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-09T13:47:10-08:00",
+  "kind": "issue",
+  "labels": [],
+  "milestone": null,
+  "number": 423,
+  "state": "closed",
+  "title": "Mirror prune fails the whole copy on one transient B2 503 (fossilize ServiceUnavailable)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #423\n\nA transient storage error (B2 503/500/429) during the mirror prune failed the whole copy run and fired Storage Down while copies kept succeeding.\n\n- Mirror and fossil-collection prunes retry transient errors with 15/30/60 s backoff; classification reads the status and provider-code positions of duplicacy output, anchored; non-transient errors fail at once; Stop interrupts backoff.\n- Verified copies clear the outage clock, so Storage Down no longer fires while copies succeed. Persistent prune failure has its own alert (Storage Prune Failing / Recovered) until a prune succeeds.\n- LastSuccess still advances only when caught up; batch success is recorded separately.\n\nReview: cx review (backup risk), all findings fixed. Tests: go test -race (all packages), go vet, gofmt; includes a disposable-storage regression with a transient failure after a partial prune.\n",
+  "closed_at": "2026-12-09T23:35:43-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `875e6d625f`: The PR correctly addresses issue #423 by adding bounded in-pass retry with backoff for transient prune errors (503/500/429), separating prune-failure alerts from Storage Down, and recording copy success independently so healthy copies suppress false outage alerts. The classification logic, retry mechanism, state management, and alert separation are sound, and the test suite is thorough—including a disposable-storage regression that verifies data integrity after a partial prune mutation followed by a successful retry.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-09T23:00:11-08:00",
+    "id": 85029,
+    "updated_at": "2026-12-09T23:18:34-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-09T22:55:45-08:00",
+  "head": "fix/423-b2-prune-retry",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "2abf545144192f6aeee1beea705f7b0a4551fe35",
+  "merged": true,
+  "milestone": null,
+  "number": 424,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(copier): retry transient prune errors; separate prune-failure alert",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Cut v1.0.0-rc.8 from main with the mirror-prune retry and alert changes from #423 / #424. Use Prepare Release from main with bump `rc` and target `main`, merge the qualified PR through the merge queue, then dispatch Publish Release and verify the tag and Docker images.",
+  "closed_at": "2026-12-10T00:03:09-08:00",
+  "comments": [
+   {
+    "body": "Cody is taking this release through qualification, the merge queue and publication.",
+    "created_at": "2026-12-09T23:39:10-08:00",
+    "id": 85113,
+    "updated_at": "2026-12-09T23:39:10-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Decision: Use main with bump=rc and target main to prepare v1.0.0-rc.8. Why: This is the normal v1 release path.\n\nDecided by: Cody, 2026-12-09.",
+    "created_at": "2026-12-09T23:41:12-08:00",
+    "id": 85124,
+    "updated_at": "2026-12-09T23:41:12-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "v1.0.0-rc.8 is published. Prepare Release run 1533 qualified commit `8ae3e782e9760aaede9a7d8b2ab75983d79fc605`. Release PR #426 merged through the queue. Publish Release run 1538 tagged the verified merge `f79fb7182e0d652b60b921cfafddac705ad5d236`. Docker run 1545 passed on all publish targets.\n\nVerified the GHCR full image for linux/amd64 and linux/arm64 at `ghcr.io/sisyphusmd/archiver:1.0.0-rc.8@sha256:e6a43b4a484102d10754ef3859997b2750fa7debcc3a3c64c3ac1d3af8860dc8`. The slim image also serves both architectures.",
+    "created_at": "2026-12-10T00:45:30-08:00",
+    "id": 85206,
+    "updated_at": "2026-12-10T00:45:30-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-09T23:39:10-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:in-progress",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 425,
+  "state": "closed",
+  "title": "Release v1.0.0-rc.8 from main",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #425. The prepared release passed qualification.\n\nNo tests: The workflow replays the exact changelog and image-reference edits that passed qualification.",
+  "closed_at": "2026-12-10T00:03:08-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `8ae3e782e9`: Clean release PR for v1.0.0-rc.8: adds the version header to CHANGELOG.md, moves the existing unreleased entries under it, and appends a Dependencies subsection listing Renovate updates. The diff is changelog-only, the structure follows Keep a Changelog, and the 'No tests:' justification is appropriate for a workflow-replayed release edit.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-09T23:41:44-08:00",
+    "id": 85125,
+    "updated_at": "2026-12-09T23:41:44-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-09T23:41:08-08:00",
+  "head": "refs/pull/426/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "f79fb7182e0d652b60b921cfafddac705ad5d236",
+  "merged": true,
+  "milestone": null,
+  "number": 426,
+  "reviews": [],
+  "state": "closed",
+  "title": "Release v1.0.0-rc.8",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) |  | digest | `523e75d` → `0927a69` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | stage | digest | `523e75d` → `0927a69` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | final | digest | `523e75d` → `0927a69` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about these updates again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4yOC41IiwibGFiZWxzIjpbImRvY2tlciIsIm1lcmdlLXF1ZXVlIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS4yOC41In0=-->\n",
+  "closed_at": null,
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `37bbf4d3d6`: Clean Renovate digest update for golang:1.27.5-trixie across all six pinned locations; all occurrences updated consistently, Renovate tracking comments preserved, and the change is scoped to the standing dependency-update issue #349.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-11T03:03:28-08:00",
+    "id": 87331,
+    "updated_at": "2026-12-11T03:03:28-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-11T03:03:19-08:00",
+  "head": "renovate/golang-1.27.5-trixie",
+  "kind": "pull",
+  "labels": [
+   "merge-queue",
+   "mq/waiting"
+  ],
+  "merge_commit_sha": null,
+  "merged": false,
+  "milestone": null,
+  "number": 427,
+  "reviews": [],
+  "state": "open",
+  "title": "chore(deps): update golang:1.27.5-trixie docker digest to 0927a69",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "body": "## Why\n\nA recovery kit is decrypted with `openssl enc -d -aes-256-cbc -pbkdf2` (`internal/kit/kit.go:392`). CBC has no integrity check. If an encrypted kit is truncated, corrupted or tampered with, it can still decrypt and untar, and the result is silently wrong: a damaged secret or a partial `extra/` tree. That would only show up later, mid-rebuild. The kit drill (`internal/kit/drill.go`) checks each file's SHA-256 against the live payload, but after a fire there is no live payload to compare with.\n\nHP's one-command rebuild (humblepixels/macmini-vms#379, part of #191) has to verify each kit before it trusts it. This is the archiver change that plan names.\n\n## Plan\n\n- Add a checksum manifest inside the encrypted payload, for example `SHA256SUMS` at the tar root: one line for every regular file in the kit, in `sha256sum -c` format, and the manifest itself not listed.\n- Stock recovery keeps working unchanged: `openssl enc -d ... | tar -x`, then `sha256sum -c SHA256SUMS`.\n- Document that check in `docs/recovery.md` and on the envelope page next to the decrypt command, and make `archiver recover` run it and refuse on a mismatch or a missing entry.\n- Make the kit drill check the manifest too.\n- The manifest is part of the payload, so the content fingerprint that decides re-upload is unchanged in meaning: it is derived from the same files.\n- Not in scope: changing the cipher. Moving to an AEAD would break the stock-openssl path that recovery depends on.\n\n## Done when\n\nA kit made by the new release carries the manifest. `sha256sum -c` passes on a good kit and fails on one with a flipped ciphertext block (integration test). The docs and the envelope show the check.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-12-13T15:02:31-08:00",
+  "kind": "issue",
+  "labels": [],
+  "milestone": null,
+  "number": 428,
+  "state": "open",
+  "title": "Recovery kit: ship a checksum manifest so a restore can verify the kit",
+  "user": "cody"
  }
 ]

@@ -35,9 +35,59 @@
   "name": "invalid"
  },
  {
+  "color": "00aa00",
+  "description": "Queue this PR: gitea-mq tests it merged onto main and merges it",
+  "name": "merge-queue"
+ },
+ {
+  "color": "0e8a16",
+  "description": "",
+  "name": "mq/merging"
+ },
+ {
+  "color": "0e8a16",
+  "description": "",
+  "name": "mq/testing"
+ },
+ {
+  "color": "0e8a16",
+  "description": "",
+  "name": "mq/waiting"
+ },
+ {
   "color": "d876e3",
   "description": "Further information is requested",
   "name": "question"
+ },
+ {
+  "color": "b60205",
+  "description": "changes who can sign in or what a credential, token or permission allows",
+  "name": "risk:auth"
+ },
+ {
+  "color": "b60205",
+  "description": "changes how backups are taken, kept, verified or restored",
+  "name": "risk:backup"
+ },
+ {
+  "color": "b60205",
+  "description": "can delete, overwrite or corrupt data that is not trivially recreated",
+  "name": "risk:data-loss"
+ },
+ {
+  "color": "b60205",
+  "description": "can destroy or replace infrastructure (nodes, volumes, clusters, DNS, networks) rather than just reconfigure it",
+  "name": "risk:destructive-infra"
+ },
+ {
+  "color": "b60205",
+  "description": "changes a schema, data format or storage layout that existing data must move through",
+  "name": "risk:migration"
+ },
+ {
+  "color": "b60205",
+  "description": "changes a security boundary, a secret's handling or what untrusted input can reach",
+  "name": "risk:security"
  },
  {
   "color": "ededed",

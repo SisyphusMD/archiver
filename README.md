@@ -344,9 +344,9 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 338 | pull | closed | [chore(deps): update quay.io/podman/stable:v6.1.3 docker digest to bf1f228](items/0338-chore-deps-update-quay-io-podman-stable-v6-1-3-docker-digest.md) |
 | 339 | pull | closed | [chore(deps): update quay.io/skopeo/stable:v1.24.1 docker digest to 1b069d4](items/0339-chore-deps-update-quay-io-skopeo-stable-v1-24-1-docker-diges.md) |
 | 340 | pull | closed | [chore(deps): update golang:1.27.4-trixie docker digest to f18c3d7](items/0340-chore-deps-update-golang-1-27-4-trixie-docker-digest-to-f18c.md) |
-| 341 | pull | open | [chore(deps): update dependency moby/moby to v29.10.1](items/0341-chore-deps-update-dependency-moby-moby-to-v29-10-1.md) |
+| 341 | pull | open | [chore(deps): update dependency moby/moby to v29.10.2](items/0341-chore-deps-update-dependency-moby-moby-to-v29-10-2.md) |
 | 342 | pull | closed | [ci: run pull request code only from same-repository branches (fork and AGit PRs ran it on the self-hosted runner, without approval when a maintainer reopened one)](items/0342-ci-run-pull-request-code-only-from-same-repository-branches-.md) |
-| 343 | pull | open | [chore(deps): update docker docker tag to v29.10.1](items/0343-chore-deps-update-docker-docker-tag-to-v29-10-1.md) |
+| 343 | pull | open | [chore(deps): update docker docker tag to v29.10.2](items/0343-chore-deps-update-docker-docker-tag-to-v29-10-2.md) |
 | 344 | pull | closed | [chore(deps): update quay.io/podman/stable:v6.1.3 docker digest to 1d280cf](items/0344-chore-deps-update-quay-io-podman-stable-v6-1-3-docker-digest.md) |
 | 345 | pull | closed | [chore(deps): update quay.io/skopeo/stable:v1.24.1 docker digest to 4b44009](items/0345-chore-deps-update-quay-io-skopeo-stable-v1-24-1-docker-diges.md) |
 | 346 | pull | open | [chore(deps): update dependency gilbertchen/duplicacy to v3.3.1](items/0346-chore-deps-update-dependency-gilbertchen-duplicacy-to-v3-3-1.md) |
@@ -408,3 +408,27 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 402 | pull | closed | [chore(deps): update golang:1.27.4-trixie docker digest to 0265811](items/0402-chore-deps-update-golang-1-27-4-trixie-docker-digest-to-0265.md) |
 | 403 | pull | open | [chore(deps): update aquasec/trivy docker tag to v0.77.0](items/0403-chore-deps-update-aquasec-trivy-docker-tag-to-v0-77-0.md) |
 | 404 | pull | open | [chore(deps): update koalaman/shellcheck docker tag to v0.12.0](items/0404-chore-deps-update-koalaman-shellcheck-docker-tag-to-v0-12-0.md) |
+| 405 | issue | closed | [Calendar-anchored retention (Mondays, 1st of the month, Jan 1 and Jul 1, Jan 1 yearly)](items/0405-calendar-anchored-retention-mondays-1st-of-the-month-jan-1-a.md) |
+| 406 | pull | closed | [feat(maintenance): calendar-anchored retention (PRUNE_CALENDAR) and maintenance --dry-run](items/0406-feat-maintenance-calendar-anchored-retention-prune-calendar-.md) |
+| 407 | issue | closed | [Add the project rules' risk labels](items/0407-add-the-project-rules-risk-labels.md) |
+| 408 | issue | open | [Switch nas and vps from PRUNE_KEEP to PRUNE_CALENDAR after the next release](items/0408-switch-nas-and-vps-from-prune-keep-to-prune-calendar-after-t.md) |
+| 409 | issue | open | [An SFTP target whose path is / panics Duplicacy at init](items/0409-an-sftp-target-whose-path-is-panics-duplicacy-at-init.md) |
+| 410 | issue | closed | [A rerun of a release's publish job rebuilds and re-pushes a published version](items/0410-a-rerun-of-a-release-s-publish-job-rebuilds-and-re-pushes-a-.md) |
+| 411 | pull | closed | [fix(release): a publish rerun never rebuilds a published version (#410)](items/0411-fix-release-a-publish-rerun-never-rebuilds-a-published-versi.md) |
+| 412 | issue | closed | [Port the publish-rerun fix (#410) to release/0.11](items/0412-port-the-publish-rerun-fix-410-to-release-0-11.md) |
+| 413 | pull | closed | [fix(release): a publish rerun never rebuilds a published version, 0.11 line (#412)](items/0413-fix-release-a-publish-rerun-never-rebuilds-a-published-versi.md) |
+| 414 | issue | open | [Prove a publish rerun leaves the next release's digest unchanged](items/0414-prove-a-publish-rerun-leaves-the-next-release-s-digest-uncha.md) |
+| 415 | pull | closed | [ci: queue PR check runs instead of cancelling them](items/0415-ci-queue-pr-check-runs-instead-of-cancelling-them.md) |
+| 416 | pull | closed | [chore(deps): update golang docker tag to v1.27.5](items/0416-chore-deps-update-golang-docker-tag-to-v1-27-5.md) |
+| 417 | pull | open | [chore(deps): update golangci/golangci-lint docker tag to v2.16.0](items/0417-chore-deps-update-golangci-golangci-lint-docker-tag-to-v2-16.md) |
+| 418 | issue | closed | [Run the PR checks on merge-queue branches](items/0418-run-the-pr-checks-on-merge-queue-branches.md) |
+| 419 | pull | closed | [ci: run the PR checks on gitea-mq merge branches (merge queue step 1)](items/0419-ci-run-the-pr-checks-on-gitea-mq-merge-branches-merge-queue-.md) |
+| 420 | issue | closed | [Merge through the merge queue](items/0420-merge-through-the-merge-queue.md) |
+| 421 | pull | closed | [docs: say pull requests merge through the merge queue](items/0421-docs-say-pull-requests-merge-through-the-merge-queue.md) |
+| 422 | pull | open | [chore(deps): update dependency rclone/rclone to v1.76.1](items/0422-chore-deps-update-dependency-rclone-rclone-to-v1-76-1.md) |
+| 423 | issue | closed | [Mirror prune fails the whole copy on one transient B2 503 (fossilize ServiceUnavailable)](items/0423-mirror-prune-fails-the-whole-copy-on-one-transient-b2-503-fo.md) |
+| 424 | pull | closed | [fix(copier): retry transient prune errors; separate prune-failure alert](items/0424-fix-copier-retry-transient-prune-errors-separate-prune-failu.md) |
+| 425 | issue | closed | [Release v1.0.0-rc.8 from main](items/0425-release-v1-0-0-rc-8-from-main.md) |
+| 426 | pull | closed | [Release v1.0.0-rc.8](items/0426-release-v1-0-0-rc-8.md) |
+| 427 | pull | open | [chore(deps): update golang:1.27.5-trixie docker digest to 0927a69](items/0427-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-0927.md) |
+| 428 | issue | open | [Recovery kit: ship a checksum manifest so a restore can verify the kit](items/0428-recovery-kit-ship-a-checksum-manifest-so-a-restore-can-verif.md) |

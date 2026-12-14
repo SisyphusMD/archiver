@@ -1,4 +1,4 @@
-# #343 chore(deps): update docker docker tag to v29.10.1
+# #343 chore(deps): update docker docker tag to v29.10.2
 
 - Kind: pull, state: open, by renovate, created 2026-11-16T15:02:31-08:00
 - Labels: none; milestone: none
@@ -8,7 +8,7 @@ This PR contains the following updates:
 
 | Package | Type | Update | Change |
 |---|---|---|---|
-| [docker](https://hub.docker.com/_/docker) ([source](https://github.com/docker-library/docker)) | stage | minor | `29.9.3-cli` → `29.10.1-cli` |
+| [docker](https://hub.docker.com/_/docker) ([source](https://github.com/docker-library/docker)) | stage | minor | `29.9.3-cli` → `29.10.2-cli` |
 
 ---
 
@@ -34,13 +34,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDcuMSIsInVwZGF0ZWRJblZlciI6IjQ0LjI2MC4zIiwidGFyZ2V0QnJhbmNoIjoibWFpbiIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXX0=-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDcuMSIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjI4LjUifQ==-->
 
 
 ## forgejo-actions, 2026-11-17T15:03:02-08:00
 
 <!-- ai-review -->
-**AI review** of `54bdd9e95d`: Clean Renovate dependency bump of the Docker CLI image (29.9.3-cli → 29.10.1-cli) in the e2e test Dockerfile. One-line diff, correct digest update, properly scoped to the standing dependency-update issue #349, and exercised by the existing black-box and round-trip suites.
+**AI review** of `087fd0dcbe`: Straightforward Renovate minor-version bump of the Docker CLI image used in the e2e test Dockerfile, with the digest updated in lockstep. The diff is one line, references the standing dependency-update issue #349, and touches only test infrastructure. No issues found.
 
 No findings.
 
