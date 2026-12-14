@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [1.0.0-rc.9] - 2026-12-14
+
 - Recovery kits now include `SHA256SUMS`. Run `sha256sum -c SHA256SUMS` after
   extraction. `archiver recover` and kit drills stop on missing checksums,
   missing files or mismatches. Upgrading refreshes each kit once and marks
