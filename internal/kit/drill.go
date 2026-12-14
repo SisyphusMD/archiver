@@ -259,7 +259,7 @@ func (r *Run) cleanDrillScratch() error {
 		if !ok || !info.IsDir() || info.Mode().Perm() != 0o700 || int(stat.Uid) != os.Geteuid() {
 			continue
 		}
-		if err := os.RemoveAll(path); err != nil {
+		if err := RemoveScratch(path); err != nil {
 			return err
 		}
 	}
@@ -272,7 +272,7 @@ func (r *Run) drillOne(ctx context.Context, gate func() error, t config.Target, 
 		return false, errors.New("cannot create private scratch directory")
 	}
 	defer func() {
-		if os.RemoveAll(work) != nil {
+		if RemoveScratch(work) != nil {
 			err = errors.New("cannot delete private scratch directory")
 			return
 		}
@@ -331,7 +331,7 @@ func (r *Run) drillOne(ctx context.Context, gate func() error, t config.Target, 
 		return rotates, errors.New("cannot read current secrets")
 	}
 	reported := r.Log.Reportable()
-	if _, err := r.payload(expected, settings); err != nil || r.Log.Reportable() > reported {
+	if _, err := r.payload(ctx, expected, settings); err != nil || r.Log.Reportable() > reported {
 		return rotates, errors.New("cannot build the local kit payload")
 	}
 	if err := gate(); err != nil {

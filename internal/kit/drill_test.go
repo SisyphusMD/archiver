@@ -59,7 +59,7 @@ cp "$root/remote.enc" "$out"
 	return f, archive
 }
 
-func buildDrillKit(t *testing.T, f *fixture, out string) {
+func buildDrillKit(t *testing.T, f *fixture, out string) string {
 	t.Helper()
 	f.run.Environ = f.environ()
 	cfg, _, err := config.Load(f.run.Source, f.run.Environ)
@@ -72,12 +72,15 @@ func buildDrillKit(t *testing.T, f *fixture, out string) {
 		t.Fatal(err)
 	}
 	work := t.TempDir()
-	if _, err := f.run.payload(work, settings); err != nil {
+	defer RemoveScratch(work)
+	fp, err := f.run.payload(t.Context(), work, settings)
+	if err != nil {
 		t.Fatal(err)
 	}
 	if err := f.run.encrypt(work, out); err != nil {
 		t.Fatal(err)
 	}
+	return fp
 }
 
 // A local primary and two offsite storages, with the kit placed on the given ones.
@@ -106,7 +109,7 @@ func firstDrillFixture(t *testing.T) (*fixture, func(storages ...string)) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		fp, err := f.run.payload(t.TempDir(), settings)
+		fp, err := f.run.payload(t.Context(), t.TempDir(), settings)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -278,7 +281,7 @@ func TestExpectedEntriesAndUnsafeArchive(t *testing.T) {
 	buildDrillKit(t, f, archive)
 	expected := t.TempDir()
 	settings, _ := config.Snapshot(f.run.Source, f.run.Environ)
-	f.run.payload(expected, settings)
+	f.run.payload(t.Context(), expected, settings)
 	entries, err := payloadEntries(t.Context(), expected)
 	if err != nil || entries["secrets/storage_password"] == "" || entries["RECREATE.txt"] == "" || entries["extra/runbook"] == "" || entries["deployment/compose.yaml"] == "" {
 		t.Fatal("entries not derived from payload")

@@ -128,11 +128,11 @@ echo "new contacts" >"/site/runbook/Who To Call.md"
 archiver recovery-kit >/dev/null 2>&1 || die "kit run after the change failed"
 [ "$(sha256sum "$STORE/$KIT" | cut -c1-64)" != "$before" ] || die "the kit was not re-uploaded after an extra changed"
 
-log "a restore helper becoming executable re-uploads the kit"
+log "making a restore helper executable leaves the normalized kit unchanged"
 before="$(sha256sum "$STORE/$KIT" | cut -c1-64)"
 chmod 755 /site/restore-common.sh
 archiver recovery-kit >/dev/null 2>&1 || die "kit run after the mode change failed"
-[ "$(sha256sum "$STORE/$KIT" | cut -c1-64)" != "$before" ] || die "the kit was not re-uploaded after an extra's mode changed"
+[ "$(sha256sum "$STORE/$KIT" | cut -c1-64)" = "$before" ] || die "a mode-only change re-uploaded the kit"
 
 log "the storages changed, so the kit run marks the printed envelope stale, once"
 grep -q '^Envelope: OUT OF DATE' <<<"$(archiver status)" || die "status does not show the envelope out of date: $(archiver status | grep Envelope)"

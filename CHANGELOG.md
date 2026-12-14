@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   extraction. `archiver recover` and kit drills stop on missing checksums,
   missing files or mismatches. Upgrading refreshes each kit once and marks
   older printed envelopes for replacement (#428).
+- Recovery kits follow symlinks in `RECOVERY_KIT_EXTRA_PATHS` and store files
+  as `0600` and directories as `0700`. Extras now require absolute paths and
+  have size, depth and entry limits. Persistent dangling links, repeated
+  directories and special files stop the build (#428).
 
 ## [1.0.0-rc.8] - 2026-12-10
 

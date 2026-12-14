@@ -35,7 +35,29 @@ backups leave it in place until the kit's contents change.
 
 In GitOps setups your manifest is already replicated in git; the kit's copy is for the total-loss case where the git host is gone too. Without a mounted manifest the kit still stands alone: `RECREATE.txt` lists every fact archiver knows about how the container must be put together, and the compose template covers the rest.
 
-**Carrying more in the kit.** `RECOVERY_KIT_EXTRA_PATHS` lists paths in the container (colon- or newline-separated; mount them read-only) that go into the kit's `extra/`: a disaster-recovery runbook, the scripts your restore hooks call, `git bundle` copies of the repositories you rebuild from. A recovery then has them before anything else is restored. A path that does not exist is reported as an error, and the kit goes out without it. Everything here is re-encrypted and re-uploaded whenever it changes, so keep large or fast-changing files out.
+**Carrying more in the kit.** List absolute container paths other than `/` in
+`RECOVERY_KIT_EXTRA_PATHS`, separated by colons or newlines. Mount them
+read-only. The kit's `extra/` can hold runbooks, restore scripts and `git bundle`
+copies of your repositories. A content change re-uploads the whole kit.
+Archiver stores files as `0600` and directories as `0700`. Set the execute
+bit on any scripts you need to run directly after recovery.
+
+Archiver follows symlinks even outside the listed directory, for example
+into the Nix store. It saves the contents under the link's name. Inside
+directories it skips names starting with `..` to avoid copying Kubernetes
+volume internals such as `..data` and timestamped generations. Other dotfiles
+are included. Archiver retries a dangling link once after 100 ms.
+
+Archiver reports and skips a listed path if it is missing or cannot be
+inspected. Once a path is found, an unreadable directory, a persistent
+dangling link, a loop, a special file or reaching the same directory twice
+within that path stops the build. The error names the path.
+
+All extras together can contain up to 1 GiB of file data. Archiver checks
+at most 100,000 entries, including listed roots and skipped names, and
+descends at most 32 levels below each root. Kit refreshes allow two minutes
+for staging and hashing. Exceeding a limit stops the build and leaves the
+previous kit in place.
 
 **Recover by hand.** Download the kit from any storage into a fresh private
 directory. Substitute the downloaded filename below. Run both commands there.

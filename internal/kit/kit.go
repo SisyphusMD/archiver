@@ -42,6 +42,9 @@ const (
 // re-places every kit once, content unchanged.
 const stateVersion = "7"
 
+// Bound local staging and hashing separately from encryption and uploads.
+const payloadDeadline = 2 * time.Minute
+
 // Run is one kit refresh.
 type Run struct {
 	Layout   layout.Layout
@@ -89,6 +92,12 @@ func (r *Run) info(msg string)    { r.Log.Message(logging.Info, "", msg) }
 func (r *Run) warning(msg string) { r.Log.Message(logging.Warning, "", msg) }
 func (r *Run) error(msg string)   { r.Log.Message(logging.Error, "", msg) }
 
+func (r *Run) cleanPayload(work string) {
+	if err := RemoveScratch(work); err != nil {
+		r.warning("Recovery kit: cannot remove private scratch directory: " + err.Error())
+	}
+}
+
 // ValidatePassword reports why a recovery password cannot protect the kit, if it cannot.
 func ValidatePassword(recovery, storage string) error {
 	if len(recovery) < 8 {
@@ -133,9 +142,11 @@ func (r *Run) Execute() int {
 		r.error("Recovery kit: mktemp failed.")
 		return Failed
 	}
-	defer os.RemoveAll(work)
+	defer r.cleanPayload(work)
 	_ = os.Chmod(work, 0o700) //nolint:gosec // G302: deliberate mode: owner-only, or a log or lock that is not secret
-	fp, err := r.payload(work, settings)
+	ctx, cancel := context.WithTimeout(r.context(), payloadDeadline)
+	fp, err := r.payload(ctx, work, settings)
+	cancel()
 	if err != nil {
 		r.error("Recovery kit: payload serialization failed: " + err.Error())
 		return Failed
@@ -322,9 +333,9 @@ func (r *Run) CurrentOn() (names []string, configured bool, err error) {
 	if err != nil {
 		return nil, true, err
 	}
-	defer os.RemoveAll(work)
+	defer r.cleanPayload(work)
 	_ = os.Chmod(work, 0o700) //nolint:gosec // G302: deliberate mode: owner-only, or a log or lock that is not secret
-	fp, err := r.payload(work, settings)
+	fp, err := r.payload(r.context(), work, settings)
 	if err != nil {
 		return nil, true, err
 	}

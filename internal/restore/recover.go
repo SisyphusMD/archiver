@@ -56,7 +56,11 @@ func (e *Env) Recover(o RecoverOptions) int {
 	if err != nil {
 		return fail("%v", err)
 	}
-	defer os.RemoveAll(stage)
+	defer func() {
+		if err := kit.RemoveScratch(stage); err != nil {
+			fmt.Fprintf(e.Stderr, "WARNING: cannot remove private recovery directory: %v\n", err)
+		}
+	}()
 	_ = os.Chmod(stage, 0o700) //nolint:gosec // G302: deliberate mode: owner-only, or a log or lock that is not secret
 	if err := decryptKit(o.Kit, o.Password, stage); err != nil {
 		return fail("the kit does not open with that password (or is not a recovery kit): %v", err)

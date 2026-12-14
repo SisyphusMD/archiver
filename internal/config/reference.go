@@ -84,7 +84,7 @@ var Reference = []Var{
 	{Name: "RESTORE_DRILL_EXCLUDE", Group: "Restore drills", Kind: "list", Desc: "Services drills leave out, separated by commas."},
 
 	{Name: "RECOVERY_PASSWORD", Group: "Recovery kit", Secret: true, Kind: "string", Desc: "Encrypts the recovery kit uploaded beside the backups; without it there is no kit. Keep it in a password manager."},
-	{Name: "RECOVERY_KIT_EXTRA_PATHS", Group: "Recovery kit", Kind: "list", Desc: "Files or directories also carried in the kit's `extra/`, separated by colons."},
+	{Name: "RECOVERY_KIT_EXTRA_PATHS", Group: "Recovery kit", Kind: "list", Desc: "Absolute container paths other than `/` to include in the kit's `extra/`, separated by colons or newlines."},
 
 	{Name: "HOOKS_DIR", Group: "Hooks", Kind: "path", Desc: "Hooks come from `<HOOKS_DIR>/<service>/` instead of the service directories (ADR 45)."},
 
