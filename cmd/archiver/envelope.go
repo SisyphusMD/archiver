@@ -72,7 +72,7 @@ func envelopeCommand(args []string) (code int, ok bool) {
 		case errors.Is(err, envelope.ErrNeverWritten):
 			fmt.Fprintln(os.Stderr, "No envelope has been written yet: run 'archiver envelope', print it, then confirm.")
 		case errors.Is(err, envelope.ErrChanged):
-			fmt.Fprintln(os.Stderr, "The configuration changed after the envelope was written, so the printed page is already out of date. Run 'archiver envelope' again, print the new page, then confirm.")
+			fmt.Fprintf(os.Stderr, "Cannot confirm the printed page because %v. Run 'archiver envelope' again, print the new page, then confirm.\n", err)
 		case err != nil:
 			fmt.Fprintln(os.Stderr, "Could not record the envelope as printed.")
 		default:

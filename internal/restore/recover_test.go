@@ -2,7 +2,9 @@ package restore
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -65,6 +67,96 @@ func TestDecryptKit(t *testing.T) {
 	if b, _ := os.ReadFile(filepath.Join(out, "archiver.env")); string(b) != "X=1\n" {
 		t.Fatalf("got %q", b)
 	}
+}
+
+func requireRecoveryRefusal(t *testing.T, src string, want ...string) {
+	t.Helper()
+	f := newFixture(t)
+	o := RecoverOptions{Kit: filepath.Join(f.root, "kit.enc"), Password: "the-password", Out: filepath.Join(f.root, "recovered")}
+	cmd := exec.Command("sh", "-c", `tar -C "$1" -cf - . | openssl enc -aes-256-cbc -pbkdf2 -pass pass:the-password -out "$2"`, "sh", src, o.Kit)
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("encrypt: %v: %s", err, b)
+	}
+	if code := f.env.Recover(o); code == 0 {
+		t.Error("recovery accepted the kit")
+	}
+	for _, part := range want {
+		if !strings.Contains(f.err.String(), part) {
+			t.Errorf("expected %q in refusal, got %s", part, f.err.String())
+		}
+	}
+	for _, path := range []string{o.Out, filepath.Join(f.root, "keys")} {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Errorf("recovery wrote %s before checking the kit", path)
+		}
+	}
+}
+
+func TestRecoverRequiresCompleteManifestBeforeWriting(t *testing.T) {
+	env := "X=1\n"
+	envLine := fmt.Sprintf("%x  ./archiver.env\n", sha256.Sum256([]byte(env)))
+	extraLine := fmt.Sprintf("%x  ./extra/runbook\n", sha256.Sum256([]byte("steps")))
+	for _, tc := range []struct {
+		name, sums string
+	}{
+		{"mismatch", envLine + strings.Repeat("0", 64) + "  ./extra/runbook\n"},
+		{"unlisted file", envLine},
+		{"missing file", envLine + extraLine + strings.Repeat("0", 64) + "  ./missing\n"},
+		{"duplicate", envLine + envLine + extraLine},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src := t.TempDir()
+			os.Mkdir(filepath.Join(src, "extra"), 0o700)
+			os.WriteFile(filepath.Join(src, "archiver.env"), []byte(env), 0o600)
+			os.WriteFile(filepath.Join(src, "extra", "runbook"), []byte("steps"), 0o600)
+			os.WriteFile(filepath.Join(src, "SHA256SUMS"), []byte(tc.sums), 0o600)
+			requireRecoveryRefusal(t, src, "SHA256SUMS does not match", "fresh copy")
+		})
+	}
+}
+
+func TestRecoverWithoutManifest(t *testing.T) {
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "RECREATE.txt"), []byte("old kit"), 0o600)
+	requireRecoveryRefusal(t, src, "no archiver.env", "before env-native configuration", "by hand", "README")
+
+	os.WriteFile(filepath.Join(src, "archiver.env"), []byte("X=1\n"), 0o600)
+	requireRecoveryRefusal(t, src, "missing SHA256SUMS", "fresh copy", "by hand", "README")
+}
+
+func TestRecoverIncompleteKitWithManifest(t *testing.T) {
+	src := t.TempDir()
+	notes := []byte("notes")
+	os.WriteFile(filepath.Join(src, "RECREATE.txt"), notes, 0o600)
+	sums := fmt.Sprintf("%x  ./RECREATE.txt\n", sha256.Sum256(notes))
+	os.WriteFile(filepath.Join(src, "SHA256SUMS"), []byte(sums), 0o600)
+	requireRecoveryRefusal(t, src, "no archiver.env", "fresh copy")
+	if err := os.Mkdir(filepath.Join(src, "archiver.env"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	requireRecoveryRefusal(t, src, "no archiver.env", "fresh copy")
+}
+
+func TestRecoverRejectsManifestDirectory(t *testing.T) {
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "archiver.env"), []byte("X=1\n"), 0o600)
+	if err := os.Mkdir(filepath.Join(src, "SHA256SUMS"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	requireRecoveryRefusal(t, src, "SHA256SUMS does not match", "fresh copy")
+}
+
+func TestRecoverRejectsUnlistedSymlink(t *testing.T) {
+	src := t.TempDir()
+	env := []byte("X=1\n")
+	os.WriteFile(filepath.Join(src, "archiver.env"), env, 0o600)
+	sums := fmt.Sprintf("%x  ./archiver.env\n", sha256.Sum256(env))
+	os.WriteFile(filepath.Join(src, "SHA256SUMS"), []byte(sums), 0o600)
+	os.Mkdir(filepath.Join(src, "extra"), 0o700)
+	if err := os.Symlink(t.TempDir(), filepath.Join(src, "extra", "link")); err != nil {
+		t.Fatal(err)
+	}
+	requireRecoveryRefusal(t, src, "cannot verify the recovery kit", "unsafe recovery kit entry")
 }
 
 // Without the kit's list, a hyphenated name only a glob would place may be another host's

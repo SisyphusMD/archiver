@@ -2,13 +2,12 @@
 // every secret, the keys), recreation notes, any mounted deployment manifests and the
 // RECOVERY_KIT_EXTRA_PATHS files, encrypted with the recovery password into one file placed
 // beside the backups on every storage. One reachable storage and the password recover
-// everything: `openssl enc -d -aes-256-cbc -pbkdf2 -in <kit> | tar -xvf -`. Nothing reads the
-// kit back during placement; optional kit drills rehearse reading it without making it
-// a dependency of a backup.
+// everything: `openssl enc -d -aes-256-cbc -pbkdf2 -in <kit> | tar -xvf -` followed by
+// `sha256sum -c SHA256SUMS`. Nothing reads the kit back during placement. Optional kit
+// drills rehearse reading it without making it a dependency of a backup.
 //
-// The kit is re-placed only when its content changes, when a storage lacks it, or when
-// forced. The state file and fingerprint are the ones existing deployments recorded, so an
-// upgrade re-places nothing.
+// The kit is re-placed only when its content or placement scheme changes, a storage
+// lacks it, or a refresh is forced.
 package kit
 
 import (
@@ -41,7 +40,7 @@ const (
 
 // stateVersion versions the placement scheme inside the recorded fingerprint: bumping it
 // re-places every kit once, content unchanged.
-const stateVersion = "6"
+const stateVersion = "7"
 
 // Run is one kit refresh.
 type Run struct {
@@ -398,6 +397,7 @@ func (r *Run) encrypt(work, out string) error {
 			members = append(members, m)
 		}
 	}
+	members = append(members, manifestName)
 	tar := exec.Command("tar", append([]string{"-C", work, "-cf", "-"}, members...)...)
 	enc := exec.Command("openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-pass", "fd:3", "-out", out)
 	pr, pw, err := os.Pipe()

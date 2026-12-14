@@ -99,13 +99,35 @@ func TestRecoveryImageMirrorKeepsPrintedEnvelopeCurrent(t *testing.T) {
 	p := page(t, nil, map[string]string{"RECOVERY_PASSWORD": "fixture"})
 	for _, e := range p.Elements {
 		if e.Kind == "p" && strings.Contains(e.Text, "Run the image forgejo.bryantserver.com/sisyphusmd/archiver ") {
-			if got := p.Fingerprint(); got != "7d072f297b8582a2" {
+			// A print without the checksum instructions needs replacing.
+			if got := p.Fingerprint(); got != "58ec39ca3c0d6962" {
 				t.Fatalf("previous print fingerprint changed: %s", got)
 			}
 			return
 		}
 	}
 	t.Fatal("recovery instructions lack the primary image")
+}
+
+func TestEnvelopeWithoutChecksumInstructionsNeedsReprint(t *testing.T) {
+	l := layout.Layout{Root: t.TempDir()}
+	os.MkdirAll(l.LogDir(), 0o700)
+	now := time.Unix(1_800_000_000, 0)
+	// The same settings printed before the checksum command was added.
+	if err := writeRecord(l.EnvelopeConfirmed(), "7d072f297b8582a2", now); err != nil {
+		t.Fatal(err)
+	}
+	p := page(t, nil, map[string]string{"RECOVERY_PASSWORD": "fixture"})
+	stale, err := Check(l, p, now)
+	if err != nil || stale == nil {
+		t.Fatalf("missing reprint notice: %v", err)
+	}
+	line, warning := Status(l, now, age)
+	for _, text := range []string{line, warning, stale.Log, stale.Notification} {
+		if !strings.Contains(text, "instructions") {
+			t.Errorf("notice overlooks a change to the recovery instructions: %s", text)
+		}
+	}
 }
 
 func TestWords(t *testing.T) {

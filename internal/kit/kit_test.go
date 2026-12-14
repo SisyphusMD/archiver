@@ -186,11 +186,17 @@ func TestExecute(t *testing.T) {
 			t.Errorf("secrets/%s = %q, want %q", name, b, want)
 		}
 	}
-	if b, _ := os.ReadFile(filepath.Join(f.store[0], "archiver-recovery-kit-h.README.txt")); !bytes.Contains(b, []byte("openssl enc -d -aes-256-cbc -pbkdf2 -in archiver-recovery-kit-h.tar.enc")) {
-		t.Errorf("README: %s", b)
+	readme, err := os.ReadFile(filepath.Join(f.store[0], "archiver-recovery-kit-h.README.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range []string{"openssl enc -d -aes-256-cbc -pbkdf2 -in archiver-recovery-kit-h.tar.enc", "sha256sum -c SHA256SUMS"} {
+		if !bytes.Contains(readme, []byte(command)) {
+			t.Errorf("README missing %q: %s", command, readme)
+		}
 	}
 	state, _ := os.ReadFile(filepath.Join(f.root, "logs", ".recovery-kit-state"))
-	if lines := strings.Split(string(state), "\n"); !strings.HasPrefix(lines[0], "v6:") || lines[1] != "store1" || lines[2] != "store2" {
+	if lines := strings.Split(string(state), "\n"); !strings.HasPrefix(lines[0], "v7:") || lines[1] != "store1" || lines[2] != "store2" {
 		t.Fatalf("state %q", state)
 	}
 
@@ -211,6 +217,105 @@ func TestExecute(t *testing.T) {
 	f.run.Force = true
 	if f.execute(); inode(t, f.kit(0)) == before {
 		t.Fatal("force did not rewrite the kit")
+	}
+}
+
+func TestV6PlacementRefreshesOnce(t *testing.T) {
+	f := newFixture(t, 2)
+	place := func() [2]uint64 {
+		t.Helper()
+		if code := f.execute(); code != OK {
+			t.Fatalf("placement: %d: %s", code, f.out.String())
+		}
+		return [2]uint64{inode(t, f.kit(0)), inode(t, f.kit(1))}
+	}
+	before := place()
+	// Keep the exact fingerprint and both storage names so only the version forces a refresh.
+	state, err := os.ReadFile(f.run.statePath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, rest, ok := strings.Cut(string(state), ":")
+	if !ok {
+		t.Fatalf("invalid placement state %q", state)
+	}
+	if err := os.WriteFile(f.run.statePath(), []byte("v6:"+rest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	after := place()
+	if before[0] == after[0] || before[1] == after[1] {
+		t.Fatalf("v6 kit left in place: before %v, after %v", before, after)
+	}
+	if got, err := os.ReadFile(f.run.statePath()); err != nil || string(got) != "v7:"+rest {
+		t.Fatalf("upgraded state %q: %v", got, err)
+	}
+	if again := place(); again != after {
+		t.Fatalf("unchanged v7 kit rewritten: %v -> %v", after, again)
+	}
+}
+
+func TestKitManifestStableAcrossPlacements(t *testing.T) {
+	f := newFixture(t, 1)
+	extra := filepath.Join(f.root, "notes")
+	os.MkdirAll(extra, 0o700)
+	for _, name := range []string{"SHA256SUMS", "a b", "a\\b", "a\nb", "a\rb"} {
+		if err := os.WriteFile(filepath.Join(extra, name), []byte(name), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = extra
+	place := func() ([]byte, []byte) {
+		t.Helper()
+		if code := f.execute(); code != OK {
+			t.Fatalf("placement: %d: %s", code, f.out.String())
+		}
+		dir := t.TempDir()
+		decrypt(t, f.kit(0), dir)
+		sums, err := os.ReadFile(filepath.Join(dir, "SHA256SUMS"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Check coverage independently, including names that need escaping.
+		cmd := exec.Command("sh", "-c", `find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum`)
+		cmd.Dir = dir
+		if want, err := cmd.Output(); err != nil || !bytes.Equal(sums, want) {
+			t.Fatalf("incomplete or unstable manifest: %v\n%s\nwant:\n%s", err, sums, want)
+		}
+		if _, err := VerifyManifest(dir); err != nil {
+			t.Fatalf("recovery refused a good kit: %v", err)
+		}
+		state, err := os.ReadFile(f.run.statePath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return sums, state
+	}
+	sums, state := place()
+	f.run.Force = true
+	again, next := place()
+	if !bytes.Equal(again, sums) || !bytes.Equal(next, state) {
+		t.Fatal("rebuilding identical content changed SHA256SUMS or the placement fingerprint")
+	}
+}
+
+func TestVerifyManifestRejectsLinks(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(t.TempDir(), "outside")
+	os.WriteFile(target, []byte("X=1\n"), 0o600)
+	if err := os.Symlink(target, filepath.Join(dir, "archiver.env")); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("sha256sum", "./archiver.env")
+	cmd.Dir = dir
+	sums, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), sums, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := VerifyManifest(dir); err == nil || !strings.Contains(err.Error(), "unsafe") {
+		t.Fatalf("expected an unsafe entry error for a link to a matching file outside the kit, got %v", err)
 	}
 }
 

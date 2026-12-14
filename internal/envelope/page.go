@@ -82,9 +82,11 @@ func Build(s Source) *Page {
 	}
 	p.add("m", p.password)
 	p.add("p", note)
-	p.add("h", "2. Get the kit from any one storage, then decrypt it")
+	p.add("h", "2. Get the kit from any one storage, then decrypt and verify it")
+	p.add("p", "Use a fresh private directory. Enter the recovery password when asked.")
 	p.add("m", "openssl enc -d -aes-256-cbc -pbkdf2 -in "+kit+" | tar -xvf -")
-	p.add("p", "Enter the recovery password when asked. The kit holds the whole configuration: archiver.env, secrets/ (every password and key), RECREATE.txt (how this deployment was run) and README.txt. Run the image forgejo.bryantserver.com/sisyphusmd/archiver with that configuration and restore with 'archiver restore'.")
+	p.add("m", "sha256sum -c SHA256SUMS")
+	p.add("p", "If either command fails or a file is missing, stop and try another copy. After verification, follow RECREATE.txt to set up archiver.env and secrets/. Run the image forgejo.bryantserver.com/sisyphusmd/archiver with that configuration and restore with 'archiver restore'.")
 	for n := 1; s.get(fmt.Sprintf("STORAGE_TARGET_%d_NAME", n)) != ""; n++ {
 		p.add("rule", "")
 		p.target(s, n, kit)

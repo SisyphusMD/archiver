@@ -64,6 +64,26 @@ log "the kit must decrypt with ONLY the recovery password into config + notes + 
 mkdir -p /tmp/kit
 openssl enc -d -aes-256-cbc -pbkdf2 -pass "pass:${KIT_PW}" -in "$KIT" | tar -xf - -C /tmp/kit \
   || die "kit does not decrypt with the recovery password"
+(cd /tmp/kit && sha256sum -c SHA256SUMS) || die "stock sha256sum could not verify the kit"
+grep -q 'sha256sum -c SHA256SUMS' "$README" || die "README lacks the checksum command"
+
+log "a flipped ciphertext block still decrypts and extracts but fails the checksum"
+# Past the OpenSSL salt header and the first tar header, inside archiver.env.
+# Damage only file data, leaving the next tar header and final padding intact.
+offset=$((16 + 512 + 32))
+cp "$KIT" /tmp/damaged.enc || die "could not copy the kit"
+od -An -tu1 -j "$offset" -N 16 "$KIT" \
+  | LC_ALL=C awk '{ for (i = 1; i <= NF; i++) printf "%c", 255 - $i }' \
+  | dd of=/tmp/damaged.enc bs=1 seek="$offset" conv=notrunc status=none \
+  || die "could not corrupt a copy of the kit"
+mkdir /tmp/damaged
+openssl enc -d -aes-256-cbc -pbkdf2 -pass "pass:${KIT_PW}" -in /tmp/damaged.enc | tar -xf - -C /tmp/damaged \
+  || die "corruption missed the file data"
+if (cd /tmp/damaged && sha256sum -c SHA256SUMS) >/tmp/check.out 2>&1; then
+  die "damaged kit passed the checksum"
+fi
+grep -q 'archiver.env: FAILED' /tmp/check.out || die "the check did not detect the damaged file"
+
 grep -q "^STORAGE_TARGET_1_LOCAL_PATH=${STORE}$" /tmp/kit/archiver.env || die "archiver.env missing the local path"
 grep -q "^SERVICE_DIRECTORIES=${FIXTURES}/$" /tmp/kit/archiver.env || die "archiver.env missing SERVICE_DIRECTORIES"
 grep -q "^DUPLICACY_THREADS=4$" /tmp/kit/archiver.env || die "archiver.env missing DUPLICACY_THREADS"

@@ -1,10 +1,12 @@
 package kit
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -18,10 +20,14 @@ import (
 	"github.com/SisyphusMD/archiver/internal/config"
 )
 
+const manifestName = "SHA256SUMS"
+
+// ErrMissingManifest also occurs on intact kits made before checksums were added.
+var ErrMissingManifest = errors.New("missing SHA256SUMS")
+
 // payload writes the kit's contents into dir and returns their fingerprint: a hash over every
 // file's path and content (and the extras' modes), so any changed, added, renamed or removed
-// value changes it. It is the hash existing deployments recorded, so an upgrade re-uploads
-// nothing.
+// value changes it.
 func (r *Run) payload(dir string, s *config.Settings) (string, error) {
 	keys := map[string]string{
 		"rsa_private_key": r.Layout.RSAPrivateKey(),
@@ -44,9 +50,12 @@ func (r *Run) payload(dir string, s *config.Settings) (string, error) {
 	if err := r.copyExtras(dir, s); err != nil {
 		return "", err
 	}
-	full, core, err := fingerprintsContext(r.context(), dir)
+	full, core, manifest, err := fingerprintsContext(r.context(), dir)
+	if err != nil {
+		return "", err
+	}
 	r.core = core
-	return full, err
+	return full, os.WriteFile(filepath.Join(dir, manifestName), manifest, 0o600)
 }
 
 func (r *Run) deploymentDir() string { return filepath.Join(r.Layout.Root, "deployment") }
@@ -208,59 +217,110 @@ func exists(p string) bool {
 	return err == nil
 }
 
-// fingerprint is, in dir, sha256 of
-//
-//	find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum
-//	find extra -type f -printf '%m %p\n' | LC_ALL=C sort    (when extra/ exists)
-func fingerprintContext(ctx context.Context, dir string) (string, error) {
-	full, _, err := fingerprintsContext(ctx, dir)
-	return full, err
-}
-
-// fingerprintsContext returns that fingerprint and core, the same hash without extra/: what
-// tells a kit whose settings, keys and notes are current from one whose RECOVERY_KIT_EXTRA_PATHS
-// files merely changed since.
-func fingerprintsContext(ctx context.Context, dir string) (full, core string, err error) {
-	var files []string
-	err = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+// payloadEntries records directories with an empty value. Never follow links from a
+// decrypted kit or read a special file in place of a regular one.
+func payloadEntries(ctx context.Context, dir string) (map[string]string, error) {
+	files := map[string]string{}
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || path == dir {
+			return err
+		}
+		rel, err := filepath.Rel(dir, path)
 		if err != nil {
 			return err
 		}
-		if d.Type().IsRegular() {
-			rel, _ := filepath.Rel(dir, p)
-			files = append(files, "./"+rel)
+		name := filepath.ToSlash(rel)
+		switch {
+		case d.IsDir():
+			files[name] = ""
+		case d.Type().IsRegular():
+			// Streamed: an extra may be a large git bundle.
+			files[name], err = hashFileContext(ctx, path)
+		default:
+			return errors.New("unsafe recovery kit entry")
 		}
-		return nil
+		return err
 	})
-	if err != nil {
-		return "", "", err
+	return files, err
+}
+
+// GNU sha256sum prefixes an escaped line with a backslash. An unescaped newline
+// in a filename could otherwise introduce another checksum record.
+var escapeName = strings.NewReplacer(`\`, `\\`, "\n", `\n`, "\r", `\r`)
+
+// checksumManifest also feeds the core fingerprint, which must stay independent of
+// extras even though the manifest itself covers them.
+func checksumManifest(files map[string]string, core io.Writer) []byte {
+	var names []string
+	for name, sum := range files {
+		if sum != "" && name != manifestName {
+			names = append(names, name)
+		}
 	}
-	sort.Strings(files)
+	sort.Strings(names)
+	var manifest bytes.Buffer
+	for _, name := range names {
+		escaped := escapeName.Replace(name)
+		line := files[name] + "  ./" + escaped + "\n"
+		if escaped != name {
+			line = `\` + line
+		}
+		manifest.WriteString(line)
+		if !strings.HasPrefix(name, "extra/") {
+			_, _ = io.WriteString(core, line)
+		}
+	}
+	return manifest.Bytes()
+}
+
+// Rebuild the exact manifest instead of opening paths supplied by it. This also
+// rejects missing, duplicate and unlisted files, which sha256sum -c alone cannot do.
+func manifestDigest(files map[string]string) string {
+	sum := sha256.Sum256(checksumManifest(files, io.Discard))
+	return hex.EncodeToString(sum[:])
+}
+
+// VerifyManifest checks a privately unpacked kit. The verified manifest identifies
+// the same paths and bytes for a resumed recovery without rereading large extras.
+func VerifyManifest(dir string) (string, error) {
+	files, err := payloadEntries(context.Background(), dir)
+	if err != nil {
+		return "", err
+	}
+	if _, ok := files[manifestName]; !ok {
+		return "", ErrMissingManifest
+	}
+	if files[manifestName] != manifestDigest(files) {
+		return "", errors.New("SHA256SUMS does not match the recovery kit files")
+	}
+	return files[manifestName], nil
+}
+
+// The full fingerprint covers the sorted checksum lines and the extras' modes.
+// Only the full fingerprint changes when a script becomes executable.
+func fingerprintsContext(ctx context.Context, dir string) (full, core string, manifest []byte, err error) {
+	files, err := payloadEntries(ctx, dir)
+	if err != nil {
+		return "", "", nil, err
+	}
 	h, c := sha256.New(), sha256.New()
+	manifest = checksumManifest(files, c)
+	h.Write(manifest)
 	var modes []string
-	for _, f := range files {
-		// Streamed: an extra may be a large git bundle.
-		sum, err := hashFileContext(ctx, filepath.Join(dir, f))
-		if err != nil {
-			return "", "", err
-		}
-		fmt.Fprintf(h, "%s  %s\n", sum, f)
-		if !strings.HasPrefix(f, "./extra/") {
-			fmt.Fprintf(c, "%s  %s\n", sum, f)
-		}
-		if rel := strings.TrimPrefix(f, "./"); strings.HasPrefix(rel, "extra/") {
-			fi, err := os.Stat(filepath.Join(dir, f))
+	for name, sum := range files {
+		if sum != "" && strings.HasPrefix(name, "extra/") {
+			fi, err := os.Stat(filepath.Join(dir, name))
 			if err != nil {
-				return "", "", err
+				return "", "", nil, err
 			}
-			modes = append(modes, fmt.Sprintf("%o %s\n", fi.Mode().Perm(), rel))
+			modes = append(modes, fmt.Sprintf("%o %s\n", fi.Mode().Perm(), name))
 		}
 	}
 	sort.Strings(modes)
 	for _, m := range modes {
 		_, _ = io.WriteString(h, m)
 	}
-	return hex.EncodeToString(h.Sum(nil)), hex.EncodeToString(c.Sum(nil)), nil
+	return hex.EncodeToString(h.Sum(nil)), hex.EncodeToString(c.Sum(nil)), manifest, nil
 }
 
 // recreateNotes are the deterministic recreation notes (no timestamps: they count toward the
@@ -416,12 +476,14 @@ deployment: archiver.env (the non-secret settings), secrets/ (every secret and k
 RECREATE.txt (recreation notes), services.json (each service directory's owner and mode),
 and deployment/ (the deployment manifests, if they were mounted). It is refreshed automatically whenever any of that changes.
 
-To recover: download the .tar.enc file to any machine and run (it prompts for the recovery
-password, which was displayed at setup and belongs in your password manager):
+Download the .tar.enc file into a fresh private directory. Run both commands there.
+OpenSSL prompts for the recovery password you saved at setup.
 
   openssl enc -d -aes-256-cbc -pbkdf2 -in %[2]s | tar -xvf -
+  sha256sum -c SHA256SUMS
 
-Then start with RECREATE.txt, or see docs/configuring.md and docs/recovery.md in
+If either command fails or a file is missing, stop and try a fresh copy.
+After verification, start with RECREATE.txt or see docs/configuring.md and docs/recovery.md in
 https://github.com/SisyphusMD/archiver
 `, r.Hostname, r.KitName())
 }

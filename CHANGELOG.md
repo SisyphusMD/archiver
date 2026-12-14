@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Recovery kits now include `SHA256SUMS`. Run `sha256sum -c SHA256SUMS` after
+  extraction. `archiver recover` and kit drills stop on missing checksums,
+  missing files or mismatches. Upgrading refreshes each kit once and marks
+  older printed envelopes for replacement (#428).
+
 ## [1.0.0-rc.8] - 2026-12-10
 
 - Copy workers retry mirror prunes with bounded backoff (15 s, 30 s, 60 s) when storage returns a transient error (HTTP 503/500/429, such as Backblaze B2 `ServiceUnavailable` during fossilize), reset copy failure state after each verified copy so `Storage Down` does not fire while copies keep succeeding, and track persistent prune failures under their own `Storage Prune Failing` / `Storage Prune Recovered` alert (#423).

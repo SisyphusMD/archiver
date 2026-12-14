@@ -3,8 +3,6 @@ package restore
 import (
 	"bufio"
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -53,7 +51,7 @@ func (e *Env) Recover(o RecoverOptions) int {
 	if abs, err := filepath.Abs(o.Out); err == nil {
 		o.Out = abs
 	}
-	step(1, "Decrypting the recovery kit "+o.Kit)
+	step(1, "Decrypting and verifying the recovery kit "+o.Kit)
 	stage, err := os.MkdirTemp("", "archiver-recover-")
 	if err != nil {
 		return fail("%v", err)
@@ -63,8 +61,19 @@ func (e *Env) Recover(o RecoverOptions) int {
 	if err := decryptKit(o.Kit, o.Password, stage); err != nil {
 		return fail("the kit does not open with that password (or is not a recovery kit): %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(stage, "archiver.env")); err != nil {
-		return fail("the kit holds no archiver.env: it is from a release before env-native configuration; recover it by hand (its README)")
+	id, err := kit.VerifyManifest(stage)
+	envPath := filepath.Join(stage, "archiver.env")
+	if errors.Is(err, kit.ErrMissingManifest) {
+		if _, envErr := os.Lstat(envPath); os.IsNotExist(envErr) {
+			return fail("cannot verify the recovery kit: %v and no archiver.env. If the kit is from a release before env-native configuration, open it by hand following its README.", err)
+		}
+		return fail("cannot verify the recovery kit: %v. Try a fresh copy from another storage. If your only kit predates checksums, you can still open it by hand following its README.", err)
+	}
+	if err != nil {
+		return fail("cannot verify the recovery kit: %v. Try a fresh copy from another storage.", err)
+	}
+	if fi, err := os.Lstat(envPath); err != nil || !fi.Mode().IsRegular() {
+		return fail("the kit holds no archiver.env file. Try a fresh copy from another storage.")
 	}
 	fmt.Fprintln(out, "  OK")
 
@@ -72,10 +81,6 @@ func (e *Env) Recover(o RecoverOptions) int {
 	// The directory is marked with the kit's contents hash before anything is copied: a
 	// recovery of this same kit, declined or cut short, runs again and finishes the copy;
 	// anything else there (another kit, someone's files) is never overwritten.
-	id, err := payloadHash(stage)
-	if err != nil {
-		return fail("%v", err)
-	}
 	mark := filepath.Join(o.Out, ".archiver-recovery")
 	if entries, err := os.ReadDir(o.Out); err == nil && len(entries) > 0 {
 		have, _ := os.ReadFile(mark)
@@ -365,26 +370,6 @@ func writePrivate(target string, mode os.FileMode, r io.Reader) error {
 		return err
 	}
 	return os.Chmod(target, mode)
-}
-
-// payloadHash identifies a kit's contents: every file's path and bytes.
-func payloadHash(dir string) (string, error) {
-	h := sha256.New()
-	err := filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
-		if err != nil || !fi.Mode().IsRegular() {
-			return err
-		}
-		rel, _ := filepath.Rel(dir, p)
-		f, err := os.Open(p) //nolint:gosec // G122: walks a private directory of its own
-		if err != nil {
-			return err
-		}
-		defer f.Close()
-		fmt.Fprintf(h, "%s\x00%d\x00", rel, fi.Size())
-		_, err = io.Copy(h, f)
-		return err
-	})
-	return hex.EncodeToString(h.Sum(nil)), err
 }
 
 // readEnvFile reads the kit's archiver.env: KEY=VALUE lines, values as written.

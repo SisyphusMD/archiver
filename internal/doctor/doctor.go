@@ -430,7 +430,7 @@ func (e Env) freshness(r *report, cfg *config.Config, services []string, snaps m
 		switch c := envelope.Compare(e.Layout, page, now); {
 		case !c.Confirmed:
 		case !c.Matches:
-			r.wrn("The printed envelope (confirmed %s) no longer matches the configuration: print a new one ('archiver envelope', then 'archiver envelope confirm')", status.Age(c.ConfirmedAt.Unix(), now))
+			r.wrn("The printed envelope (confirmed %s) is out of date because the recovery instructions or configuration changed. Print a new one ('archiver envelope', then 'archiver envelope confirm')", status.Age(c.ConfirmedAt.Unix(), now))
 		case c.Due:
 			r.wrn("The printed envelope was confirmed %s: its yearly check is due", status.Age(c.ConfirmedAt.Unix(), now))
 		default:
