@@ -14,7 +14,18 @@ openssl rand -base64 24 > secrets/recovery_password    # save a copy in your pas
 
 It must be at least 8 characters and **differ from `STORAGE_PASSWORD`** (it is the only thing protecting the kit at rest, and the kit contains the storage password); archiver refuses a violating configuration. To rotate it, replace the secret file and update your password manager — the next backup re-encrypts and re-uploads everywhere automatically.
 
-**What it does.** After each backup, archiver assembles the kit — the full effective configuration (every non-secret setting, every secret, and the keys), generated recreation notes (`RECREATE.txt`: hostname, schedule, every container path that needs a mount, required capabilities), each service directory's owner and mode (`services.json`), and your deployment manifests if mounted (below) — encrypts it to that password (AES-256, pbkdf2), and uploads it as a **plain file beside the duplicacy data on every storage target**: `archiver-recovery-kit-<hostname>.tar.enc`, with a companion `README.txt` holding the decrypt command. It is not inside duplicacy's storage format, so you can download it from any provider web UI or file browser with no tooling. The kit is re-encrypted and re-uploaded only when its content actually changes (or a new storage target appears); an unchanged config is a nightly no-op. (The name includes the hostname, so deployments sharing a storage target must have distinct hostnames — they already need that for distinct snapshot IDs.)
+**What it does.** After each backup, Archiver assembles the settings, secrets,
+keys, mounted deployment manifests and any extra files. The recreation notes
+(`RECREATE.txt`) list the hostname, schedules, mounts and required capabilities.
+The kit also records each service directory's owner and mode (`services.json`)
+and file checksums (`SHA256SUMS`). Archiver encrypts the kit with the recovery
+password using AES-256-CBC and PBKDF2.
+
+Each storage holds `archiver-recovery-kit-<hostname>.tar.enc` **beside the
+Duplicacy data**, with a companion README showing both recovery commands.
+Download it with a file browser or the provider's web UI. Deployments sharing a
+storage must use distinct hostnames. Once a storage has the current kit, later
+backups leave it in place until the kit's contents change.
 
 **Capturing your deployment manifest.** The kit cannot see files outside the container, so it cannot magically include your compose file or Kubernetes YAML — instead, anything mounted (read-only) at `/opt/archiver/deployment/` is captured **verbatim** into the kit. Each runtime uses its native mechanism:
 
@@ -24,15 +35,56 @@ It must be at least 8 characters and **differ from `STORAGE_PASSWORD`** (it is t
 
 In GitOps setups your manifest is already replicated in git; the kit's copy is for the total-loss case where the git host is gone too. Without a mounted manifest the kit still stands alone: `RECREATE.txt` lists every fact archiver knows about how the container must be put together, and the compose template covers the rest.
 
-**Carrying more in the kit.** `RECOVERY_KIT_EXTRA_PATHS` lists paths in the container (colon- or newline-separated; mount them read-only) that go into the kit's `extra/`: a disaster-recovery runbook, the scripts your restore hooks call, `git bundle` copies of the repositories you rebuild from. A recovery then has them before anything else is restored. A path that does not exist is reported as an error, and the kit goes out without it. Everything here is re-encrypted and re-uploaded whenever it changes, so keep large or fast-changing files out.
+**Carrying more in the kit.** List absolute container paths other than `/` in
+`RECOVERY_KIT_EXTRA_PATHS`, separated by colons or newlines. Mount them
+read-only. The kit's `extra/` can hold runbooks, restore scripts and `git bundle`
+copies of your repositories. A content change re-uploads the whole kit.
+Archiver stores files as `0600` and directories as `0700`. Set the execute
+bit on any scripts you need to run directly after recovery.
 
-**Recovery** happens on any machine with stock `openssl` — no archiver, no other files, just the recovery password from your password manager: reach **any one** of your storage locations, download the kit, and run
+Archiver follows symlinks even outside the listed directory, for example
+into the Nix store. It saves the contents under the link's name. Inside
+directories it skips names starting with `..` to avoid copying Kubernetes
+volume internals such as `..data` and timestamped generations. Other dotfiles
+are included. Archiver retries a dangling link once after 100 ms.
+
+Archiver reports and skips a listed path if it is missing or cannot be
+inspected. Once a path is found, an unreadable directory, a persistent
+dangling link, a loop, a special file or reaching the same directory twice
+within that path stops the build. The error names the path.
+
+All extras together can contain up to 1 GiB of file data. Archiver checks
+at most 100,000 entries, including listed roots and skipped names, and
+descends at most 32 levels below each root. Kit refreshes allow two minutes
+for staging and hashing. Exceeding a limit stops the build and leaves the
+previous kit in place.
+
+**Recover by hand.** Download the kit from any storage into a fresh private
+directory. Substitute the downloaded filename below. Run both commands there.
+OpenSSL prompts for the recovery password you saved at setup.
 
 ```bash
 openssl enc -d -aes-256-cbc -pbkdf2 -in archiver-recovery-kit-<hostname>.tar.enc | tar -xvf -
+sha256sum -c SHA256SUMS
 ```
 
-It prompts for the password and yields `archiver.env` + `secrets/` + `RECREATE.txt` (+ `deployment/` with your manifests) — everything needed to recreate the deployment (the recovery password itself is included, so the recreated deployment maintains its kit immediately). From there, restore your data with `archiver restore` as usual.
+**Stop on any error, warning or missing file.** Try a fresh copy from another
+storage in a new directory. A damaged kit can still decrypt and extract.
+The root-level `SHA256SUMS` lists every regular file except itself, including
+files under `deployment/` and `extra/`. Check that each file has an `OK` result.
+Checksums detect corruption. Anyone who can replace both a file and its checksum
+can make them agree.
+
+After verification, follow `RECREATE.txt` to recreate the deployment with
+`archiver.env`, `secrets/` and any mounted manifests. The secrets include the
+recovery password so the new deployment can maintain its kit. Restore your data
+with `archiver restore`.
+
+**After upgrading**, the next kit run refreshes each available storage once.
+Reprint and confirm the envelope so it includes the check. Older kits without
+`SHA256SUMS` still open with OpenSSL and tar, but cannot be verified this way.
+If only an older kit survives, follow its companion README for manual recovery
+and check the files against an independent copy if available.
 
 `archiver recovery-kit` uploads on demand (useful right after setup); `archiver recovery-kit force` re-uploads everywhere even if unchanged. An upload failure is logged and notified but never fails the backup. Under the daemon, a secondary that missed the kit (its upload failed, or it was down) gets it as soon as its copy worker catches up again, and the notification clears then; without the daemon it is retried on the next run. Kit placement is never a boot dependency; optional kit drills read it back to prove the recovery path.
 
@@ -50,7 +102,15 @@ docker exec archiver archiver envelope confirm
 rm -rf ./envelope
 ```
 
-The page holds the recovery password, the decrypt command, and for each storage target where the kit sits (address, user, bucket, path) with a credential that can read it, as text and as QR codes, plus space to write account-recovery codes by hand. Each storage's block also has a command that downloads the kit from any machine: `sftp` for an SFTP storage, and for the others one `rclone copyto` line that needs nothing but rclone (no config file; it carries the credential shown in `RCLONE_CONFIG_KIT_*` variables, so it never appears in the process list). A OneDrive token changes as it is used, so a OneDrive block says to sign in and download the kit instead. The files are plaintext, owner-only, and never sent anywhere: print one and delete them.
+The page holds the recovery password, the decryption and checksum commands,
+and each storage location with a credential to read the kit. It includes text,
+QR codes and space to write account recovery codes by hand. Each storage block
+shows how to fetch the kit. Use `sftp` for SFTP or the printed `rclone copyto`
+command for other providers. The command passes credentials through
+`RCLONE_CONFIG_KIT_*` environment variables and needs no rclone config file.
+OneDrive tokens change with use, so its block tells you to sign in and download
+the kit instead. The envelope files are owner-only plaintext. Print one and
+delete both.
 
 **Break-glass credentials.** By default each storage's block carries its backup credential, marked **FULL ACCESS**, because whoever holds the page could also delete those backups. Where the provider allows a narrower credential, create one that can only read the bucket and give it to archiver as a secret file; the page then carries it instead (used only by the envelope and kit drills):
 
@@ -61,13 +121,26 @@ The page holds the recovery password, the decrypt command, and for each storage 
 | SFTP (`sftp`, `sftpc`) | `storage_target_N_breakglass_ssh_key` (a private key for a read-only account, whose name goes in the `STORAGE_TARGET_N_BREAKGLASS_SFTP_USER` env var; otherwise the page carries the backup key, since the kit holding it is itself on that server) |
 | Any other type | `storage_target_N_breakglass_<secret>` for each of its keys, passwords and tokens that has one: `wasabi_key`/`wasabi_secret`, `azure_key`, `swift_key`, `webdav_password`, `smb_password`, `storj_key`, `fabric_token` (the S3 and B2 variants use the rows above). The page uses them only when all of a target's are set. Drive tokens, app secrets, service-account keys and the Storj passphrase have none: the page carries the backup ones, marked **FULL ACCESS**. |
 
-**Keeping it current.** `archiver envelope confirm` records a fingerprint of what the page says (a hash keyed by the recovery password; it reveals nothing). After every recovery-kit run archiver compares it with what the page would say now: when a secret or storage on it changes, `archiver status` shows `Envelope: OUT OF DATE`, healthcheck warns, and one notification is sent. A year after confirming, the same happens as a reminder to check the envelope is still there and readable.
+**Keeping it current.** `archiver envelope confirm` records a fingerprint of the
+printed page using the recovery password. After each kit run Archiver checks
+whether the recovery instructions, credentials or storage details have changed.
+If so, `archiver status` shows `Envelope: OUT OF DATE`, healthcheck warns and
+Archiver sends one notification. A year after confirmation it reminds you to
+check that the envelope is still there and readable.
 
 ### Kit drills
 
 `archiver kit-drill [STORAGE]` rehearses the envelope recovery path for every offsite storage, including a remote primary. A named storage limits the run; local-type targets are left out. Set `KIT_DRILL_SCHEDULE` to a cron expression to run it regularly (unset means off); an invalid expression refuses startup. `KIT_DRILL_TIMEOUT` bounds the active time of the whole run, default `6h`.
 
-The drill downloads the kit using the same on-the-fly rclone remote or SFTP command as the envelope, with its break-glass credential when complete, otherwise the backup credential the envelope prints. It decrypts with stock `openssl enc -d -aes-256-cbc -pbkdf2`, with the password on a file descriptor. In a private temporary directory it builds the current local payload and checks every expected entry and each file's SHA-256, including current secrets, keys, manifests and extras. It compares payloads because OpenSSL's random salt can give identical kits different encrypted bytes. Temporary files are deleted when the run ends; an interrupted run cleans up its recorded scratch directory on restart.
+The drill uses the envelope's rclone remote or SFTP command. It uses the
+break-glass credential when complete, otherwise the backup credential the
+envelope prints. It decrypts with stock `openssl enc -d -aes-256-cbc -pbkdf2`,
+passing the password on a file descriptor. It requires a complete, matching
+`SHA256SUMS` and checks every entry against the current local payload, including
+secrets, keys, deployment manifests and extras. OpenSSL's random salt can give
+identical kits different encrypted bytes, so the drill checks the decrypted
+files. It deletes private temporary files when it finishes. After an
+interruption it cleans up the recorded scratch directory on restart.
 
 OneDrive personal and business use Archiver's own rotating token. Status explicitly says that signing in to the provider is left to a person; this drill proves the kit is present, current and decrypts, while the human sign-in step still needs rehearsal.
 
@@ -89,4 +162,22 @@ docker run -it --rm --hostname <old hostname> \
   forgejo.bryantserver.com/sisyphusmd/archiver:1 recover /kit.tar.enc
 ```
 
-It asks for the kit password (or reads a mounted `recovery_password` secret), then, checking each step before the next: decrypts the kit, writes its `archiver.env`, `secrets/` (owner-only) and `RECREATE.txt` to `/opt/archiver/recovered`, puts the keys in place, checks every storage, and, after you confirm (`--yes` skips the question), restores every service of the old host into its directory from `SERVICE_DIRECTORIES` (a pattern like `/srv/*/` places each service beside its siblings, even though the directories do not exist yet). A directory it creates gets the owner and mode the kit recorded for it (a snapshot holds what is inside a directory, not the directory itself); without the `CHOWN` capability it stays root's, with a warning. `--hook` also runs each service's restore hook. It ends by saying how to recreate the deployment: `archiver.env` as its environment, `secrets/` as `/run/secrets`, and the old hostname, so new backups continue the same snapshots. Move the plaintext secrets into your secret store and delete the directory afterwards.
+Archiver asks for the password or reads a mounted `recovery_password` secret.
+It decrypts the kit in a private temporary directory and verifies `SHA256SUMS`
+before writing the configuration or installing keys. It stops if the manifest is
+absent, a file is missing, a checksum differs, or a file is unlisted. The stock
+`sha256sum -c` command checks only the files listed in the manifest.
+
+After verification, Archiver writes `archiver.env`, `secrets/` (owner-only) and
+`RECREATE.txt` to `/opt/archiver/recovered`, puts the keys in place and checks
+every storage. After you confirm (`--yes` skips the question), it restores each
+service to its directory from `SERVICE_DIRECTORIES`. A pattern like `/srv/*/`
+places each service beside its siblings, even if those directories no longer
+exist. Archiver gives each directory it creates the owner and mode the kit
+recorded. Without `CHOWN` it warns and leaves the directory owned by root.
+Use `--hook` to run each service's restore hook.
+
+To recreate the deployment, use `archiver.env` as its environment, mount
+`secrets/` at `/run/secrets` and keep the old hostname so new backups continue
+the same snapshots. Move the plaintext secrets into your secret store and delete
+the recovered directory afterwards.

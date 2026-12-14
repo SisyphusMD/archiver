@@ -3,6 +3,7 @@ package kit
 import (
 	"archive/tar"
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"net/http"
@@ -58,7 +59,7 @@ cp "$root/remote.enc" "$out"
 	return f, archive
 }
 
-func buildDrillKit(t *testing.T, f *fixture, out string) {
+func buildDrillKit(t *testing.T, f *fixture, out string) string {
 	t.Helper()
 	f.run.Environ = f.environ()
 	cfg, _, err := config.Load(f.run.Source, f.run.Environ)
@@ -71,12 +72,15 @@ func buildDrillKit(t *testing.T, f *fixture, out string) {
 		t.Fatal(err)
 	}
 	work := t.TempDir()
-	if _, err := f.run.payload(work, settings); err != nil {
+	defer RemoveScratch(work)
+	fp, err := f.run.payload(t.Context(), work, settings)
+	if err != nil {
 		t.Fatal(err)
 	}
 	if err := f.run.encrypt(work, out); err != nil {
 		t.Fatal(err)
 	}
+	return fp
 }
 
 // A local primary and two offsite storages, with the kit placed on the given ones.
@@ -105,7 +109,7 @@ func firstDrillFixture(t *testing.T) (*fixture, func(storages ...string)) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		fp, err := f.run.payload(t.TempDir(), settings)
+		fp, err := f.run.payload(t.Context(), t.TempDir(), settings)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -277,8 +281,8 @@ func TestExpectedEntriesAndUnsafeArchive(t *testing.T) {
 	buildDrillKit(t, f, archive)
 	expected := t.TempDir()
 	settings, _ := config.Snapshot(f.run.Source, f.run.Environ)
-	f.run.payload(expected, settings)
-	entries, err := expectedEntries(expected)
+	f.run.payload(t.Context(), expected, settings)
+	entries, err := payloadEntries(t.Context(), expected)
 	if err != nil || entries["secrets/storage_password"] == "" || entries["RECREATE.txt"] == "" || entries["extra/runbook"] == "" || entries["deployment/compose.yaml"] == "" {
 		t.Fatal("entries not derived from payload")
 	}
@@ -289,19 +293,59 @@ func TestExpectedEntriesAndUnsafeArchive(t *testing.T) {
 	if err := compareDrill(context.Background(), plain, expected); err != nil {
 		t.Fatal(err)
 	}
-	for _, header := range []*tar.Header{
-		{Name: "../escaped", Mode: 0o600, Typeflag: tar.TypeReg},
-		{Name: "secrets/key", Linkname: "/etc/shadow", Typeflag: tar.TypeSymlink},
-		{Name: "archiver.env", Typeflag: tar.TypeReg},
+	for _, tc := range []struct {
+		header tar.Header
+		want   string
+	}{
+		{tar.Header{Name: "../escaped", Mode: 0o600, Typeflag: tar.TypeReg}, "unsafe"},
+		{tar.Header{Name: "secrets/key", Linkname: "/etc/shadow", Typeflag: tar.TypeSymlink}, "unsafe"},
+		{tar.Header{Name: "secrets/key", Linkname: "archiver.env", Typeflag: tar.TypeLink}, "unsafe"},
+		{tar.Header{Name: "archiver.env", Typeflag: tar.TypeReg}, "kit differs"},
 	} {
 		out, _ := os.Create(plain)
 		tw := tar.NewWriter(out)
-		tw.WriteHeader(header)
+		if err := tw.WriteHeader(&tc.header); err != nil {
+			t.Fatal(err)
+		}
 		tw.Close()
 		out.Close()
-		if err := compareDrill(context.Background(), plain, expected); err == nil {
-			t.Fatal("unsafe or incomplete kit passed")
+		if err := compareDrill(t.Context(), plain, expected); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%q: expected %q, got %v", tc.header.Name, tc.want, err)
 		}
+	}
+}
+
+// Even if the payload builder made the same mistake on both sides, a drill must
+// reject a manifest that cannot verify the files after the original host is lost.
+func TestDrillRequiresCompleteManifest(t *testing.T) {
+	env := "X=1\n"
+	envLine := fmt.Sprintf("%x  ./archiver.env\n", sha256.Sum256([]byte(env)))
+	notesLine := fmt.Sprintf("%x  ./RECREATE.txt\n", sha256.Sum256([]byte("notes")))
+	for _, tc := range []struct {
+		name, sums string
+	}{
+		{"mismatch", strings.Repeat("0", 64) + "  ./RECREATE.txt\n" + envLine},
+		{"unlisted file", envLine},
+		{"missing file", notesLine + envLine + strings.Repeat("0", 64) + "  ./missing\n"},
+		{"missing manifest", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			os.WriteFile(filepath.Join(dir, "archiver.env"), []byte(env), 0o600)
+			os.WriteFile(filepath.Join(dir, "RECREATE.txt"), []byte("notes"), 0o600)
+			members := []string{"archiver.env", "RECREATE.txt"}
+			if tc.sums != "" {
+				os.WriteFile(filepath.Join(dir, "SHA256SUMS"), []byte(tc.sums), 0o600)
+				members = append(members, "SHA256SUMS")
+			}
+			plain := filepath.Join(t.TempDir(), "kit.tar")
+			if err := exec.Command("tar", append([]string{"-C", dir, "-cf", plain}, members...)...).Run(); err != nil {
+				t.Fatal(err)
+			}
+			if err := compareDrill(t.Context(), plain, dir); err == nil || !strings.Contains(err.Error(), "SHA256SUMS") {
+				t.Fatalf("expected a checksum refusal, got %v", err)
+			}
+		})
 	}
 }
 

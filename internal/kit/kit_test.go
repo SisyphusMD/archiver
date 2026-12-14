@@ -3,12 +3,14 @@ package kit
 import (
 	"bytes"
 	"encoding/json"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/SisyphusMD/archiver/internal/config"
@@ -186,11 +188,17 @@ func TestExecute(t *testing.T) {
 			t.Errorf("secrets/%s = %q, want %q", name, b, want)
 		}
 	}
-	if b, _ := os.ReadFile(filepath.Join(f.store[0], "archiver-recovery-kit-h.README.txt")); !bytes.Contains(b, []byte("openssl enc -d -aes-256-cbc -pbkdf2 -in archiver-recovery-kit-h.tar.enc")) {
-		t.Errorf("README: %s", b)
+	readme, err := os.ReadFile(filepath.Join(f.store[0], "archiver-recovery-kit-h.README.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range []string{"openssl enc -d -aes-256-cbc -pbkdf2 -in archiver-recovery-kit-h.tar.enc", "sha256sum -c SHA256SUMS"} {
+		if !bytes.Contains(readme, []byte(command)) {
+			t.Errorf("README missing %q: %s", command, readme)
+		}
 	}
 	state, _ := os.ReadFile(filepath.Join(f.root, "logs", ".recovery-kit-state"))
-	if lines := strings.Split(string(state), "\n"); !strings.HasPrefix(lines[0], "v6:") || lines[1] != "store1" || lines[2] != "store2" {
+	if lines := strings.Split(string(state), "\n"); !strings.HasPrefix(lines[0], "v7:") || lines[1] != "store1" || lines[2] != "store2" {
 		t.Fatalf("state %q", state)
 	}
 
@@ -211,6 +219,105 @@ func TestExecute(t *testing.T) {
 	f.run.Force = true
 	if f.execute(); inode(t, f.kit(0)) == before {
 		t.Fatal("force did not rewrite the kit")
+	}
+}
+
+func TestV6PlacementRefreshesOnce(t *testing.T) {
+	f := newFixture(t, 2)
+	place := func() [2]uint64 {
+		t.Helper()
+		if code := f.execute(); code != OK {
+			t.Fatalf("placement: %d: %s", code, f.out.String())
+		}
+		return [2]uint64{inode(t, f.kit(0)), inode(t, f.kit(1))}
+	}
+	before := place()
+	// Keep the exact fingerprint and both storage names so only the version forces a refresh.
+	state, err := os.ReadFile(f.run.statePath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, rest, ok := strings.Cut(string(state), ":")
+	if !ok {
+		t.Fatalf("invalid placement state %q", state)
+	}
+	if err := os.WriteFile(f.run.statePath(), []byte("v6:"+rest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	after := place()
+	if before[0] == after[0] || before[1] == after[1] {
+		t.Fatalf("v6 kit left in place: before %v, after %v", before, after)
+	}
+	if got, err := os.ReadFile(f.run.statePath()); err != nil || string(got) != "v7:"+rest {
+		t.Fatalf("upgraded state %q: %v", got, err)
+	}
+	if again := place(); again != after {
+		t.Fatalf("unchanged v7 kit rewritten: %v -> %v", after, again)
+	}
+}
+
+func TestKitManifestStableAcrossPlacements(t *testing.T) {
+	f := newFixture(t, 1)
+	extra := filepath.Join(f.root, "notes")
+	os.MkdirAll(extra, 0o700)
+	for _, name := range []string{"SHA256SUMS", "a b", "a\\b", "a\nb", "a\rb"} {
+		if err := os.WriteFile(filepath.Join(extra, name), []byte(name), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = extra
+	place := func() ([]byte, []byte) {
+		t.Helper()
+		if code := f.execute(); code != OK {
+			t.Fatalf("placement: %d: %s", code, f.out.String())
+		}
+		dir := t.TempDir()
+		decrypt(t, f.kit(0), dir)
+		sums, err := os.ReadFile(filepath.Join(dir, "SHA256SUMS"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Check coverage independently, including names that need escaping.
+		cmd := exec.Command("sh", "-c", `find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum`)
+		cmd.Dir = dir
+		if want, err := cmd.Output(); err != nil || !bytes.Equal(sums, want) {
+			t.Fatalf("incomplete or unstable manifest: %v\n%s\nwant:\n%s", err, sums, want)
+		}
+		if _, err := VerifyManifest(dir); err != nil {
+			t.Fatalf("recovery refused a good kit: %v", err)
+		}
+		state, err := os.ReadFile(f.run.statePath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return sums, state
+	}
+	sums, state := place()
+	f.run.Force = true
+	again, next := place()
+	if !bytes.Equal(again, sums) || !bytes.Equal(next, state) {
+		t.Fatal("rebuilding identical content changed SHA256SUMS or the placement fingerprint")
+	}
+}
+
+func TestVerifyManifestRejectsLinks(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(t.TempDir(), "outside")
+	os.WriteFile(target, []byte("X=1\n"), 0o600)
+	if err := os.Symlink(target, filepath.Join(dir, "archiver.env")); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("sha256sum", "./archiver.env")
+	cmd.Dir = dir
+	sums, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "SHA256SUMS"), sums, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := VerifyManifest(dir); err == nil || !strings.Contains(err.Error(), "unsafe") {
+		t.Fatalf("expected an unsafe entry error for a link to a matching file outside the kit, got %v", err)
 	}
 }
 
@@ -391,17 +498,383 @@ func TestTrustedAlgorithms(t *testing.T) {
 	}
 }
 
-// Extras copy regular files through links, but never a FIFO or device (which would block or
-// never end) and never round a directory linked into its own ancestry.
-func TestCopyTreeSkipsSpecialFilesAndCycles(t *testing.T) {
-	src, dst := t.TempDir(), filepath.Join(t.TempDir(), "out")
+func TestKitExtraSymlinks(t *testing.T) {
+	// GNU tar applies the process umask during extraction as a non-root user.
+	old := syscall.Umask(0o022)
+	defer syscall.Umask(old)
+	f, archive := drillFixture(t, "minio")
+	extra := filepath.Join(f.root, "inputs")
+	if err := os.Mkdir(extra, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	root := filepath.Join(f.root, "extras")
+	if err := os.Symlink(extra, root); err != nil {
+		t.Fatal(err)
+	}
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = root
+	// Two store generations expose the same files at different physical paths.
+	pointAt := func(generation string) {
+		t.Helper()
+		store := filepath.Join(f.root, generation)
+		if err := os.Mkdir(store, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(store, "run"), []byte("restore"), 0o550); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(store, 0o555); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { os.Chmod(store, 0o700) })
+		for name, target := range map[string]string{"script": filepath.Join(store, "run"), "tools": "../" + generation} {
+			link := filepath.Join(extra, name)
+			if err := os.Symlink(target, link+".new"); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Rename(link+".new", link); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	pointAt("one")
+	before := buildDrillKit(t, f, archive)
+	dir := t.TempDir()
+	decrypt(t, archive, dir)
+	defer RemoveScratch(dir)
+	if _, err := VerifyManifest(dir); err != nil {
+		t.Fatal(err)
+	}
+	for name, mode := range map[string]os.FileMode{"script": 0o600, "tools": os.ModeDir | 0o700, "tools/run": 0o600} {
+		path := filepath.Join(dir, "extra", "extras", name)
+		fi, err := os.Lstat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fi.Mode() != mode {
+			t.Errorf("%s mode %v, want %v", name, fi.Mode(), mode)
+		}
+		if mode.IsRegular() {
+			if b, err := os.ReadFile(path); err != nil || string(b) != "restore" {
+				t.Errorf("%s content %q: %v", name, b, err)
+			}
+		}
+	}
+	pointAt("two")
+	if err := os.Chmod(filepath.Join(extra, "script"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if buildDrillKit(t, f, filepath.Join(f.root, "second.enc")) != before {
+		t.Error("retargeting the links to the same bytes with different modes changed the fingerprint")
+	}
+	if f.run.Drill("store1") != OK {
+		t.Fatal(f.out.String())
+	}
+}
+
+func TestKitExtraRefusesInvalidEntries(t *testing.T) {
+	for _, tc := range []struct{ name, target, want string }{
+		{"dangling", "missing", "dangling symlink"},
+		{"self", "self", "symlink loop"},
+		{"ancestor", ".", "symlink loop"},
+		{"device", "/dev/null", "regular file"},
+		{"fifo", "", "regular file"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t, 1)
+			root := t.TempDir()
+			path := filepath.Join(root, tc.name)
+			if tc.target == "" {
+				if err := syscall.Mkfifo(path, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			} else if err := os.Symlink(tc.target, path); err != nil {
+				t.Fatal(err)
+			}
+			sources := []string{root, path}
+			if tc.name == "dangling" {
+				sources = append(sources, path+"/")
+			}
+			for _, source := range sources {
+				f.vars["RECOVERY_KIT_EXTRA_PATHS"] = source
+				f.out.Reset()
+				code := f.execute()
+				msg := f.out.String()
+				if code != Failed || !strings.Contains(msg, path) || !strings.Contains(msg, tc.want) || exists(f.kit(0)) {
+					t.Errorf("extra %s: want refusal naming %s and %q, got exit %d: %s", source, path, tc.want, code, msg)
+				}
+			}
+		})
+	}
+}
+
+func TestKitExtraAtomicWriter(t *testing.T) {
+	f := newFixture(t, 1)
+	root := filepath.Join(f.root, "volume")
+	os.MkdirAll(filepath.Join(root, "..2026"), 0o700)
+	os.WriteFile(filepath.Join(root, "..2026", "key"), []byte("value"), 0o600)
+	os.Symlink("..2026", filepath.Join(root, "..data"))
+	os.Symlink("..data/key", filepath.Join(root, ".key"))
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = root
+	if f.execute() != OK {
+		t.Fatal(f.out.String())
+	}
+	out := t.TempDir()
+	decrypt(t, f.kit(0), out)
+	dir := filepath.Join(out, "extra", "volume")
+	if b, err := os.ReadFile(filepath.Join(dir, ".key")); err != nil || string(b) != "value" {
+		t.Fatalf("missing projected key: %q, %v", b, err)
+	}
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
+		t.Fatalf("AtomicWriter internals leaked: %v, %v", entries, err)
+	}
+}
+
+func TestKitExtraRotation(t *testing.T) {
+	f := newFixture(t, 1)
+	link := filepath.Join(f.root, "key")
+	os.Symlink("current", link)
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = link
+	settings, err := config.Snapshot(f.run.Source, f.environ())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	synctest.Test(t, func(t *testing.T) {
+		time.AfterFunc(time.Millisecond, func() {
+			if err := os.WriteFile(filepath.Join(f.root, "current"), []byte("new"), 0o600); err != nil {
+				t.Error(err)
+			}
+		})
+		if err := f.run.copyExtras(t.Context(), dir, settings); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if b, err := os.ReadFile(filepath.Join(dir, "extra", "key")); err != nil || string(b) != "new" {
+		t.Fatalf("rotated key: %q, %v", b, err)
+	}
+}
+
+func TestKitExtraRepeatedDirectory(t *testing.T) {
+	f := newFixture(t, 1)
+	dir, target := t.TempDir(), t.TempDir()
+	a, b := filepath.Join(dir, "a"), filepath.Join(dir, "b")
+	os.Symlink(target, a)
+	os.Symlink(target, b)
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = dir
+	if f.execute() != Failed || !strings.Contains(f.out.String(), "repeated directory") || exists(f.kit(0)) {
+		t.Errorf("sibling aliases did not stop the build: %s", f.out.String())
+	}
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = a + ":" + b
+	if f.execute() != OK {
+		t.Fatal("separately listed aliases should both be copied:", f.out.String())
+	}
+}
+
+func TestKitExtraDepth(t *testing.T) {
+	f := newFixture(t, 1)
+	root := t.TempDir()
+	level32 := root + strings.Repeat("/d", 32)
+	if err := os.MkdirAll(level32, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = root
+	if f.execute() != OK {
+		t.Fatal(f.out.String())
+	}
+	before := inode(t, f.kit(0))
+	os.WriteFile(filepath.Join(level32, "too-deep"), nil, 0o600)
+	if f.execute() != Failed || !strings.Contains(f.out.String(), "depth") || inode(t, f.kit(0)) != before {
+		t.Fatalf("depth overflow did not protect the existing kit: %s", f.out.String())
+	}
+}
+
+func TestKitPayloadDeadline(t *testing.T) {
+	f := newFixture(t, 1)
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	os.MkdirAll(f.run.Layout.Lock, 0o700)
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = filepath.Join(f.root, "link")
+	os.Symlink("missing", f.vars["RECOVERY_KIT_EXTRA_PATHS"])
+	getenv := f.run.Source.Getenv
+	synctest.Test(t, func(t *testing.T) {
+		f.run.Source.Getenv = func(k string) string {
+			if k == "BACKUP_SCHEDULE" { // fetched while writing RECREATE.txt
+				time.Sleep(2*time.Minute - time.Millisecond)
+			}
+			return getenv(k)
+		}
+		if f.execute() != Failed || !strings.Contains(f.out.String(), "deadline exceeded") || exists(f.kit(0)) {
+			t.Errorf("deadline did not interrupt the link retry: %s", f.out.String())
+		}
+	})
+	if entries, err := os.ReadDir(tmp); err != nil || len(entries) != 0 {
+		t.Fatalf("scratch left behind: %v, %v", entries, err)
+	}
+	if !exists(f.run.Layout.KitLock()) {
+		t.Fatal("test did not exercise the kit lock")
+	}
+	unlock, ok := (&Run{Layout: f.run.Layout, TryLock: true}).lock()
+	if !ok {
+		t.Fatal("kit lock remained held")
+	}
+	unlock()
+}
+
+func TestKitExtraPaths(t *testing.T) {
+	f := newFixture(t, 1)
+	child := filepath.Join(t.TempDir(), "child")
+	os.Mkdir(child, 0o700)
+	t.Chdir(child)
+	for _, p := range []string{"/", ".", "..", "relative", "other/.."} {
+		f.out.Reset()
+		f.vars["RECOVERY_KIT_EXTRA_PATHS"] = p
+		if f.execute() != Failed || !strings.Contains(f.out.String(), "absolute path") {
+			t.Errorf("invalid path %q: %s", p, f.out.String())
+		}
+	}
+	file := filepath.Join(f.root, "notes")
+	os.WriteFile(file, []byte("notes"), 0o600)
+	link := filepath.Join(f.root, "link")
+	os.Symlink(file, link)
+	for _, p := range []string{link + "/", f.root + "/absent/../link"} {
+		f.vars["RECOVERY_KIT_EXTRA_PATHS"] = p
+		if f.execute() != OK {
+			t.Fatal(f.out.String())
+		}
+		out := t.TempDir()
+		decrypt(t, f.kit(0), out)
+		if b, err := os.ReadFile(filepath.Join(out, "extra", "link")); err != nil || string(b) != "notes" {
+			t.Errorf("unclean path %q: %q, %v", p, b, err)
+		}
+	}
+}
+
+func TestKitExtraLstatError(t *testing.T) {
+	f := newFixture(t, 1)
+	file := filepath.Join(f.root, "notes")
+	os.WriteFile(file, []byte("notes"), 0o600)
+	bad := filepath.Join(file, "child")
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = bad + ":" + file
+	if f.execute() != OK || !strings.Contains(readLog(f), "[WARNING]") || !strings.Contains(readLog(f), bad) {
+		t.Fatalf("failed to warn and continue after ENOTDIR: %s", f.out.String())
+	}
+	out := t.TempDir()
+	decrypt(t, f.kit(0), out)
+	if !exists(filepath.Join(out, "extra", "notes")) {
+		t.Error("the good extra was dropped")
+	}
+}
+
+func TestKitExtraUnreadableDirectory(t *testing.T) {
+	f := newFixture(t, 1)
+	target := t.TempDir()
+	os.Chmod(target, 0)
+	defer os.Chmod(target, 0o700)
+	if _, err := os.ReadDir(target); err == nil {
+		t.Skip("process can read mode 000")
+	}
+	link := filepath.Join(f.root, "link")
+	os.Symlink(target, link)
+	f.vars["RECOVERY_KIT_EXTRA_PATHS"] = link
+	if f.execute() != Failed || !strings.Contains(f.out.String(), "cannot read extra directory") ||
+		!strings.Contains(f.out.String(), link) || exists(f.kit(0)) {
+		t.Fatalf("unreadable directory: %s", f.out.String())
+	}
+}
+
+func TestKitExtraBudget(t *testing.T) {
+	src := filepath.Join(t.TempDir(), "file")
+	os.WriteFile(src, []byte("x"), 0o600)
+	for _, tc := range []struct {
+		budget extraBudget
+		want   string
+	}{
+		{extraBudget{entries: 1, bytes: 2}, "entries"},
+		{extraBudget{entries: 2, bytes: 1}, "1 GiB"},
+	} {
+		dir := t.TempDir()
+		if err := copyTreeContext(t.Context(), src, filepath.Join(dir, "first"), &tc.budget); err != nil {
+			t.Fatal(err)
+		}
+		second := filepath.Join(dir, "second")
+		err := copyTreeContext(t.Context(), src, second, &tc.budget)
+		if err == nil || !strings.Contains(err.Error(), tc.want) || exists(second) {
+			t.Errorf("second entry should exceed %s limit: %v", tc.want, err)
+		}
+	}
+}
+
+func TestKitExtraByteLimitDuringCopy(t *testing.T) {
+	// Like a growing file, procfs returns more bytes than Stat reports.
+	const src = "/proc/self/cmdline"
+	if fi, err := os.Stat(src); err != nil || fi.Size() != 0 {
+		t.Skip("requires procfs")
+	}
+	dst := filepath.Join(t.TempDir(), "out")
+	err := copyTreeContext(t.Context(), src, dst, &extraBudget{entries: 1, bytes: 1})
+	if err == nil || !strings.Contains(err.Error(), "1 GiB") {
+		t.Fatalf("unchecked stream: %v", err)
+	}
+	if fi, err := os.Stat(dst); err == nil && fi.Size() > 1 {
+		t.Fatalf("wrote %d bytes with one byte left", fi.Size())
+	}
+}
+
+func TestDeploymentSkipsSwappedFiles(t *testing.T) {
+	in, err := os.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := filepath.Join(t.TempDir(), "out")
+	for _, state := range []string{"directory", "closed descriptor"} {
+		if state == "closed descriptor" {
+			in.Close()
+		}
+		if err := copyRegular(t.Context(), in, dst, nil); err != nil || exists(dst) {
+			t.Errorf("deployment, %s: %v", state, err)
+		}
+		if err := copyRegular(t.Context(), in, dst, &extraBudget{}); err == nil || exists(dst) {
+			t.Errorf("extra accepted %s", state)
+		}
+	}
+}
+
+func TestRemoveScratchContinuesAfterUnreadableDirectory(t *testing.T) {
+	root, target := t.TempDir(), t.TempDir()
+	os.Chmod(target, 0o755)
+	os.Symlink(target, filepath.Join(root, "link"))
+	os.Mkdir(filepath.Join(root, "a"), 0o700)
+	last := filepath.Join(root, "z")
+	os.Mkdir(last, 0o500)
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if filepath.Base(path) == "a" {
+			return makeScratchWritable(path, nil, fs.ErrPermission)
+		}
+		return makeScratchWritable(path, d, err)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for p, want := range map[string]os.FileMode{last: 0o700, target: 0o755} {
+		if fi, err := os.Stat(p); err != nil || fi.Mode().Perm() != want {
+			t.Errorf("%s: want %o, got %v, %v", p, want, fi, err)
+		}
+	}
+}
+
+func TestDeploymentSkipsSpecialFilesAndCycles(t *testing.T) {
+	deployment, staged := t.TempDir(), t.TempDir()
+	src, dst := filepath.Join(deployment, "config"), filepath.Join(staged, "config")
+	if err := os.Mkdir(src, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	os.WriteFile(filepath.Join(src, "a.conf"), []byte("a"), 0o644)
 	if err := syscall.Mkfifo(filepath.Join(src, "pipe"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	os.Symlink("/dev/zero", filepath.Join(src, "zero"))
 	os.Symlink(src, filepath.Join(src, "loop"))
-	if err := copyTree(src, dst); err != nil {
+	if err := copyVisibleContext(t.Context(), deployment, staged); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(filepath.Join(dst, "a.conf")); string(b) != "a" {

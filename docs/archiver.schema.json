@@ -783,7 +783,7 @@
       "type": "string"
     },
     "RECOVERY_KIT_EXTRA_PATHS": {
-      "description": "Files or directories also carried in the kit's `extra/`, separated by colons.",
+      "description": "Absolute container paths other than `/` to include in the kit's `extra/`, separated by colons or newlines.",
       "type": "string"
     },
     "RECOVERY_PASSWORD": {

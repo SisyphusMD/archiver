@@ -259,7 +259,7 @@ func (r *Run) cleanDrillScratch() error {
 		if !ok || !info.IsDir() || info.Mode().Perm() != 0o700 || int(stat.Uid) != os.Geteuid() {
 			continue
 		}
-		if err := os.RemoveAll(path); err != nil {
+		if err := RemoveScratch(path); err != nil {
 			return err
 		}
 	}
@@ -272,7 +272,7 @@ func (r *Run) drillOne(ctx context.Context, gate func() error, t config.Target, 
 		return false, errors.New("cannot create private scratch directory")
 	}
 	defer func() {
-		if os.RemoveAll(work) != nil {
+		if RemoveScratch(work) != nil {
 			err = errors.New("cannot delete private scratch directory")
 			return
 		}
@@ -331,7 +331,7 @@ func (r *Run) drillOne(ctx context.Context, gate func() error, t config.Target, 
 		return rotates, errors.New("cannot read current secrets")
 	}
 	reported := r.Log.Reportable()
-	if _, err := r.payload(expected, settings); err != nil || r.Log.Reportable() > reported {
+	if _, err := r.payload(ctx, expected, settings); err != nil || r.Log.Reportable() > reported {
 		return rotates, errors.New("cannot build the local kit payload")
 	}
 	if err := gate(); err != nil {
@@ -393,46 +393,15 @@ func decryptDrill(ctx context.Context, start func(*exec.Cmd) error, in, out, pas
 	return wait
 }
 
-// expectedEntries derives all files from the same payload builder used for kit placement.
-func expectedEntries(dir string) (map[string]string, error) {
-	return expectedEntriesContext(context.Background(), dir)
-}
-
-func expectedEntriesContext(ctx context.Context, dir string) (map[string]string, error) {
-	files := map[string]string{}
-	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() && path != dir {
-			name, err := filepath.Rel(dir, path)
-			if err != nil {
-				return err
-			}
-			files[filepath.ToSlash(name)] = ""
-		}
-		if d.Type().IsRegular() {
-			name, err := filepath.Rel(dir, path)
-			if err != nil {
-				return err
-			}
-			sum, err := hashFileContext(ctx, path)
-			if err != nil {
-				return err
-			}
-			files[filepath.ToSlash(name)] = sum
-		}
-		return nil
-	})
-	return files, err
-}
-
 // Never extract an untrusted tar: only paths and streamed hashes enter the comparison.
 func compareDrill(ctx context.Context, archive, expected string) error {
-	files, err := expectedEntriesContext(ctx, expected)
+	files, err := payloadEntries(ctx, expected)
 	if err != nil {
 		return errors.New("cannot hash local kit")
 	}
+	// Every archived file must match its local digest. Derive the required
+	// manifest from those digests independently of the local manifest file.
+	files[manifestName] = manifestDigest(files)
 	f, err := os.Open(archive)
 	if err != nil {
 		return errors.New("cannot read decrypted kit")
@@ -452,7 +421,7 @@ func compareDrill(ctx context.Context, archive, expected string) error {
 			return errors.New("invalid recovery kit archive")
 		}
 		name := strings.TrimSuffix(h.Name, "/")
-		if filepath.IsAbs(name) || filepath.ToSlash(filepath.Clean(name)) != name {
+		if !filepath.IsLocal(name) || filepath.ToSlash(filepath.Clean(name)) != name {
 			return errors.New("unsafe recovery kit entry")
 		}
 		if seen[name] {
@@ -479,6 +448,9 @@ func compareDrill(ctx context.Context, archive, expected string) error {
 			return errors.New("cannot hash recovery kit")
 		}
 		if hex.EncodeToString(sum.Sum(nil)) != want {
+			if name == manifestName {
+				return errors.New("SHA256SUMS does not match the recovery kit files")
+			}
 			if strings.HasPrefix(name, "secrets/") {
 				return errors.New("kit differs from the local kit: envelope mismatch (secrets are no longer current)")
 			}
@@ -491,6 +463,9 @@ func compareDrill(ctx context.Context, archive, expected string) error {
 			}
 		}
 		delete(files, name)
+	}
+	if !seen[manifestName] {
+		return ErrMissingManifest
 	}
 	if len(files) > 0 {
 		return errors.New("kit differs from the local kit: missing expected entries")

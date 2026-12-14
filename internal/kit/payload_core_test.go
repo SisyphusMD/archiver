@@ -1,7 +1,8 @@
 package kit
 
 import (
-	"context"
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -22,20 +23,20 @@ func TestCoreFingerprintIgnoresExtras(t *testing.T) {
 	}
 	write("archiver.env", "A=1\n")
 	write("extra/bundle", "v1")
-	full1, core1, err := fingerprintsContext(context.Background(), dir)
+	full1, core1, sums, err := fingerprintsContext(t.Context(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if only, _ := fingerprintContext(context.Background(), dir); only != full1 {
+	if want := fmt.Sprintf("%x", sha256.Sum256(append(sums, "600 extra/bundle\n"...))); full1 != want {
 		t.Fatal("the full fingerprint changed meaning")
 	}
 	write("extra/bundle", "v2")
-	full2, core2, _ := fingerprintsContext(context.Background(), dir)
+	full2, core2, _, _ := fingerprintsContext(t.Context(), dir)
 	if full2 == full1 || core2 != core1 {
 		t.Fatalf("an extra file changed: full %v, core %v", full2 != full1, core2 != core1)
 	}
 	write("archiver.env", "A=2\n")
-	_, core3, _ := fingerprintsContext(context.Background(), dir)
+	_, core3, _, _ := fingerprintsContext(t.Context(), dir)
 	if core3 == core2 {
 		t.Fatal("a changed setting left the core fingerprint as it was")
 	}

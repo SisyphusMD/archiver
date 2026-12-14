@@ -93,7 +93,7 @@ Boolean settings accept true/1/yes/on and false/0/no/off/empty, case-insensitive
 |---|---|---|
 | `KIT_DRILL_TIMEOUT` | `6h` | Maximum active time of a kit drill across all selected offsite storages. |
 | `RECOVERY_PASSWORD` (secret) |  | Encrypts the recovery kit uploaded beside the backups; without it there is no kit. Keep it in a password manager. |
-| `RECOVERY_KIT_EXTRA_PATHS` |  | Files or directories also carried in the kit's `extra/`, separated by colons. |
+| `RECOVERY_KIT_EXTRA_PATHS` |  | Absolute container paths other than `/` to include in the kit's `extra/`, separated by colons or newlines. |
 
 ## Hooks
 

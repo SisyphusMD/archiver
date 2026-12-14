@@ -157,7 +157,7 @@ func writePrivate(path string, data []byte) error {
 // Confirm errors.
 var (
 	ErrNeverWritten = errors.New("no envelope has been written")
-	ErrChanged      = errors.New("the configuration changed after the envelope was written")
+	ErrChanged      = errors.New(changedReason + " after the envelope was written")
 )
 
 // Confirm records the page Write last wrote as printed now: never the configuration as it is
@@ -212,8 +212,8 @@ func Check(l layout.Layout, p *Page, now time.Time) (*Stale, error) {
 	}
 	if strings.HasPrefix(reason, "changed:") {
 		return &Stale{"Envelope Out of Date",
-			"Envelope: the printed break-glass envelope is out of date (a secret or storage on it changed). Print a new one with 'archiver envelope', then run 'archiver envelope confirm'.",
-			"The printed break-glass envelope no longer matches the configuration. Print a new one with 'archiver envelope' and confirm it."}, nil
+			"Envelope: the printed break-glass envelope is out of date (" + changedReason + "). Print a new one with 'archiver envelope', then run 'archiver envelope confirm'.",
+			"The printed break-glass envelope is out of date (" + changedReason + "). Print a new one with 'archiver envelope' and confirm it."}, nil
 	}
 	return &Stale{"Envelope Check Due",
 		"Envelope: the printed break-glass envelope was confirmed over 365 days ago. Check the paper is still there and readable, reprint if needed, and run 'archiver envelope confirm'.",
