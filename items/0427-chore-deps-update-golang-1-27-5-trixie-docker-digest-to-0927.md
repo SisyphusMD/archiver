@@ -1,8 +1,8 @@
 # #427 chore(deps): update golang:1.27.5-trixie docker digest to 0927a69
 
-- Kind: pull, state: open, by renovate, created 2026-12-11T03:03:19-08:00
-- Labels: merge-queue, mq/waiting; milestone: none
-- renovate/golang-1.27.5-trixie -> main, merged: False
+- Kind: pull, state: closed, by renovate, created 2026-12-11T03:03:19-08:00
+- Labels: merge-queue; milestone: none
+- refs/pull/427/head -> main, merged: True
 
 This PR contains the following updates:
 
@@ -42,7 +42,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-12-11T03:03:28-08:00
 
 <!-- ai-review -->
-**AI review** of `37bbf4d3d6`: Clean Renovate digest update for golang:1.27.5-trixie across all six pinned locations; all occurrences updated consistently, Renovate tracking comments preserved, and the change is scoped to the standing dependency-update issue #349.
+**AI review** of `c7a45c231e`: Clean Renovate digest update for golang:1.27.5-trixie across all six pinned locations; all occurrences updated consistently, Renovate tracking comments preserved, and the change is scoped to the standing dependency-update issue #349.
 
 No findings.
 

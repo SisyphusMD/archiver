@@ -9,7 +9,6 @@ This issue lists Renovate updates and detected dependencies. Read the [Dependenc
 
 The following updates have all been created. To force a retry/rebase of any, click on a checkbox below.
 
- - [ ] <!-- rebase-branch=renovate/golang-1.27.5-trixie -->[chore(deps): update golang:1.27.5-trixie docker digest to 0927a69](pulls/427)
  - [ ] <!-- rebase-branch=renovate/gilbertchen-duplicacy-3.3.x -->[chore(deps): update dependency gilbertchen/duplicacy to v3.3.1](pulls/346)
  - [ ] <!-- rebase-branch=renovate/rclone-rclone-1.76.x -->[chore(deps): update dependency rclone/rclone to v1.76.1](pulls/422)
  - [ ] <!-- rebase-branch=renovate/aquasec-trivy-0.x -->[chore(deps): update aquasec/trivy docker tag to v0.77.0](pulls/403)
@@ -28,8 +27,8 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>Dockerfile (4)</summary>
 
- - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]
- - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]
+ - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`
+ - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`
  - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`
  - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`
 
@@ -38,13 +37,13 @@ The following updates have all been created. To force a retry/rebase of any, cli
 <details><summary>tests/e2e/Dockerfile (2)</summary>
 
  - `docker 29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1` → [Updates: `29.10.2-cli`]
- - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]
+ - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`
 
 </details>
 
 <details><summary>tests/fakes/Dockerfile (2)</summary>
 
- - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]
+ - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`
  - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`
 
 </details>
@@ -138,9 +137,9 @@ The following updates have all been created. To force a retry/rebase of any, cli
 <details><summary>.forgejo/workflows/docker-publish.yml (11)</summary>
 
  - `bats/bats 1.14.0@sha256:5322b877351fda0cc435de8c6116de7d0a2ec79d7c680132a0ef329a633bc66f`
- - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]
+ - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`
  - `golangci/golangci-lint v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481` → [Updates: `v2.16.0`]
- - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]
+ - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`
  - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
  - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
  - `ghcr.io/sigstore/cosign/cosign v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769`
@@ -153,7 +152,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>
 
- - `golang 1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001` → [Updates: `1.27.5-trixie`]
+ - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`
 
 </details>
 

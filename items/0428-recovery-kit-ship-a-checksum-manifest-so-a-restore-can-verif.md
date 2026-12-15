@@ -1,6 +1,6 @@
 # #428 Recovery kit: ship a checksum manifest so a restore can verify the kit
 
-- Kind: issue, state: open, by cody, created 2026-12-13T15:02:31-08:00
+- Kind: issue, state: closed, by cody, created 2026-12-13T15:02:31-08:00
 - Labels: none; milestone: none
 
 ## Why
@@ -21,3 +21,7 @@ HP's one-command rebuild (humblepixels/macmini-vms#379, part of #191) has to ver
 ## Done when
 
 A kit made by the new release carries the manifest. `sha256sum -c` passes on a good kit and fails on one with a flipped ciphertext block (integration test). The docs and the envelope show the check.
+
+## cody, 2026-12-14T11:36:41-08:00
+
+Merged by the queue in #429 (219fa98); cfde9df and cae4301 are on main. Release v1.0.0-rc.9 is #430 (Prepare Release dispatched). After it: pin bump in humblepixels/macmini-vms, a fresh v7 kit from core, and envelope reprints.

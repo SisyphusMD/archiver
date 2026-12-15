@@ -430,5 +430,8 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 424 | pull | closed | [fix(copier): retry transient prune errors; separate prune-failure alert](items/0424-fix-copier-retry-transient-prune-errors-separate-prune-failu.md) |
 | 425 | issue | closed | [Release v1.0.0-rc.8 from main](items/0425-release-v1-0-0-rc-8-from-main.md) |
 | 426 | pull | closed | [Release v1.0.0-rc.8](items/0426-release-v1-0-0-rc-8.md) |
-| 427 | pull | open | [chore(deps): update golang:1.27.5-trixie docker digest to 0927a69](items/0427-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-0927.md) |
-| 428 | issue | open | [Recovery kit: ship a checksum manifest so a restore can verify the kit](items/0428-recovery-kit-ship-a-checksum-manifest-so-a-restore-can-verif.md) |
+| 427 | pull | closed | [chore(deps): update golang:1.27.5-trixie docker digest to 0927a69](items/0427-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-0927.md) |
+| 428 | issue | closed | [Recovery kit: ship a checksum manifest so a restore can verify the kit](items/0428-recovery-kit-ship-a-checksum-manifest-so-a-restore-can-verif.md) |
+| 429 | pull | closed | [feat(kit): SHA256SUMS manifest inside recovery kits](items/0429-feat-kit-sha256sums-manifest-inside-recovery-kits.md) |
+| 430 | issue | closed | [Release v1.0.0-rc.9 from main](items/0430-release-v1-0-0-rc-9-from-main.md) |
+| 431 | pull | closed | [Release v1.0.0-rc.9](items/0431-release-v1-0-0-rc-9.md) |

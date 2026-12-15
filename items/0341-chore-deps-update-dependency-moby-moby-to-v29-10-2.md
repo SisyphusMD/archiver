@@ -217,7 +217,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T15:02:37-08:00
 
 <!-- ai-review -->
-**AI review** of `3f9be30266`: The PR bumps DOCKER_CLI_VERSION to 29.10.2 but leaves the SHA256 checksums at the 29.9.3 values, which will cause the Dockerfile's checksum verification to reject the new archives and fail the image build. This is the exact scenario CONTRIBUTING.md warns about for checksum-pinned downloads.
+**AI review** of `b3627acafd`: The PR updates the Docker CLI version but fails to update the corresponding SHA256 checksums, which will cause the image build to fail during verification.
 
 ### Open
 

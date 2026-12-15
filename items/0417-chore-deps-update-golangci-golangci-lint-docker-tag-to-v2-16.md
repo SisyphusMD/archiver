@@ -80,7 +80,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-12-09T05:05:43-08:00
 
 <!-- ai-review -->
-**AI review** of `5826b55df0`: Clean Renovate minor-version bump of the golangci-lint Docker image (v2.15.0 → v2.16.0) with the matching SHA256 digest. Two-line diff, references the standing dependency-update issue #349, no application code touched.
+**AI review** of `1af22f4360`: Clean Renovate minor-version bump of golangci-lint (v2.15.0 → v2.16.0) with updated digest, referencing the standing dependency-update issue #349. Two-line diff, single concern, no code or test changes needed.
 
 No findings.
 
