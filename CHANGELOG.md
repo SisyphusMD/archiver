@@ -6,10 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [1.0.0-rc.10] - 2026-12-16
+
 - Scheduled restore drills now retry only pending selections after 24 hours,
   then 3 days, then weekly. `archiver status` shows the next retry. Set
   `RESTORE_DRILL_RETRY` to change the first delay or `off` to wait for cron
   (#432, ADR 56).
+
+### Dependencies
+
+- chore(deps): update golang:1.27.5-trixie docker digest to 0927a69
 
 ## [1.0.0-rc.9] - 2026-12-14
 
