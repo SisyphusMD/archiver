@@ -249,8 +249,32 @@ func TestDrillManualPassCancelsQueuedRetry(t *testing.T) {
 		t.Fatal("manual pass left a retry")
 	}
 	now = time.Unix(s.NextRetry, 0)
+	f.out.Reset()
 	if f.env.Drill(DrillOptions{Trigger: daemon.Retry, Now: o.Now}) != 0 || f.drillState(t).LastRun == now.Unix() {
 		t.Fatal("a queued retry ran after a manual pass")
+	}
+	if !strings.Contains(f.out.String(), "no retry is due any more") {
+		t.Fatal("the skipped retry left no trace in the container log")
+	}
+}
+
+func TestDrillRetrySkipsWhenMovedBack(t *testing.T) {
+	f := drillFixture(t, "app")
+	f.vars["RESTORE_DRILL_SCHEDULE"] = "0 1 1 * *"
+	f.revs(1, "1")
+	now := time.Unix(2e9, 0)
+	s := lockstate.DrillState{Pending: map[string][]string{"local": {"app"}}, RetryAttempts: 1, LastRun: now.Add(-time.Hour).Unix(), NextRetry: now.Add(time.Hour).Unix()}
+	if err := lockstate.WriteDrillState(f.env.Layout.DrillState(), s); err != nil {
+		t.Fatal(err)
+	}
+	if code := f.env.Drill(DrillOptions{Trigger: daemon.Retry, Now: func() time.Time { return now }}); code != 0 {
+		t.Fatalf("exit %d: %s", code, f.out.String())
+	}
+	if got := f.drillState(t); got.LastRun != s.LastRun || got.NextRetry != s.NextRetry || len(got.Pending) != 1 {
+		t.Fatalf("the skipped retry changed the state: %+v", got)
+	}
+	if !strings.Contains(f.out.String(), "no retry is due any more") {
+		t.Fatal("the skipped retry left no trace in the container log")
 	}
 }
 
