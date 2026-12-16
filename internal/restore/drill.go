@@ -162,6 +162,7 @@ func (e *Env) Drill(o DrillOptions) int {
 	// A manual drill may have cleared or postponed this retry while it waited
 	// for the shared lock. Check again before touching the log or the rotation.
 	if o.Trigger == daemon.Retry && (d.state.NextRetry == 0 || d.state.NextRetry > now().Unix()) {
+		log.Message(logging.Info, "", fmt.Sprintf("Skipped the retry of restore drill %s: another run finished or postponed it.", drillName(o.Named)))
 		return 0
 	}
 	// Any intervening drill may have cleaned up the interrupted run's record.
