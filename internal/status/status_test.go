@@ -174,3 +174,32 @@ func TestDrillsWaitingTheirTurn(t *testing.T) {
 		t.Errorf("snapshot: %v", got)
 	}
 }
+
+func TestDrillRetryStatus(t *testing.T) {
+	l := testLayout(t)
+	put(t, l.DrillState(), `{"last_run":100,"last_failed":true,"pending":{"local":["app"]},
+		"named":{"DB":{"next_retry":7200,"pending":{"remote":["db"]}},
+		"REMOVED":{"next_retry":9000,"pending":{"remote":["old"]}}}}`)
+	vars := map[string]string{"RESTORE_DRILL_SCHEDULE": "0 0 1 * *", "RESTORE_DRILL_DB_SCHEDULE": "0 0 2 * *", "RESTORE_DRILL_RETRY": "1h"}
+	get := func(k string) string { return vars[k] }
+	now := time.Unix(200, 0).UTC()
+	var b strings.Builder
+	if err := Write(&b, l, get, now); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), "default next retry: 1970-01-01T01:01:40Z") || !strings.Contains(b.String(), "DB next retry: 1970-01-01T02:00:00Z") || strings.Contains(b.String(), "REMOVED next retry") {
+		t.Fatal(b.String())
+	}
+	b.Reset()
+	if err := WriteJSON(&b, l, get, now); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), `"drill_next_retry": 3700`) || !strings.Contains(b.String(), `"next_retry": 7200`) || strings.Contains(b.String(), "9000") {
+		t.Fatal(b.String())
+	}
+	vars["RESTORE_DRILL_RETRY"] = "off"
+	s := Take(l, get, now)
+	if s.DrillNextRetry != 0 || s.NamedDrills["DB"].NextRetry != 0 {
+		t.Fatalf("disabled retries shown: %+v", s)
+	}
+}

@@ -94,10 +94,11 @@ Run it after setting up or changing a deployment, and after restoring one.
 
 ## Restore drills
 
-A backup nobody has restored is a hope. With `RESTORE_DRILL_SCHEDULE` set (a cron schedule, like the others; unset means no drills), Archiver regularly restores real revisions and proves they come back:
+Set `RESTORE_DRILL_SCHEDULE` to a cron schedule to have Archiver regularly restore and verify real revisions. Leave it unset to disable the default drill.
 
 ```bash
 RESTORE_DRILL_SCHEDULE="0 5 * * 0"   # weekly, Sunday 5am
+RESTORE_DRILL_RETRY="24h"            # first retry delay for all restore schedules, or "off"
 RESTORE_DRILL_TIMEOUT="24h"          # maximum time for the entire run, including waits and hooks
 RESTORE_DRILL_SERVICES="1"           # services per storage per drill (default 1, in rotation), or "all"
 RESTORE_DRILL_STORAGES="all"         # "all" (default), "primary", or storage names
@@ -105,9 +106,13 @@ RESTORE_DRILL_DIR="/tmp/archiver-drill"  # scratch space for the restored copy (
 RESTORE_DRILL_EXCLUDE="media"        # service names never drilled (too big for the scratch space, say)
 ```
 
-Failed or interrupted selections stay due on each storage and are retried at the next scheduled time until they pass, before rotation continues. Pending selections are recorded before restoring, so a killed process retries them too. `RESTORE_DRILL_TIMEOUT` ends the whole run like a stop, independently of the hook limit.
+Archiver records the selections for all target storages before the first restore. If a scheduled default or named drill fails or is interrupted, only the pending services on each storage retry, including those the run never reached. The first retry waits 24 hours after the run ends. Further failures wait 3 days, then 7 days each time. An earlier cron slot runs the usual drill and replaces the retry when it records its result. `RESTORE_DRILL_TIMEOUT` ends the whole run like a stop, independently of the hook limit.
 
-Each drill takes, on every chosen storage, the next service in rotation (so one service per week covers every service over time) and restores its newest revision into the drill directory. Duplicacy verifies every chunk as it downloads it, every restored entry is checked against the revision's record (type, size, modification time, mode, and link target for links), with no extra entries except Duplicacy's top-level `.duplicacy` directory. Ownership is not checked because drills restore without ownership. An optional service `drill` hook then runs in the scratch directory to check the application's data; a non-zero exit or exceeding `RESTORE_DRILL_HOOK_TIMEOUT` (six hours by default) fails the drill. The copy is deleted afterwards. Ordinary restore hooks never run, and the live service and its directory are never touched. A service whose revision would not fit the drill directory's free space is skipped with a warning; one with no revision on a storage yet (a secondary still catching up) is skipped too.
+`RESTORE_DRILL_RETRY` sets the first delay in days, hours or minutes. For example, `6h` gives waits of 6, 18 and then 42 hours. Set `0` or `off` to wait for the next cron slot. Removing the schedule stops retries. The logs volume keeps each schedule's pending selections, attempt count and next retry across restarts. Resuming an interrupted run at startup counts as part of the same attempt.
+
+A manual pass clears the retry when it finishes the pending work. A manual failure never shortens the wait. A skip for lack of space or a missing revision does not count as a pass and leaves a previous failure pending. `archiver status` shows the next retry time. In `status --json`, look for Unix seconds in `drill_next_retry` or `named_drills.<NAME>.next_retry` ([ADR 56](adr/0056-restore-drill-retries.md)).
+
+Each regular default drill takes, on every chosen storage, the next service in rotation (so one service per week covers every service over time) and restores its newest revision into the drill directory. Duplicacy verifies every chunk as it downloads it, every restored entry is checked against the revision's record (type, size, modification time, mode, and link target for links), with no extra entries except Duplicacy's top-level `.duplicacy` directory. Ownership is not checked because drills restore without ownership. An optional service `drill` hook then runs in the scratch directory to check the application's data; a non-zero exit or exceeding `RESTORE_DRILL_HOOK_TIMEOUT` (six hours by default) fails the drill. The copy is deleted afterwards. Ordinary restore hooks never run, and the live service and its directory are never touched. A service whose revision would not fit the drill directory's free space is skipped with a warning; one with no revision on a storage yet (a secondary still catching up) is skipped too.
 
 A failed drill notifies by default ("Restore Drill Failed"); a passing one is routine news (`NOTIFY_ON=everything`). `archiver status` shows each service's last drill per storage, and the healthcheck warns when the last drill failed or none has passed within twice the schedule's interval. Drills run alongside backups (the revision being restored is held in use so no prune removes it meanwhile); `archiver stop`, `pause` and `resume` act on them. `archiver drill [SERVICE] [STORAGE]` runs one now. The restored copy needs as much space as the revision, so point `RESTORE_DRILL_DIR` at a volume with room, or exclude large services. Drills write to `logs/drill.log`.
 
@@ -158,7 +163,7 @@ The metrics endpoint and textfile export `archiver_deep_check_last_timestamp_sec
 
 `archiver kit-drill [STORAGE]` fetches and decrypts the recovery kit from each offsite storage with the envelope's credentials, checking its entries and secrets against the current local payload. `KIT_DRILL_SCHEDULE` enables cron runs (unset: off), and `KIT_DRILL_TIMEOUT` defaults to six hours of active time. Failures notify per storage; a pass clears the incident. Kit drills share restore drills' lock and stop/pause/resume controls. See recovery.md, "Kit drills", for OneDrive's human sign-in step and the per-storage metrics.
 
-Each kind has its own cron schedule: `RESTORE_DRILL_SCHEDULE`, each target's `STORAGE_TARGET_N_DEEP_CHECK`, and `KIT_DRILL_SCHEDULE`. Failures and interruptions retry at the next scheduled slot until a pass, with no monthly caps. A first run waits for its first slot, except the kit drill's: once every offsite storage holds the current kit and one has no drill on record, it runs at container start or when a scheduled backup succeeds (ADR 54). Deep checks use `DEEP_CHECK_TIMEOUT` (default seven days); kit drills use `KIT_DRILL_TIMEOUT` (default six hours of active time). To alert through metrics instead, append `,-drills` to `NOTIFY_ON`; results and incidents remain recorded.
+Each kind has its own cron schedule: `RESTORE_DRILL_SCHEDULE`, each target's `STORAGE_TARGET_N_DEEP_CHECK`, and `KIT_DRILL_SCHEDULE`. Kit drills and deep checks retry failures and interruptions at their next scheduled slot. A first run waits for its first slot, except the kit drill's: once every offsite storage holds the current kit and one has no drill on record, it runs at container start or when a scheduled backup succeeds (ADR 54). Deep checks use `DEEP_CHECK_TIMEOUT` (default seven days); kit drills use `KIT_DRILL_TIMEOUT` (default six hours of active time). To alert through metrics instead, append `,-drills` to `NOTIFY_ON`; results and incidents remain recorded.
 
 ### Named restore drills
 
@@ -174,11 +179,12 @@ RESTORE_DRILL_EXCLUDE=garage
 
 This drills `garage` on the first Saturday of each month at 08:00 in the container's
 configured time zone. `archiver drill --named GARAGE` runs it immediately. Plain
-`archiver drill` keeps the regular rotation. Named drills always cover every listed
-service, regardless of regular exclusions, and run the same drill hooks.
+`archiver drill` keeps the regular rotation. Regular runs of a named drill cover every listed
+service regardless of regular exclusions and run the same drill hooks. Automatic
+retries cover only the pending selections.
 
 Names match `[A-Z0-9_]+` and cannot be SERVICES, STORAGES, DIR, EXCLUDE,
-TIMEOUT, HOOK, HOOK_TIMEOUT or SCHEDULE. A schedule and a nonempty comma-separated list
+RETRY, TIMEOUT, HOOK, HOOK_TIMEOUT, HOOK_GRACE or SCHEDULE. A schedule and a nonempty comma-separated list
 of configured services are required. Storages default to `all`; `primary` and
 comma-separated storage names also work. The timeout defaults to 24h independently
 of the regular drill's configured timeout.
@@ -192,12 +198,13 @@ and pending storage survive restarts in the logs volume. It advances only when a
 selected services pass or genuinely skip; a failure or interruption keeps the same
 storage due. A skip following an unresolved failure does not advance it.
 
-Restore drills, named drills and kit drills share one lock and take turns. A scheduled
+Default and named restore drills, their retries and kit drills share one lock and take turns. A scheduled
 drill whose time comes while another runs waits for it and starts when it ends, however
 long that takes (`archiver status` lists the drills waiting); if its own next time has passed by then, it runs once. `archiver stop`
 drops a waiting drill along with the running one, and a drill still waiting when the
-container stops runs at its next scheduled time. A drill run by hand while another runs
-is refused.
+container stops runs at its next scheduled time. If a retry is dropped or cannot
+save its result, the running daemon tries again in an hour unless cron runs first.
+A drill run by hand while another runs is refused.
 
 All `archiver_restore_drill_*` metrics now include `drill="default"` for the regular
 drill and `drill="GARAGE"` for this example. Existing selectors without a drill label

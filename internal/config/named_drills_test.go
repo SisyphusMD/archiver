@@ -105,3 +105,20 @@ func TestNamedAlternateTargets(t *testing.T) {
 		})
 	}
 }
+
+func TestDrillRetry(t *testing.T) {
+	if !IsSetting("RESTORE_DRILL_RETRY") {
+		t.Fatal("retry missing from settings")
+	}
+	for value, want := range map[string]time.Duration{"": 24 * time.Hour, "0": 0, "off": 0, "90m": 90 * time.Minute, "2d": 48 * time.Hour, "6h": 6 * time.Hour} {
+		d, err := DrillRetry(value)
+		if err != nil || d != want {
+			t.Errorf("RESTORE_DRILL_RETRY=%q: got %v, %v", value, d, err)
+		}
+	}
+	for _, value := range []string{"-1h", "0d", "0m", "2", "later", "1000000000d"} {
+		if _, err := DrillRetry(value); err == nil || !strings.Contains(err.Error(), "RESTORE_DRILL_RETRY") {
+			t.Errorf("RESTORE_DRILL_RETRY=%q: %v", value, err)
+		}
+	}
+}

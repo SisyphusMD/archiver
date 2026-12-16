@@ -21,7 +21,7 @@ Boolean settings accept true/1/yes/on and false/0/no/off/empty, case-insensitive
 | `BACKUP_SCHEDULE` |  | When backups run, as a cron expression (`0 3 * * *`). Unset: manual mode, nothing is scheduled. |
 | `MAINTENANCE_SCHEDULE` |  | When storage check and prune run. Unset: they run only on `archiver maintenance`. |
 | `KIT_DRILL_SCHEDULE` |  | When kit drills rehearse recovery from each offsite storage (ADR 51). Unset: off. Set, the first drill also runs at container start or after a scheduled backup, once every offsite storage holds the current kit (ADR 54). |
-| `RESTORE_DRILL_SCHEDULE` |  | When restore drills run (ADR 28). Unset: no drills. |
+| `RESTORE_DRILL_SCHEDULE` |  | When the default restore drill runs (ADR 28). Unset to disable this schedule. |
 | `TZ` | `UTC` | Time zone for schedules and log timestamps, such as `America/New_York`. |
 
 ## Storage
@@ -75,10 +75,11 @@ Boolean settings accept true/1/yes/on and false/0/no/off/empty, case-insensitive
 
 | Variable | Default | Description |
 |---|---|---|
-| `RESTORE_DRILL_<NAME>_SCHEDULE` |  | Defines a named drill. NAME matches `[A-Z0-9_]+`; reserved names: SERVICES, STORAGES, DIR, EXCLUDE, TIMEOUT, HOOK, HOOK_TIMEOUT, HOOK_GRACE, SCHEDULE. Each named drill has its own schedule, results and pending selection; `archiver drill --named NAME` runs it now. |
-| `RESTORE_DRILL_<NAME>_SERVICES` |  | Required comma-separated configured service names; every listed service runs, ignoring RESTORE_DRILL_EXCLUDE. |
+| `RESTORE_DRILL_<NAME>_SCHEDULE` |  | Defines a named drill. NAME matches `[A-Z0-9_]+`; reserved names: SERVICES, STORAGES, DIR, EXCLUDE, RETRY, TIMEOUT, HOOK, HOOK_TIMEOUT, HOOK_GRACE, SCHEDULE. Each named drill has its own schedule, results and pending selection; `archiver drill --named NAME` runs it now. |
+| `RESTORE_DRILL_<NAME>_SERVICES` |  | Required comma-separated configured service names. Regular runs cover every listed service regardless of RESTORE_DRILL_EXCLUDE. Retries cover only pending selections. |
 | `RESTORE_DRILL_<NAME>_STORAGES` | `all` | Storage selection: all, primary, comma-separated names, alternate, or alternate:NAME,NAME. Alternate selects one storage per run in configuration order, or the listed order for a subset, persisted across restarts; changing the list resets the cursor to the first storage, while a pending storage still in the list retries first; failed or interrupted runs retry the same storage until every service passes or genuinely skips. |
 | `RESTORE_DRILL_<NAME>_TIMEOUT` | `24h` | Maximum named drill duration including waits and hooks; independent of RESTORE_DRILL_TIMEOUT's configured value. |
+| `RESTORE_DRILL_RETRY` | `24h` | First delay after a failed or interrupted scheduled restore drill, default or named (ADR 56). Pending selections retry after 1, 3, then 7 times this interval, measured from each run's end. An earlier cron run takes precedence. Set `0` or `off` to wait for cron. |
 | `RESTORE_DRILL_SERVICES` | `1` | How many services each drill restores from each storage, rotating; `all` restores every one. |
 | `RESTORE_DRILL_STORAGES` | `all` | Which storages drills restore from: `all`, `primary`, or storage names separated by commas. |
 | `RESTORE_DRILL_DIR` | `/tmp/archiver-drill` | Scratch space a drill restores into and deletes afterwards; never a service directory. |

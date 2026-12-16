@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- Scheduled restore drills now retry only pending selections after 24 hours,
+  then 3 days, then weekly. `archiver status` shows the next retry. Set
+  `RESTORE_DRILL_RETRY` to change the first delay or `off` to wait for cron
+  (#432, ADR 56).
+
 ## [1.0.0-rc.9] - 2026-12-14
 
 - Recovery kits now include `SHA256SUMS`. Run `sha256sum -c SHA256SUMS` after

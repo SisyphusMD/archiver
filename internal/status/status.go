@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/SisyphusMD/archiver/internal/backuphealth"
+	"github.com/SisyphusMD/archiver/internal/config"
 	"github.com/SisyphusMD/archiver/internal/copier"
 	"github.com/SisyphusMD/archiver/internal/deepcheck"
 	"github.com/SisyphusMD/archiver/internal/envelope"
@@ -84,7 +85,7 @@ func Write(w io.Writer, l layout.Layout, getenv func(string) string, now time.Ti
 		fmt.Fprintln(w, line)
 	}
 
-	if ds, err := lockstate.ReadDrillState(l.DrillState()); err == nil {
+	if ds, err := drillState(l, getenv); err == nil {
 		writeDrillResults(w, "default", ds, now)
 		names := make([]string, 0, len(ds.Named))
 		for name := range ds.Named {
@@ -265,15 +266,16 @@ type Snapshot struct {
 	Maintenance  Run                         `json:"maintenance"`
 	Drill        Run                         `json:"drill"`
 	// DrillsWaiting are the scheduled drills waiting for the running one to end.
-	DrillsWaiting []string                                    `json:"drills_waiting,omitempty"`
-	Services      map[string]lockstate.ServiceResult          `json:"services"`
-	Copies        map[string]copier.State                     `json:"copies"`
-	KitDrills     map[string]lockstate.KitDrillResult         `json:"kit_drills"`
-	NamedDrills   map[string]*lockstate.DrillState            `json:"named_drills,omitempty"`
-	Drills        map[string]map[string]lockstate.DrillResult `json:"drills"`
-	Storages      []lockstate.Storage                         `json:"storages"`
-	Incidents     map[string]string                           `json:"incidents"`
-	Envelope      string                                      `json:"envelope,omitempty"`
+	DrillsWaiting  []string                                    `json:"drills_waiting,omitempty"`
+	DrillNextRetry int64                                       `json:"drill_next_retry,omitempty"`
+	Services       map[string]lockstate.ServiceResult          `json:"services"`
+	Copies         map[string]copier.State                     `json:"copies"`
+	KitDrills      map[string]lockstate.KitDrillResult         `json:"kit_drills"`
+	NamedDrills    map[string]*lockstate.DrillState            `json:"named_drills,omitempty"`
+	Drills         map[string]map[string]lockstate.DrillResult `json:"drills"`
+	Storages       []lockstate.Storage                         `json:"storages"`
+	Incidents      map[string]string                           `json:"incidents"`
+	Envelope       string                                      `json:"envelope,omitempty"`
 }
 
 // Take reads the snapshot.
@@ -292,8 +294,9 @@ func Take(l layout.Layout, getenv func(string) string, now time.Time) Snapshot {
 	s.Services = bs.Services
 	s.DeepChecks = deepcheck.Read(l)
 	s.Copies = (&copier.Store{Path: l.CopyWorkersState()}).Load()
-	if ds, err := lockstate.ReadDrillState(l.DrillState()); err == nil {
+	if ds, err := drillState(l, getenv); err == nil {
 		s.Drills = ds.Results
+		s.DrillNextRetry = ds.NextRetry
 		s.NamedDrills = ds.Named
 	}
 	s.KitDrills, _ = lockstate.ReadKitDrills(l.KitDrillState())
@@ -356,7 +359,32 @@ func deepCheckNames(results map[string]deepcheck.Result) []string {
 	return names
 }
 
+func drillState(l layout.Layout, getenv func(string) string) (lockstate.DrillState, error) {
+	ds, err := lockstate.ReadDrillState(l.DrillState())
+	if err != nil {
+		return ds, err
+	}
+	first, _ := config.DrillRetry(getenv("RESTORE_DRILL_RETRY"))
+	prepare := func(d *lockstate.DrillState, key string) {
+		if getenv(key) == "" {
+			d.PrepareRetry(0)
+		} else {
+			d.PrepareRetry(first)
+		}
+	}
+	prepare(&ds, "RESTORE_DRILL_SCHEDULE")
+	for name, d := range ds.Named {
+		if d != nil {
+			prepare(d, "RESTORE_DRILL_"+name+"_SCHEDULE")
+		}
+	}
+	return ds, nil
+}
+
 func writeDrillResults(w io.Writer, name string, ds lockstate.DrillState, now time.Time) {
+	if ds.NextRetry != 0 {
+		fmt.Fprintf(w, "Restore drill %s next retry: %s (unless cron runs first).\n", name, time.Unix(ds.NextRetry, 0).In(now.Location()).Format(time.RFC3339))
+	}
 	if len(ds.Results) == 0 {
 		return
 	}

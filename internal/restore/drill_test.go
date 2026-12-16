@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/SisyphusMD/archiver/internal/daemon"
 	"github.com/SisyphusMD/archiver/internal/inuse"
 	"github.com/SisyphusMD/archiver/internal/lockstate"
 	"github.com/SisyphusMD/archiver/internal/notify"
@@ -263,15 +264,17 @@ func TestDrillRunTimeoutRemainsDue(t *testing.T) {
 	hook := filepath.Join(f.root, "services", "app", "drill")
 	os.WriteFile(hook, []byte("#!/bin/sh\nsleep 30 & wait\n"), 0o700)
 	f.vars["RESTORE_DRILL_TIMEOUT"] = "100ms"
+	f.vars["RESTORE_DRILL_SCHEDULE"] = "0 0 1 * *"
+	f.vars["RESTORE_DRILL_STORAGES"] = "primary"
 	began := time.Now()
-	if f.env.Drill(DrillOptions{Storage: "local"}) != 1 {
+	if f.env.Drill(DrillOptions{Trigger: daemon.Cron}) != 1 {
 		t.Fatal("timed out drill passed")
 	}
 	if time.Since(began) > time.Second {
 		t.Fatal("whole-run timeout did not end hook")
 	}
 	s := f.drillState(t)
-	if !s.LastFailed || len(s.Pending["local"]) != 1 || s.LastPass != 0 {
+	if !s.LastFailed || len(s.Pending["local"]) != 1 || s.LastPass != 0 || s.NextRetry != s.LastRun+86400 {
 		t.Fatalf("state: %+v", s)
 	}
 	delete(f.vars, "RESTORE_DRILL_TIMEOUT")
