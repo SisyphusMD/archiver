@@ -40,7 +40,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T15:03:02-08:00
 
 <!-- ai-review -->
-**AI review** of `4cc93c74bd`: Clean Renovate minor-version bump of the Docker CLI image (29.9.3-cli → 29.10.2-cli) in the e2e test Dockerfile, with the corresponding digest updated. Single concern, minimal diff, references the standing dependency-update issue #349. No issues found.
+**AI review** of `061d88f157`: Single-line Renovate bump of the Docker CLI base image (29.9.3-cli → 29.10.2-cli) in the e2e test Dockerfile, referencing the standing dependency-update issue #349. The change is minimal, correctly pinned by digest, and confined to test infrastructure.
 
 No findings.
 
