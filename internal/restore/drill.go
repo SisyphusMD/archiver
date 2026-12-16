@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/SisyphusMD/archiver/internal/config"
+	"github.com/SisyphusMD/archiver/internal/daemon"
 	"github.com/SisyphusMD/archiver/internal/hooks"
 	"github.com/SisyphusMD/archiver/internal/inuse"
 	"github.com/SisyphusMD/archiver/internal/lockstate"
@@ -30,20 +31,23 @@ import (
 // [storage]`); empty means the configured selection.
 type DrillOptions struct {
 	Service, Storage, Named string
+	Trigger                 daemon.Trigger
 	Now                     func() time.Time
 }
 
 // drillRun is one drill in progress.
 type drillRun struct {
-	e        *Env
-	log      *logging.Log
-	lock     *runlock.Lock
-	state    lockstate.DrillState
-	allState lockstate.DrillState
-	named    config.NamedDrill
-	now      func() time.Time
-	root     string
-	run      *resume.Run // this drill's record and the directories it restores into (ADR 46)
+	e         *Env
+	log       *logging.Log
+	lock      *runlock.Lock
+	state     *lockstate.DrillState
+	allState  lockstate.DrillState
+	named     config.NamedDrill
+	scheduled bool
+	now       func() time.Time
+	root      string
+	run       *resume.Run // this drill's record and the directories it restores into (ADR 46)
+	finished  bool
 	// restored: the drill got as far as restoring, so its errors are its restores' own
 	// incidents.
 	restored bool
@@ -109,7 +113,7 @@ func (e *Env) Drill(o DrillOptions) int {
 		return 1
 	}
 	e.cfg = cfg
-	d := &drillRun{}
+	d := &drillRun{scheduled: o.Trigger != ""}
 	if o.Named != "" {
 		var ok bool
 		d.named, ok = cfg.NamedDrill(o.Named)
@@ -149,6 +153,31 @@ func (e *Env) Drill(o DrillOptions) int {
 		return 1
 	}
 	defer lock.Release()
+	d.allState, err = lockstate.ReadDrillState(e.Layout.DrillState())
+	if err != nil {
+		log.Message(logging.Warning, "", "Unreadable drill state, starting afresh: "+err.Error())
+	}
+	d.state = d.allState.ForDrill(o.Named)
+	d.state.PrepareRetry(cfg.DrillRetry)
+	// A manual drill may have cleared or postponed this retry while it waited
+	// for the shared lock. Check again before touching the log or the rotation.
+	if o.Trigger == daemon.Retry && (d.state.NextRetry == 0 || d.state.NextRetry > now().Unix()) {
+		// To the container log: drill.log still belongs to the previous run. On stdout, since
+		// stderr lines become errors there and this is not one.
+		fmt.Fprintf(e.Stdout, "Restore drill %s: no retry is due any more (another run finished it or moved it back).\n", drillName(o.Named))
+		return 0
+	}
+	// Any intervening drill may have cleaned up the interrupted run's record.
+	// Resume its selections even if the retry deadline is still in the future.
+	if o.Trigger == daemon.CatchUp && cfg.DrillRetry > 0 && d.state.HasPending() {
+		// The daemon counted a killed child to schedule a fallback retry.
+		// A startup resume completes that attempt instead.
+		if d.state.LastKilled && d.state.RetryAttempts > 0 {
+			d.state.RetryAttempts--
+		}
+		o.Trigger = daemon.Retry
+	}
+	d.state.LastKilled = false
 	log.Rotate()
 	if stale {
 		log.Message(logging.Warning, "", "Stale drill lock file found. Cleaned up and proceeding.")
@@ -182,7 +211,7 @@ func (e *Env) Drill(o DrillOptions) int {
 	}
 	d.run, _ = resume.Begin(e.Layout.RunRecord("drill"), resume.Record{Drill: o.Named})
 	defer func() {
-		if lock.StopRequested() && resume.ShuttingDown(e.Layout.ShutdownFlag()) {
+		if !d.finished && d.shuttingDown() {
 			log.Message(logging.Info, "", "The restore drill stopped for a container shutdown; it runs again when the container starts.")
 			return
 		}
@@ -209,17 +238,6 @@ func (e *Env) Drill(o DrillOptions) int {
 	e.ctx = ctx
 	e.gate = func(start func() error) error { return lock.StartUnpaused(d.stopRequested, start) }
 	defer func() { e.ctx, e.gate = nil, nil }()
-	d.state, err = lockstate.ReadDrillState(e.Layout.DrillState())
-	if err != nil {
-		log.Message(logging.Warning, "", "Unreadable drill state, starting afresh: "+err.Error())
-	}
-	if o.Named != "" {
-		d.allState = d.state
-		d.state = lockstate.DrillState{}
-		if saved := d.allState.Named[o.Named]; saved != nil {
-			d.state = *saved
-		}
-	}
 	if d.state.Pending == nil {
 		d.state.Pending = map[string][]string{}
 	}
@@ -235,6 +253,13 @@ func (e *Env) Drill(o DrillOptions) int {
 		log.Message(logging.Error, "", err.Error())
 		d.failedEarly()
 		return 1
+	}
+	if d.scheduled {
+		for storage := range d.state.Pending {
+			if !slices.ContainsFunc(targets, func(t config.Target) bool { return t.StorageName() == storage }) {
+				delete(d.state.Pending, storage)
+			}
+		}
 	}
 	if err := os.MkdirAll(d.root, 0o700); err != nil {
 		log.Message(logging.Error, "", fmt.Sprintf("Cannot create the drill directory %s: %v", d.root, err))
@@ -256,17 +281,30 @@ func (e *Env) Drill(o DrillOptions) int {
 	if o.Named != "" {
 		count = 0
 	}
+	// Save every storage's selection and its next rotation together. Pending
+	// work takes precedence even on a storage this run never reaches.
+	picks := make(map[string][]string, len(targets))
+	for _, t := range targets {
+		picks[t.StorageName()] = d.pick(t, services, count, o)
+	}
+	if err := d.save(); err != nil {
+		d.log.Message(logging.Error, "", "Could not record pending drill selections: "+err.Error())
+		return 1
+	}
 	tried, failed, stopped := 0, 0, false
+	selected := false
 	started := now()
 	for _, t := range targets {
-		if o.Named != "" {
-			d.state.Pending[t.StorageName()] = slices.DeleteFunc(d.state.Pending[t.StorageName()], func(name string) bool { return !slices.Contains(services, name) })
+		picked, ok := picks[t.StorageName()]
+		if !ok {
+			// A repeated storage's next turn depends on how its first one went.
+			picked = d.pick(t, services, count, o)
 		}
-		picked := d.pick(t, services, count, o.Service != "" || o.Named != "")
-		if err := d.save(); err != nil {
-			d.log.Message(logging.Error, "", "Could not record pending drill selections: "+err.Error())
-			return 1
+		delete(picks, t.StorageName())
+		if o.Trigger == daemon.Retry && len(picked) == 0 {
+			continue
 		}
+		selected = true
 		for _, name := range picked {
 			if d.stopRequested() {
 				stopped = true
@@ -329,7 +367,9 @@ func (e *Env) Drill(o DrillOptions) int {
 	}
 
 	if d.named.Alternating() && !stopped && failed == 0 && len(targets) > 0 && len(d.state.Pending[targets[0].StorageName()]) == 0 {
-		d.state.NextStorage = (d.state.NextStorage + 1) % len(d.state.StorageOrder)
+		if selected {
+			d.state.NextStorage = (d.state.NextStorage + 1) % len(d.state.StorageOrder)
+		}
 		d.state.Storage = ""
 	}
 
@@ -341,12 +381,7 @@ func (e *Env) Drill(o DrillOptions) int {
 			}
 		}
 	}
-	end := now().Unix()
-	d.state.LastRun, d.state.LastFailed = end, failed > 0 || stopped || unresolved
-	if !d.state.LastFailed && tried > 0 {
-		d.state.LastPass = end
-	}
-	if err := d.save(); err != nil {
+	if err := d.finish(failed > 0 || stopped || unresolved, tried); err != nil {
 		log.Message(logging.Error, "", "Could not record the drill: "+err.Error())
 		return 1
 	}
@@ -373,11 +408,29 @@ func (e *Env) Drill(o DrillOptions) int {
 	return 0
 }
 
+func (d *drillRun) shuttingDown() bool {
+	return d.lock.StopRequested() && resume.ShuttingDown(d.e.Layout.ShutdownFlag())
+}
+
+func (d *drillRun) finish(failed bool, tried int) error {
+	// Shutdown leaves the run in progress. Only its eventual outcome counts.
+	if d.shuttingDown() {
+		return nil
+	}
+	end := d.now().Unix()
+	d.state.FinishDrill(end, failed, d.scheduled, d.e.cfg.DrillRetry)
+	if !failed && tried > 0 {
+		d.state.LastPass = end
+	}
+	err := d.save()
+	d.finished = err == nil
+	return err
+}
+
 // failedEarly records a drill that failed before restoring anything, so the healthcheck
 // sees the failure rather than a drill that never ran.
 func (d *drillRun) failedEarly() {
-	d.state.LastRun, d.state.LastFailed = d.now().Unix(), true
-	_ = d.save()
+	_ = d.finish(true, 0)
 	_ = d.lock.Record("failed")
 }
 
@@ -453,24 +506,20 @@ func (d *drillRun) selection(o DrillOptions) ([]string, []config.Target, error) 
 	return services, targets, nil
 }
 
-// pick is the services drilled on t this run: all of them for count 0 or a named service,
-// else unfinished selections first, then the next count in rotation.
-func (d *drillRun) pick(t config.Target, services []string, count int, named bool) []string {
-	if d.state.Pending == nil {
-		d.state.Pending = map[string][]string{}
-	}
+// Only cron and manual drills can add selections. A retry must leave the
+// rotation alone even on a storage where everything already passed.
+func (d *drillRun) pick(t config.Target, services []string, count int, o DrillOptions) []string {
 	storage := t.StorageName()
 	pending := d.state.Pending[storage]
-	if !named {
+	if o.Service == "" {
 		pending = slices.DeleteFunc(pending, func(name string) bool { return !slices.Contains(services, name) })
 		d.state.Pending[storage] = pending
 	}
-	if !named && len(pending) > 0 {
-		d.state.Pending[storage] = pending
+	if o.Trigger == daemon.Retry || (o.Service == "" && o.Named == "" && len(pending) > 0) {
 		return slices.Clone(pending)
 	}
 	var out []string
-	if named || count == 0 || count >= len(services) {
+	if o.Service != "" || count == 0 || count >= len(services) {
 		out = slices.Clone(services)
 	} else {
 		start := d.state.Rotation[storage] % len(services)
@@ -801,13 +850,6 @@ func (d *drillRun) incident(storage, service string) string {
 }
 
 func (d *drillRun) save() error {
-	if d.named.Name == "" {
-		return lockstate.WriteDrillState(d.e.Layout.DrillState(), d.state)
-	}
-	if d.allState.Named == nil {
-		d.allState.Named = map[string]*lockstate.DrillState{}
-	}
-	d.allState.Named[d.named.Name] = &d.state
 	return lockstate.WriteDrillState(d.e.Layout.DrillState(), d.allState)
 }
 

@@ -125,7 +125,9 @@ func main() {
 		os.Exit(r.Drill(storage))
 	}
 	if len(os.Args) >= 2 && os.Args[1] == "drill" && len(os.Args) <= 4 {
-		o := restore.DrillOptions{}
+		mode := os.Getenv("ARCHIVER_DRILL_RUN")
+		_ = os.Unsetenv("ARCHIVER_DRILL_RUN")
+		o := restore.DrillOptions{Trigger: daemon.Trigger(mode)}
 		if len(os.Args) >= 3 && os.Args[2] == "--named" && (len(os.Args) != 4 || os.Args[3] == "") {
 			fmt.Fprintln(os.Stderr, "usage: archiver drill --named NAME")
 			os.Exit(2)
@@ -218,6 +220,10 @@ func runDaemon(args []string) int {
 		return 2
 	}
 	jobs, err := daemon.Jobs(os.Getenv, time.Now())
+	var retry time.Duration
+	if err == nil {
+		retry, err = config.DrillRetry(os.Getenv("RESTORE_DRILL_RETRY"))
+	}
 	if err == nil {
 		err = config.CheckPorts(os.Getenv("METRICS_PORT"), os.Getenv("WEB_PORT"))
 	}
@@ -236,7 +242,7 @@ func runDaemon(args []string) int {
 		}
 		return 0
 	}
-	noteDrillSchedule(layout.Default(), jobs)
+	noteDrillSchedule(layout.Default(), jobs, retry)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	l := layout.Default()
@@ -272,9 +278,17 @@ func runDaemon(args []string) int {
 			args = catchUpArgs(j.Name)
 		}
 		cmd := exec.Command(selfPath, args...)
+		name, isRestore := restoreDrillName(j.Name)
+		if isRestore && j.Spec != "" {
+			cmd.Env = append(os.Environ(), "ARCHIVER_DRILL_RUN="+string(j.Trigger))
+		}
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Run(); err != nil {
 			if exit, ok := err.(*exec.ExitError); ok {
+				if exit.ExitCode() == -1 && j.NextRetry != nil {
+					// A killed child cannot record the end of its run.
+					interruptedDrill(l, name, time.Now(), retry)
+				}
 				return exit.ExitCode()
 			}
 			fmt.Fprintf(os.Stderr, "archiver daemon: cannot run %s: %v\n", j.Name, err)
@@ -288,7 +302,7 @@ func runDaemon(args []string) int {
 		return firstKitDrillDue(l, jobs, r.FirstDrillDue)
 	}}
 	defer first.finished.Wait()
-	interrupted := interruptedRuns(l)
+	interrupted := interruptedRuns(l, jobs)
 	if !drillInterrupted(interrupted) {
 		first.try(ctx)
 	}
@@ -361,12 +375,20 @@ func firstKitDrillDue(l layout.Layout, jobs []daemon.Job, ready func() bool) boo
 // interruptedRuns are the kinds of run (backup, maintenance, drill, deep check) whose record
 // the last container left: a crash, a kill or a shutdown ended them, and they run again now
 // (ADR 46). A deep check resumes from the chunks it already verified.
-func interruptedRuns(l layout.Layout) []string {
+func interruptedRuns(l layout.Layout, jobs []daemon.Job) []string {
 	var kinds []string
 	for _, k := range []string{"backup", "maintenance", "drill", "kit-drill"} {
 		if rec, ok := resume.Read(l.RunRecord(k)); ok {
-			if k == "drill" && rec.Drill != "" {
-				k = "drill:" + rec.Drill
+			if k == "drill" {
+				if rec.Drill != "" {
+					k = "drill:" + rec.Drill
+				}
+				if !slices.ContainsFunc(jobs, func(j daemon.Job) bool { return j.Name == k }) {
+					s, _ := lockstate.ReadDrillState(l.DrillState())
+					if rec.Drill != "" || s.Scheduled != 0 {
+						continue // the schedule was removed
+					}
+				}
 			}
 			kinds = append(kinds, k)
 		}
@@ -504,19 +526,65 @@ func interactive() bool {
 	return err == nil && fi.Mode()&os.ModeCharDevice != 0
 }
 
+func restoreDrillName(job string) (string, bool) {
+	if job == "drill" {
+		return "", true
+	}
+	return strings.CutPrefix(job, "drill:")
+}
+
 // noteDrillSchedule records when drills were first scheduled, so the healthcheck can tell
 // drills that never run (each failing before it records anything) from ones not yet due.
-func noteDrillSchedule(l layout.Layout, jobs []daemon.Job) {
+func noteDrillSchedule(l layout.Layout, jobs []daemon.Job, first time.Duration) {
 	scheduled := false
-	for _, j := range jobs {
-		if j.Name == "drill" || strings.HasPrefix(j.Name, "drill:") {
-			scheduled = true
-			break
+	for i, j := range jobs {
+		name, ok := restoreDrillName(j.Name)
+		if !ok {
+			continue
+		}
+		scheduled = true
+		if first > 0 {
+			jobs[i].NextRetry = func() time.Time {
+				s, err := lockstate.ReadDrillState(l.DrillState())
+				if err != nil {
+					return time.Time{}
+				}
+				d := s.ForDrill(name)
+				d.PrepareRetry(first)
+				if d.NextRetry == 0 {
+					return time.Time{}
+				}
+				return time.Unix(d.NextRetry, 0)
+			}
 		}
 	}
 	if !scheduled {
 		return
 	}
+	updateDrillState(l, func(s *lockstate.DrillState) {
+		for _, j := range jobs {
+			if name, ok := restoreDrillName(j.Name); ok {
+				target := s.ForDrill(name)
+				if target.Scheduled == 0 {
+					target.Scheduled = time.Now().Unix()
+				}
+				target.PrepareRetry(first)
+			}
+		}
+	})
+}
+
+func interruptedDrill(l layout.Layout, name string, end time.Time, first time.Duration) {
+	updateDrillState(l, func(s *lockstate.DrillState) {
+		d := s.ForDrill(name)
+		if d.HasPending() {
+			d.FinishDrill(end.Unix(), true, true, first)
+			d.LastKilled = true
+		}
+	})
+}
+
+func updateDrillState(l layout.Layout, update func(*lockstate.DrillState)) {
 	// Scheduling metadata shares the result file, so it must not overwrite a live drill's updates.
 	lock, _, err := runlock.Acquire(l.DrillLock(), "", "drill", "scheduling")
 	if err != nil {
@@ -527,25 +595,7 @@ func noteDrillSchedule(l layout.Layout, jobs []daemon.Job) {
 	if err != nil {
 		return
 	}
-	for _, j := range jobs {
-		if j.Name != "drill" && !strings.HasPrefix(j.Name, "drill:") {
-			continue
-		}
-		target := &s
-		if strings.HasPrefix(j.Name, "drill:") {
-			name := strings.TrimPrefix(j.Name, "drill:")
-			if s.Named == nil {
-				s.Named = map[string]*lockstate.DrillState{}
-			}
-			if s.Named[name] == nil {
-				s.Named[name] = &lockstate.DrillState{}
-			}
-			target = s.Named[name]
-		}
-		if target.Scheduled == 0 {
-			target.Scheduled = time.Now().Unix()
-		}
-	}
+	update(&s)
 	_ = lockstate.WriteDrillState(l.DrillState(), s)
 }
 

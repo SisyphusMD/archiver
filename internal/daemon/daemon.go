@@ -17,14 +17,25 @@ import (
 	"github.com/aptible/supercronic/cronexpr"
 )
 
+// Trigger tells a child process why its job is running.
+type Trigger string
+
+const (
+	Cron    Trigger = "cron"
+	Retry   Trigger = "retry"
+	CatchUp Trigger = "resume"
+)
+
 // Job is one scheduled command.
 type Job struct {
-	Name    string // the command run, also its name in the log
-	Env     string // the variable its schedule came from
-	Spec    string
-	Command string // empty uses Name
-	Args    []string
-	expr    *cronexpr.Expression
+	Name      string // the command run, also its name in the log
+	Env       string // the variable its schedule came from
+	Spec      string
+	Command   string // empty uses Name
+	Args      []string
+	NextRetry func() time.Time // nil for jobs that run only on cron
+	Trigger   Trigger
+	expr      *cronexpr.Expression
 }
 
 // Jobs reads the schedules from the environment. A malformed schedule, or one that can
@@ -98,10 +109,7 @@ func Run(ctx context.Context, clock Clock, log io.Writer, jobs []Job, catchUp []
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if slices.Contains(catchUp, j.Name) {
-				runNow(ctx, log, j, run)
-			}
-			schedule(ctx, clock, log, j, run)
+			schedule(ctx, clock, log, j, slices.Contains(catchUp, j.Name), run)
 		}()
 	}
 	for _, name := range catchUp {
@@ -121,6 +129,7 @@ func runNow(ctx context.Context, log io.Writer, j Job, run func(Job) int) {
 		return
 	}
 	fmt.Fprintf(log, "archiver daemon: starting %s now: the last one was interrupted\n", j.Name)
+	j.Trigger = CatchUp
 	exited(log, j, run(j))
 }
 
@@ -134,33 +143,68 @@ func exited(log io.Writer, j Job, code int) {
 	}
 }
 
-func schedule(ctx context.Context, clock Clock, log io.Writer, j Job, run func(Job) int) {
+func (j Job) retryAt() time.Time {
+	if j.NextRetry == nil {
+		return time.Time{}
+	}
+	return j.NextRetry()
+}
+
+func schedule(ctx context.Context, clock Clock, log io.Writer, j Job, catchUp bool, run func(Job) int) {
+	if catchUp {
+		runNow(ctx, log, j, run)
+	}
+	var dispatched, retryAfter time.Time
 	next := clock.Now()
-	for {
+	for ctx.Err() == nil {
 		next = j.expr.Next(next)
-		if next.IsZero() {
-			fmt.Fprintf(log, "archiver daemon: %s schedule %q has no further runs\n", j.Name, j.Spec)
-			return
-		}
 		now := clock.Now()
-		delay := next.Sub(now)
-		if delay < 0 {
+		if !next.IsZero() && next.Before(now) {
 			fmt.Fprintf(log, "archiver daemon: %s ran past its %s slot; skipping it\n", j.Name, next.Format(time.RFC3339))
 			next = now
 			continue
 		}
-		fmt.Fprintf(log, "archiver daemon: next %s at %s\n", j.Name, next.Format(time.RFC3339))
-		select {
-		case <-ctx.Done():
+		retry := j.retryAt()
+		due := retry
+		if retry.Equal(dispatched) && retry.Before(retryAfter) {
+			due = retryAfter
+		}
+		j.Trigger = Cron
+		if !due.IsZero() && (next.IsZero() || due.Before(next)) {
+			j.Trigger = Retry
+			next = due
+			if next.Before(now) {
+				next = now
+			}
+		}
+		if next.IsZero() {
+			fmt.Fprintf(log, "archiver daemon: %s schedule %q has no further runs\n", j.Name, j.Spec)
 			return
-		case <-clock.After(delay):
+		}
+		fmt.Fprintf(log, "archiver daemon: next %s at %s\n", j.Name, next.Format(time.RFC3339))
+		// A monotonic timer can expire before the wall deadline after a clock step.
+		for now.Before(next) {
+			select {
+			case <-ctx.Done():
+				return
+			case <-clock.After(next.Sub(now)):
+				now = clock.Now()
+			}
 		}
 		// select picks at random when both are ready; a shutdown must never start a run.
 		if ctx.Err() != nil {
 			return
 		}
+		if j.Trigger == Retry && !retry.Equal(j.retryAt()) {
+			continue // a manual drill changed the pending work while we slept
+		}
 		fmt.Fprintf(log, "archiver daemon: starting %s\n", j.Name)
 		exited(log, j, run(j))
+		if j.Trigger == Retry {
+			// A dropped wait or failed state write leaves the same deadline due.
+			// Give it another chance without delaying a newly scheduled retry.
+			dispatched, retryAfter = retry, clock.Now().Round(0).Add(time.Hour)
+		}
 	}
 }
 

@@ -208,6 +208,10 @@ func entrypointCommand(args []string) int {
 			return 0
 		}
 	}
+	if _, err := config.DrillRetry(os.Getenv("RESTORE_DRILL_RETRY")); err != nil {
+		fmt.Println("ERROR:", err)
+		return 1
+	}
 	if err := config.CheckPorts(os.Getenv("METRICS_PORT"), os.Getenv("WEB_PORT")); err != nil {
 		fmt.Println("ERROR:", err)
 		return 1
@@ -217,7 +221,7 @@ func entrypointCommand(args []string) int {
 	defer endMetrics()
 	startMetrics(metricsCtx, l)
 	// Without the daemon, the runs the last container left unfinished start here (ADR 46).
-	for _, kind := range interruptedRuns(l) {
+	for _, kind := range interruptedRuns(l, jobs) {
 		fmt.Printf("The last %s was interrupted; running it again now.\n", kind)
 		run := exec.Command(selfPath, catchUpArgs(kind)...)
 		run.Stdout, run.Stderr = os.Stdout, os.Stderr

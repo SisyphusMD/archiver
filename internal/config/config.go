@@ -103,6 +103,7 @@ type Config struct {
 	KitDrillLimit string // KIT_DRILL_TIMEOUT
 	// Restore drills (ADR 28); their schedule, RESTORE_DRILL_SCHEDULE, is the daemon's.
 	NamedDrills    []NamedDrill
+	DrillRetry     time.Duration
 	DrillServices  string // RESTORE_DRILL_SERVICES: how many services per storage per run, or "all"
 	DrillStorages  string // RESTORE_DRILL_STORAGES: "all", "primary" or storage names
 	DrillDir       string // RESTORE_DRILL_DIR
@@ -296,6 +297,10 @@ func Load(src Source, environ []string) (*Config, []string, error) {
 	}
 	if environ == nil {
 		environ = os.Environ()
+	}
+	c.DrillRetry, err = DrillRetry(src.Getenv("RESTORE_DRILL_RETRY"))
+	if err != nil {
+		return nil, warnings, err
 	}
 	c.NamedDrills, err = c.loadNamedDrills(src, environ)
 	if err != nil {
@@ -766,6 +771,21 @@ func (c *Config) AppriseTagMap() (map[string]string, error) {
 		m[k] = v
 	}
 	return m, nil
+}
+
+// DrillRetry is the first delay after a scheduled restore drill leaves work pending.
+func DrillRetry(value string) (time.Duration, error) {
+	switch value {
+	case "":
+		return 24 * time.Hour, nil
+	case "0", "off":
+		return 0, nil
+	}
+	d, err := ParseInterval(value)
+	if err != nil {
+		return 0, fmt.Errorf("invalid RESTORE_DRILL_RETRY: use a positive interval (e.g. 1d, 12h, 90m), 0 or off, got %q", value)
+	}
+	return d, nil
 }
 
 // DrillCount is how many services a drill restores from each storage: RESTORE_DRILL_SERVICES,

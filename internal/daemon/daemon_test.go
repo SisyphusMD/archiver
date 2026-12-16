@@ -12,8 +12,9 @@ import (
 // instantClock jumps straight to whatever time is waited for, so a schedule plays out
 // without real waiting. A job advances it by its own duration.
 type instantClock struct {
-	mu  sync.Mutex
-	now time.Time
+	mu       sync.Mutex
+	now      time.Time
+	stepBack time.Duration // wall clock correction during the first wait
 }
 
 func (c *instantClock) Now() time.Time {
@@ -25,7 +26,8 @@ func (c *instantClock) Now() time.Time {
 func (c *instantClock) After(d time.Duration) <-chan time.Time {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.now = c.now.Add(d)
+	c.now = c.now.Add(d - c.stepBack)
+	c.stepBack = 0
 	ch := make(chan time.Time, 1)
 	ch <- c.now
 	return ch
@@ -246,6 +248,155 @@ func TestAllDrillKindsRetryAtNextSlot(t *testing.T) {
 			})
 			if len(got) != 3 || !got[1].Equal(start.Add(2*time.Hour)) || !got[2].Equal(start.Add(3*time.Hour)) {
 				t.Fatalf("retry slots: %v", got)
+			}
+		})
+	}
+}
+
+func TestDrillRetryAndCronShareOneSchedule(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		due         time.Duration
+		resume      bool
+		wantFirst   time.Duration
+		wantTrigger Trigger
+	}{
+		{"before cron", time.Hour, false, time.Hour, Retry},
+		{"overdue at startup", -time.Hour, false, 0, Retry},
+		{"cron first", 18 * time.Hour, false, 12 * time.Hour, Cron},
+		{"cron wins tie", 12 * time.Hour, false, 12 * time.Hour, Cron},
+		{"interrupted and overdue", -time.Hour, true, 0, CatchUp},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clock := &instantClock{now: start}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			jobs := mustJobs(t, map[string]string{"RESTORE_DRILL_SCHEDULE": "0 0 1 * *"})
+			due := start.Add(tc.due)
+			jobs[0].NextRetry = func() time.Time { return due }
+			var catchUp []string
+			if tc.resume {
+				catchUp = []string{"drill"}
+			}
+			var runs []time.Duration
+			Run(ctx, clock, io.Discard, jobs, catchUp, func(j Job) int {
+				runs = append(runs, clock.Now().Sub(start))
+				if len(runs) == 1 {
+					if runs[0] != tc.wantFirst || j.Trigger != tc.wantTrigger {
+						t.Errorf("first run after %v, trigger=%v", runs[0], j.Trigger)
+					}
+					clock.advance(48 * time.Hour)
+					due = clock.Now().Add(24 * time.Hour)
+					return 1
+				}
+				if len(runs) == 2 {
+					if j.Trigger != Retry || runs[1] != runs[0]+72*time.Hour {
+						t.Errorf("failed run was not replaced by its new retry: %v", runs)
+					}
+					due = time.Time{}
+					return 0
+				}
+				if j.Trigger != Cron || clock.Now().Day() != 1 || clock.Now().Month() != time.November {
+					t.Errorf("expected November cron after pass: %v", runs)
+				}
+				cancel()
+				return 0
+			})
+			if len(runs) != 3 {
+				t.Fatalf("runs: %v", runs)
+			}
+		})
+	}
+}
+
+func TestDrillRetryRecheckedOnWake(t *testing.T) {
+	clock := &instantClock{now: start}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	jobs := mustJobs(t, map[string]string{"RESTORE_DRILL_SCHEDULE": "0 0 1 * *"})
+	due := start.Add(time.Hour)
+	jobs[0].NextRetry = func() time.Time {
+		if clock.Now().Before(due) {
+			return due
+		}
+		return time.Time{} // a manual pass while the scheduler slept
+	}
+	Run(ctx, clock, io.Discard, jobs, nil, func(j Job) int {
+		if j.Trigger != Cron || !clock.Now().Equal(start.Add(12*time.Hour)) {
+			t.Errorf("stale retry ran at %s", clock.Now())
+		}
+		cancel()
+		return 0
+	})
+}
+
+func TestDrillWaitSurvivesClockStep(t *testing.T) {
+	for _, trigger := range []Trigger{Cron, Retry} {
+		t.Run(string(trigger), func(t *testing.T) {
+			clock := &instantClock{now: start, stepBack: 30 * time.Minute}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			job := mustJobs(t, map[string]string{"RESTORE_DRILL_SCHEDULE": "0 0 1 * *"})[0]
+			want := start.Add(12 * time.Hour)
+			if trigger == Retry {
+				want = start.Add(time.Hour)
+				job.NextRetry = func() time.Time { return want }
+			}
+			schedule(ctx, clock, io.Discard, job, false, func(j Job) int {
+				if j.Trigger != trigger || !clock.Now().Equal(want) {
+					t.Errorf("got %s at %s, want %s at %s", j.Trigger, clock.Now(), trigger, want)
+				}
+				cancel()
+				return 0
+			})
+			if ctx.Err() == nil {
+				t.Fatal("schedule ended without dispatch")
+			}
+		})
+	}
+}
+
+func TestDrillRetryAfterUnchangedOrPostponedDeadline(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		first     Trigger
+		due, next time.Duration
+		exit      int
+	}{
+		{"dropped cron", Cron, 15 * time.Hour, 15 * time.Hour, NotStarted},
+		{"dropped resume", CatchUp, time.Hour, time.Hour, NotStarted},
+		{"dropped retry", Retry, time.Hour, 2*time.Hour + time.Minute, NotStarted},
+		{"unwritten result", Retry, time.Hour, 2*time.Hour + time.Minute, 1},
+		{"manual postponement", Retry, time.Hour, 90 * time.Minute, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clock := &instantClock{now: start}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			job := mustJobs(t, map[string]string{"RESTORE_DRILL_SCHEDULE": "0 0 1 * *"})[0]
+			due := start.Add(tc.due)
+			job.NextRetry = func() time.Time { return due }
+			runs := 0
+			schedule(ctx, clock, io.Discard, job, tc.first == CatchUp, func(j Job) int {
+				runs++
+				if runs == 1 {
+					if j.Trigger != tc.first {
+						t.Fatalf("first trigger = %s, want %s", j.Trigger, tc.first)
+					}
+					clock.advance(time.Minute)
+					if tc.exit == 0 {
+						due = start.Add(tc.next) // postponed while waiting for the drill lock
+					}
+					return tc.exit
+				}
+				if j.Trigger != Retry || clock.Now().Sub(start) != tc.next {
+					t.Errorf("got %s after %v, want retry after %v", j.Trigger, clock.Now().Sub(start), tc.next)
+				}
+				cancel()
+				return 0
+			})
+			if runs != 2 {
+				t.Fatalf("got %d runs, want 2", runs)
 			}
 		})
 	}

@@ -106,7 +106,7 @@ func ReferenceSchema() string {
 	for _, s := range Reference {
 		if strings.Contains(s.Name, "<NAME>") {
 			suffix := strings.TrimPrefix(s.Name, "RESTORE_DRILL_<NAME>_")
-			key := "^RESTORE_DRILL_(?!(?:SERVICES|STORAGES|DIR|EXCLUDE|TIMEOUT|HOOK|HOOK_TIMEOUT|HOOK_GRACE|SCHEDULE)_" + suffix + "$)[A-Z0-9_]+_" + suffix + "$"
+			key := "^RESTORE_DRILL_(?!(?:SERVICES|STORAGES|DIR|EXCLUDE|RETRY|TIMEOUT|HOOK|HOOK_TIMEOUT|HOOK_GRACE|SCHEDULE)_" + suffix + "$)[A-Z0-9_]+_" + suffix + "$"
 			patterns[key] = valueSchema(s)
 			continue
 		}
