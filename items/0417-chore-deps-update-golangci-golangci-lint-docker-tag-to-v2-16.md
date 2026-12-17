@@ -80,7 +80,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-12-09T05:05:43-08:00
 
 <!-- ai-review -->
-**AI review** of `1af22f4360`: Clean Renovate minor-version bump of golangci-lint (v2.15.0 → v2.16.0) with updated digest, referencing the standing dependency-update issue #349. Two-line diff, single concern, no code or test changes needed.
+**AI review** of `0605fce5a1`: Clean, minimal Renovate dependency update bumping golangci-lint from v2.15.0 to v2.16.0 with the corresponding SHA256 digest. No issues found.
 
 No findings.
 

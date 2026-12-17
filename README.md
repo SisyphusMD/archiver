@@ -435,3 +435,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 429 | pull | closed | [feat(kit): SHA256SUMS manifest inside recovery kits](items/0429-feat-kit-sha256sums-manifest-inside-recovery-kits.md) |
 | 430 | issue | closed | [Release v1.0.0-rc.9 from main](items/0430-release-v1-0-0-rc-9-from-main.md) |
 | 431 | pull | closed | [Release v1.0.0-rc.9](items/0431-release-v1-0-0-rc-9.md) |
+| 432 | issue | closed | [Failed restore drills should retry by themselves, not wait for the next schedule](items/0432-failed-restore-drills-should-retry-by-themselves-not-wait-fo.md) |
+| 433 | pull | closed | [feat(drill): retry failed scheduled restore drills by themselves](items/0433-feat-drill-retry-failed-scheduled-restore-drills-by-themselv.md) |
+| 434 | issue | closed | [Release v1.0.0-rc.10 from main](items/0434-release-v1-0-0-rc-10-from-main.md) |
+| 435 | pull | closed | [Release v1.0.0-rc.10](items/0435-release-v1-0-0-rc-10.md) |

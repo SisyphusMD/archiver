@@ -118,7 +118,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-12-01T03:02:29-08:00
 
 <!-- ai-review -->
-**AI review** of `71fea68282`: Straightforward Renovate minor-version bump of aquasec/trivy (0.76.2 → 0.77.0) in the two workflow files that pin it by digest. The change is minimal, consistent across both files, references the standing dependency-update issue #349, and introduces no application-code changes that would require new tests.
+**AI review** of `628169ac32`: Straightforward Renovate minor-version bump of aquasec/trivy (0.76.2 → 0.77.0) with matching sha256 digests in both workflow files. Two-line diff, consistent across files, correctly linked to the standing dependency-update issue #349. No problems found.
 
 No findings.
 
