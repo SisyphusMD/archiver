@@ -1,6 +1,6 @@
 # Test runner for the black-box suite. It drives archiver containers through the host's
 # Docker socket, so the images under test run as siblings, never nested.
-FROM docker:29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1 AS dockercli
+FROM docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS dockercli
 
 FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
 COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
