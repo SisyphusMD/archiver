@@ -31,7 +31,7 @@ jobs:
         # Pinned koalaman/shellcheck image; Renovate (github-actions manager)
         # tracks both tag and digest. warning+ severity only — info-level
         # noise (SC2012, SC2086 in vetted contexts) is intentionally allowed.
-        uses: docker://koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
+        uses: docker://koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
         with:
           args: >-
             --severity=warning
