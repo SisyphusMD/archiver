@@ -6,10 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [1.0.0-rc.11] - 2026-12-21
+
 - New metrics `archiver_service_recent_uploaded_bytes` and
   `archiver_service_recent_uploads` give each service's upload total and count
   over its last seven successful backups, so a weekly budget can sum exactly
   seven runs instead of a time window (#442).
+
+### Dependencies
+
+- chore(deps): update golang:1.27.5-trixie docker digest to 9e90ede
+- chore(deps): update golang:1.27.5-trixie docker digest to 7431b4b
+- chore(deps): update golang:1.27.5-trixie docker digest to 261318a
+- chore(deps): update ghcr.io/sigstore/cosign/cosign docker tag to v3.1.7
 
 ## [1.0.0-rc.10] - 2026-12-16
 
