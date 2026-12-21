@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- New metrics `archiver_service_recent_uploaded_bytes` and
+  `archiver_service_recent_uploads` give each service's upload total and count
+  over its last seven successful backups, so a weekly budget can sum exactly
+  seven runs instead of a time window (#442).
+
 ## [1.0.0-rc.10] - 2026-12-16
 
 - Scheduled restore drills now retry only pending selections after 24 hours,

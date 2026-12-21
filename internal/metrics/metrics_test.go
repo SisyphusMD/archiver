@@ -95,3 +95,37 @@ func TestNamedRestoreDrillMetrics(t *testing.T) {
 		t.Fatal("named drill emitted a default alias")
 	}
 }
+
+func TestRecentUploadMetrics(t *testing.T) {
+	render := func(recent []int64) string {
+		return Render(status.Snapshot{
+			Services: map[string]lockstate.ServiceResult{
+				"/srv/app": {LastAttempt: 200, LastSuccess: 200, Result: "success", Recent: recent},
+			},
+		})
+	}
+	for _, tc := range []struct {
+		name      string
+		recent    []int64
+		wantSum   string
+		wantCount string
+	}{
+		{name: "empty", recent: nil, wantSum: "0", wantCount: "0"},
+		{name: "partial", recent: []int64{100, 200, 300}, wantSum: "600", wantCount: "3"},
+		{name: "full", recent: []int64{10, 20, 30, 40, 50, 60, 70}, wantSum: "280", wantCount: "7"},
+		{name: "rollover", recent: []int64{20, 30, 40, 50, 60, 70, 80}, wantSum: "350", wantCount: "7"},
+		{name: "identical", recent: []int64{1024, 1024, 1024, 1024}, wantSum: "4096", wantCount: "4"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := render(tc.recent)
+			wantSum := `archiver_service_recent_uploaded_bytes{service="app",directory="/srv/app"} ` + tc.wantSum + "\n"
+			wantCount := `archiver_service_recent_uploads{service="app",directory="/srv/app"} ` + tc.wantCount + "\n"
+			if !strings.Contains(got, wantSum) {
+				t.Errorf("missing %q in:\n%s", wantSum, got)
+			}
+			if !strings.Contains(got, wantCount) {
+				t.Errorf("missing %q in:\n%s", wantCount, got)
+			}
+		})
+	}
+}

@@ -42,6 +42,7 @@ Archiver keeps Prometheus metrics in `logs/archiver.prom`, rewritten after every
 | `archiver_service_last_success_timestamp_seconds` | `service`, `directory` | When the service last backed up to the primary |
 | `archiver_service_last_attempt_timestamp_seconds`, `_last_duration_seconds`, `_last_ok` | `service`, `directory` | Its last backup: when it ended, how long it took, whether it succeeded |
 | `archiver_service_last_revision`, `_last_uploaded_bytes` | `service`, `directory` | The revision and the bytes uploaded by its last successful backup |
+| `archiver_service_recent_uploaded_bytes`, `archiver_service_recent_uploads` | `service`, `directory` | Bytes uploaded by, and the number of, the service's last (up to 7) successful backups; a success whose stats could not be read counts as 0 bytes |
 | `archiver_copy_behind_revisions`, `_failing`, `_last_success_timestamp_seconds`, `_last_check_timestamp_seconds` | `target` | Each secondary's copy worker |
 | `archiver_copy_busy_since_timestamp_seconds` | `target`, `activity` | When the worker's current copy, mirror, prune or check started (`copying`, `mirroring`, `pruning`, `checking`); absent while idle |
 | `archiver_storage_last_check_timestamp_seconds`, `_last_prune_timestamp_seconds` | `storage` | The storage's last successful check and prune: maintenance's for the primary, the copy worker's check and mirror pass for a secondary |
