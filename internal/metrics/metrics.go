@@ -91,6 +91,12 @@ func Render(s status.Snapshot) string {
 			w.gauge("archiver_service_last_revision", "The revision the service's last successful backup made.", float64(r.Revision), l...)
 		}
 		w.gauge("archiver_service_last_uploaded_bytes", "Bytes the service's last successful backup uploaded.", float64(r.Uploaded), l...)
+		var recentSum int64
+		for _, n := range r.Recent {
+			recentSum += n
+		}
+		w.gauge("archiver_service_recent_uploaded_bytes", "Bytes the service's recent successful backups uploaded.", float64(recentSum), l...)
+		w.gauge("archiver_service_recent_uploads", "How many recent successful backups are in the service's upload history.", float64(len(r.Recent)), l...)
 	}
 	for _, name := range sortedKeys(s.Copies) {
 		c := s.Copies[name]

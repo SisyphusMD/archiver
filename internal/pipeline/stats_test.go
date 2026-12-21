@@ -1,6 +1,17 @@
 package pipeline
 
-import "testing"
+import (
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/SisyphusMD/archiver/internal/config"
+	"github.com/SisyphusMD/archiver/internal/hooks"
+	"github.com/SisyphusMD/archiver/internal/layout"
+	"github.com/SisyphusMD/archiver/internal/metrics"
+	"github.com/SisyphusMD/archiver/internal/status"
+)
 
 // duplicacy 3.2.5's -stats lines, as a backup prints them.
 func TestNoteStats(t *testing.T) {
@@ -47,5 +58,47 @@ func TestUploadSpike(t *testing.T) {
 	}
 	if got := humanBytes(503 * gib); got != "503.0 GiB" {
 		t.Errorf("humanBytes: %s", got)
+	}
+}
+
+func TestRecordRecentRolloverMetrics(t *testing.T) {
+	l := layout.Layout{Root: t.TempDir(), Lock: t.TempDir()}
+	if err := os.MkdirAll(l.LogDir(), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	b := &Backup{
+		Layout: l,
+		cfg:    &config.Config{Targets: []config.Target{{Type: "local", Values: config.Values{"LOCAL_PATH": t.TempDir()}}}},
+		stats:  map[string]backupStats{},
+	}
+	const dir = "/srv/app"
+	render := func() string {
+		return metrics.Render(status.Take(l, func(string) string { return "" }, time.Now()))
+	}
+	assertMetrics := func(step, wantSum, wantCount string) {
+		t.Helper()
+		got := render()
+		sumLine := `archiver_service_recent_uploaded_bytes{service="app",directory="/srv/app"} ` + wantSum + "\n"
+		countLine := `archiver_service_recent_uploads{service="app",directory="/srv/app"} ` + wantCount + "\n"
+		if !strings.Contains(got, sumLine) {
+			t.Fatalf("%s: missing %q in:\n%s", step, sumLine, got)
+		}
+		if !strings.Contains(got, countLine) {
+			t.Fatalf("%s: missing %q in:\n%s", step, countLine, got)
+		}
+	}
+
+	uploads := []int64{10, 20, 30, 40, 50, 60, 70, 80}
+	for i, u := range uploads {
+		b.stats[dir] = backupStats{revision: i + 1, uploaded: u}
+		b.record(dir, hooks.Success, time.Now())
+		switch i + 1 {
+		case 3:
+			assertMetrics("after 3 uploads", "60", "3")
+		case 7:
+			assertMetrics("after 7 uploads", "280", "7")
+		case 8:
+			assertMetrics("after 8th upload rollover", "350", "7")
+		}
 	}
 }
