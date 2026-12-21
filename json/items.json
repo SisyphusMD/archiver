@@ -20,7 +20,7 @@
  },
  {
   "assignees": [],
-  "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\n## Open\n\nThe following updates have all been created. To force a retry/rebase of any, click on a checkbox below.\n\n - [ ] <!-- rebase-branch=renovate/gilbertchen-duplicacy-3.3.x -->[chore(deps): update dependency gilbertchen/duplicacy to v3.3.1](pulls/346)\n - [ ] <!-- rebase-branch=renovate/rclone-rclone-1.76.x -->[chore(deps): update dependency rclone/rclone to v1.76.1](pulls/422)\n - [ ] <!-- rebase-branch=renovate/aquasec-trivy-0.x -->[chore(deps): update aquasec/trivy docker tag to v0.77.0](pulls/403)\n - [ ] <!-- rebase-branch=renovate/moby-moby-29.x -->[chore(deps): update dependency moby/moby to v29.10.2](pulls/341)\n - [ ] <!-- rebase-branch=renovate/docker-29.x -->[chore(deps): update docker docker tag to v29.10.2](pulls/343)\n - [ ] <!-- rebase-branch=renovate/golangci-golangci-lint-2.x -->[chore(deps): update golangci/golangci-lint docker tag to v2.16.0](pulls/417)\n - [ ] <!-- rebase-branch=renovate/koalaman-shellcheck-0.x -->[chore(deps): update koalaman/shellcheck docker tag to v0.12.0](pulls/404)\n - [ ] <!-- rebase-branch=renovate/quay.io-podman-stable-6.x -->[chore(deps): update quay.io/podman/stable docker tag to v6.2.1](pulls/362)\n - [ ] <!-- rebase-branch=renovate/quay.io-skopeo-stable-1.x -->[chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1](pulls/363)\n - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**\n\n## Detected Dependencies\n\n<details><summary>dockerfile (3)</summary>\n<blockquote>\n\n<details><summary>Dockerfile (4)</summary>\n\n - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`\n - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n\n</details>\n\n<details><summary>tests/e2e/Dockerfile (2)</summary>\n\n - `docker 29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1` → [Updates: `29.10.2-cli`]\n - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`\n\n</details>\n\n<details><summary>tests/fakes/Dockerfile (2)</summary>\n\n - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>github-actions (4)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (34)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `koalaman/shellcheck v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d` → [Updates: `v0.12.0`]\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/login-action v4.8.0@8aa5831fb8d48d8f76594c7ddde61ae58019f550`\n - `docker/metadata-action v6.2.0@dc802804100637a589fabce1cb79ff13a1411302`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/release.yml (5)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>gomod (1)</summary>\n<blockquote>\n\n<details><summary>go.mod (2)</summary>\n\n - `go 1.27.4`\n - `github.com/aptible/supercronic v0.2.52`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>regex (6)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (11)</summary>\n\n - `bats/bats 1.14.0@sha256:5322b877351fda0cc435de8c6116de7d0a2ec79d7c680132a0ef329a633bc66f`\n - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`\n - `golangci/golangci-lint v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481` → [Updates: `v2.16.0`]\n - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `ghcr.io/sigstore/cosign/cosign v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769`\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `golang 1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c`\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (2)</summary>\n\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0` → [Updates: `1.76.1`]\n - `moby/moby 29.9.3` → [Updates: `29.10.2`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0` → [Updates: `1.76.1`]\n - `moby/moby 29.9.3` → [Updates: `29.10.2`]\n\n</details>\n\n<details><summary>tests/integration/podman.sh (1)</summary>\n\n - `quay.io/podman/stable v6.1.3@sha256:1d280cfab8e4cdaa221229c121f681c67463fbd82ad2fa6d13fdcf91c6fc747e` → [Updates: `v6.2.1`]\n\n</details>\n\n</blockquote>\n</details>\n\n",
+  "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\n## Open\n\nThe following updates have all been created. To force a retry/rebase of any, click on a checkbox below.\n\n - [ ] <!-- rebase-branch=renovate/gilbertchen-duplicacy-3.3.x -->[chore(deps): update dependency gilbertchen/duplicacy to v3.3.1](pulls/346)\n - [ ] <!-- rebase-branch=renovate/rclone-rclone-1.76.x -->[chore(deps): update dependency rclone/rclone to v1.76.1](pulls/422)\n - [ ] <!-- rebase-branch=renovate/aquasec-trivy-0.x -->[chore(deps): update aquasec/trivy docker tag to v0.77.0](pulls/403)\n - [ ] <!-- rebase-branch=renovate/debian-2026.x -->[chore(deps): update debian docker tag to trixie-20261218-slim](pulls/438)\n - [ ] <!-- rebase-branch=renovate/moby-moby-29.x -->[chore(deps): update dependency moby/moby to v29.10.2](pulls/341)\n - [ ] <!-- rebase-branch=renovate/docker-29.x -->[chore(deps): update docker docker tag to v29.10.2](pulls/343)\n - [ ] <!-- rebase-branch=renovate/golangci-golangci-lint-2.x -->[chore(deps): update golangci/golangci-lint docker tag to v2.16.0](pulls/417)\n - [ ] <!-- rebase-branch=renovate/koalaman-shellcheck-0.x -->[chore(deps): update koalaman/shellcheck docker tag to v0.12.0](pulls/404)\n - [ ] <!-- rebase-branch=renovate/quay.io-podman-stable-6.x -->[chore(deps): update quay.io/podman/stable docker tag to v6.2.1](pulls/362)\n - [ ] <!-- rebase-branch=renovate/quay.io-skopeo-stable-1.x -->[chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1](pulls/363)\n - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**\n\n## Detected Dependencies\n\n<details><summary>dockerfile (3)</summary>\n<blockquote>\n\n<details><summary>Dockerfile (4)</summary>\n\n - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`\n - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0` → [Updates: `trixie-20261218-slim`]\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0` → [Updates: `trixie-20261218-slim`]\n\n</details>\n\n<details><summary>tests/e2e/Dockerfile (2)</summary>\n\n - `docker 29.9.3-cli@sha256:5a7af0dcb0e46c803efe9b45371dd21cb500e5b4453250394ac6f06d49b6e6f1` → [Updates: `29.10.2-cli`]\n - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`\n\n</details>\n\n<details><summary>tests/fakes/Dockerfile (2)</summary>\n\n - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`\n - `debian trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0` → [Updates: `trixie-20261218-slim`]\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>github-actions (4)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (34)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `koalaman/shellcheck v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d` → [Updates: `v0.12.0`]\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/login-action v4.8.0@8aa5831fb8d48d8f76594c7ddde61ae58019f550`\n - `docker/metadata-action v6.2.0@dc802804100637a589fabce1cb79ff13a1411302`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/release.yml (5)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `docker/setup-qemu-action v4.4.0@99012661954931238ded8c8b007157a8430204e1`\n - `docker/setup-buildx-action v4.4.1@f87e5991a6d7451dcb8d9637bfbc97413f497069`\n - `docker/build-push-action v7.4.0@c3c9e263c25d99ce0380d002d59b67737d91b0dc`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (1)</summary>\n\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>gomod (1)</summary>\n<blockquote>\n\n<details><summary>go.mod (2)</summary>\n\n - `go 1.27.4`\n - `github.com/aptible/supercronic v0.2.52`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>regex (6)</summary>\n<blockquote>\n\n<details><summary>.forgejo/workflows/docker-publish.yml (11)</summary>\n\n - `bats/bats 1.14.0@sha256:5322b877351fda0cc435de8c6116de7d0a2ec79d7c680132a0ef329a633bc66f`\n - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`\n - `golangci/golangci-lint v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481` → [Updates: `v2.16.0`]\n - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `ghcr.io/sigstore/cosign/cosign v3.1.7@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d`\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n\n</details>\n\n<details><summary>.forgejo/workflows/fuzz-weekly.yml (1)</summary>\n\n - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`\n\n</details>\n\n<details><summary>.forgejo/workflows/scan-weekly.yml (2)</summary>\n\n - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]\n - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0` → [Updates: `1.76.1`]\n - `moby/moby 29.9.3` → [Updates: `29.10.2`]\n\n</details>\n\n<details><summary>Dockerfile (3)</summary>\n\n - `gilbertchen/duplicacy 3.3.0` → [Updates: `3.3.1`]\n - `rclone/rclone 1.76.0` → [Updates: `1.76.1`]\n - `moby/moby 29.9.3` → [Updates: `29.10.2`]\n\n</details>\n\n<details><summary>tests/integration/podman.sh (1)</summary>\n\n - `quay.io/podman/stable v6.1.3@sha256:1d280cfab8e4cdaa221229c121f681c67463fbd82ad2fa6d13fdcf91c6fc747e` → [Updates: `v6.2.1`]\n\n</details>\n\n</blockquote>\n</details>\n\n",
   "closed_at": null,
   "comments": [],
   "created_at": "2026-05-05T16:30:21-07:00",
@@ -6098,7 +6098,7 @@
   "closed_at": "2026-11-05T21:21:15-08:00",
   "comments": [],
   "created_at": "2026-11-05T01:02:27-08:00",
-  "head": "refs/pull/317/head",
+  "head": "renovate/debian-2026.x",
   "kind": "pull",
   "labels": [],
   "merge_commit_sha": "3e6c2335e55b2664fbd009ad329548b7758746c5",
@@ -6554,10 +6554,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `e6b587df45`: The PR updates the Docker CLI version but fails to update the corresponding SHA256 checksums, which will cause the Docker image build to fail during verification.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:160`) SHA256 checksums not updated for new version: DOCKER_CLI_VERSION is bumped to 29.10.2 but DOCKER_CLI_SHA256_AMD64 (line 160) and DOCKER_CLI_SHA256_ARM64 (line 161) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.2 downloads and the image build will fail. CONTRIBUTING.md states: 'checksum-pinned downloads, which need a maintainer to update the checksums.' Update both ARG values to the SHA256 digests of the 29.10.2 docker-cli archives (amd64 and arm64) before merging.\n  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step. This is exactly the case CONTRIBUTING.md calls out: 'checksum-pinned downloads, which need a maintainer to update the checksums.'\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNjAsICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiRE9DS0VSX0NMSV9WRVJTSU9OIGlzIGJ1bXBlZCB0byAyOS4xMC4yIGJ1dCBET0NLRVJfQ0xJX1NIQTI1Nl9BTUQ2NCAobGluZSAxNjApIGFuZCBET0NLRVJfQ0xJX1NIQTI1Nl9BUk02NCAobGluZSAxNjEpIHN0aWxsIGhvbGQgdGhlIGRpZ2VzdHMgb2YgdGhlIDI5LjkuMyBhcmNoaXZlcy4gVGhlIERvY2tlcmZpbGUgY29tbWVudCBzYXlzIHRoZXNlIGFyZSAndGhlIGRpZ2VzdHMgb2YgdGhlIHJldmlld2VkIGFyY2hpdmVzJywgc28gdGhlIGJ1aWxkJ3MgY2hlY2tzdW0gdmVyaWZpY2F0aW9uIHdpbGwgcmVqZWN0IHRoZSAyOS4xMC4yIGRvd25sb2FkcyBhbmQgdGhlIGltYWdlIGJ1aWxkIHdpbGwgZmFpbC4gQ09OVFJJQlVUSU5HLm1kIHN0YXRlczogJ2NoZWNrc3VtLXBpbm5lZCBkb3dubG9hZHMsIHdoaWNoIG5lZWQgYSBtYWludGFpbmVyIHRvIHVwZGF0ZSB0aGUgY2hlY2tzdW1zLicgVXBkYXRlIGJvdGggQVJHIHZhbHVlcyB0byB0aGUgU0hBMjU2IGRpZ2VzdHMgb2YgdGhlIDI5LjEwLjIgZG9ja2VyLWNsaSBhcmNoaXZlcyAoYW1kNjQgYW5kIGFybTY0KSBiZWZvcmUgbWVyZ2luZy4iLCAicmVzcG9uc2UiOiAiTm8gcmVwbHkgZnJvbSB0aGUgYXV0aG9yIGFuZCB0aGUgZGlmZiBpcyB1bmNoYW5nZWQuIFRoZSBjaGVja3N1bXMgbXVzdCBtYXRjaCB0aGUgbmV3IGFyY2hpdmVzIG9yIHRoZSBidWlsZCBmYWlscyBhdCB0aGUgdmVyaWZpY2F0aW9uIHN0ZXAuIFRoaXMgaXMgZXhhY3RseSB0aGUgY2FzZSBDT05UUklCVVRJTkcubWQgY2FsbHMgb3V0OiAnY2hlY2tzdW0tcGlubmVkIGRvd25sb2Fkcywgd2hpY2ggbmVlZCBhIG1haW50YWluZXIgdG8gdXBkYXRlIHRoZSBjaGVja3N1bXMuJyJ9XQ== -->",
+    "body": "<!-- ai-review -->\n**AI review** of `cecd814142`: The PR bumps DOCKER_CLI_VERSION to 29.10.2 but leaves the SHA256 checksums at the 29.9.3 values, so the Dockerfile's checksum verification will reject the new archives and the image build will fail. This is the exact scenario CONTRIBUTING.md flags for checksum-pinned Renovate updates.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:160`) SHA256 checksums not updated for new version: DOCKER_CLI_VERSION is bumped to 29.10.2 but DOCKER_CLI_SHA256_AMD64 (line 160) and DOCKER_CLI_SHA256_ARM64 (line 161) still hold the digests of the 29.9.3 archives. The Dockerfile comment says these are 'the digests of the reviewed archives', so the build's checksum verification will reject the 29.10.2 downloads and the image build will fail. CONTRIBUTING.md states: 'checksum-pinned downloads, which need a maintainer to update the checksums.' Update both ARG values to the SHA256 digests of the 29.10.2 docker-cli archives (amd64 and arm64) before merging.\n  - Reviewer: No reply from the author and the diff is unchanged. The checksums must match the new archives or the build fails at the verification step. This is exactly the case CONTRIBUTING.md calls out: 'checksum-pinned downloads, which need a maintainer to update the checksums.'\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAxNjAsICJzZXZlcml0eSI6ICJibG9ja2luZyIsICJzdGF0dXMiOiAib3BlbiIsICJ0aXRsZSI6ICJTSEEyNTYgY2hlY2tzdW1zIG5vdCB1cGRhdGVkIGZvciBuZXcgdmVyc2lvbiIsICJkZXRhaWwiOiAiRE9DS0VSX0NMSV9WRVJTSU9OIGlzIGJ1bXBlZCB0byAyOS4xMC4yIGJ1dCBET0NLRVJfQ0xJX1NIQTI1Nl9BTUQ2NCAobGluZSAxNjApIGFuZCBET0NLRVJfQ0xJX1NIQTI1Nl9BUk02NCAobGluZSAxNjEpIHN0aWxsIGhvbGQgdGhlIGRpZ2VzdHMgb2YgdGhlIDI5LjkuMyBhcmNoaXZlcy4gVGhlIERvY2tlcmZpbGUgY29tbWVudCBzYXlzIHRoZXNlIGFyZSAndGhlIGRpZ2VzdHMgb2YgdGhlIHJldmlld2VkIGFyY2hpdmVzJywgc28gdGhlIGJ1aWxkJ3MgY2hlY2tzdW0gdmVyaWZpY2F0aW9uIHdpbGwgcmVqZWN0IHRoZSAyOS4xMC4yIGRvd25sb2FkcyBhbmQgdGhlIGltYWdlIGJ1aWxkIHdpbGwgZmFpbC4gQ09OVFJJQlVUSU5HLm1kIHN0YXRlczogJ2NoZWNrc3VtLXBpbm5lZCBkb3dubG9hZHMsIHdoaWNoIG5lZWQgYSBtYWludGFpbmVyIHRvIHVwZGF0ZSB0aGUgY2hlY2tzdW1zLicgVXBkYXRlIGJvdGggQVJHIHZhbHVlcyB0byB0aGUgU0hBMjU2IGRpZ2VzdHMgb2YgdGhlIDI5LjEwLjIgZG9ja2VyLWNsaSBhcmNoaXZlcyAoYW1kNjQgYW5kIGFybTY0KSBiZWZvcmUgbWVyZ2luZy4iLCAicmVzcG9uc2UiOiAiTm8gcmVwbHkgZnJvbSB0aGUgYXV0aG9yIGFuZCB0aGUgZGlmZiBpcyB1bmNoYW5nZWQuIFRoZSBjaGVja3N1bXMgbXVzdCBtYXRjaCB0aGUgbmV3IGFyY2hpdmVzIG9yIHRoZSBidWlsZCBmYWlscyBhdCB0aGUgdmVyaWZpY2F0aW9uIHN0ZXAuIFRoaXMgaXMgZXhhY3RseSB0aGUgY2FzZSBDT05UUklCVVRJTkcubWQgY2FsbHMgb3V0OiAnY2hlY2tzdW0tcGlubmVkIGRvd25sb2Fkcywgd2hpY2ggbmVlZCBhIG1haW50YWluZXIgdG8gdXBkYXRlIHRoZSBjaGVja3N1bXMuJyJ9XQ== -->",
     "created_at": "2026-11-17T15:02:37-08:00",
     "id": 36637,
-    "updated_at": "2026-12-16T15:06:04-08:00",
+    "updated_at": "2026-12-21T02:07:52-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -6600,10 +6600,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `b948c6fa8f`: Clean Renovate dependency bump of the Docker CLI image (29.9.3-cli → 29.10.2-cli) in the e2e test Dockerfile, pinned by digest and referencing the standing issue #349. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `58ff4a3074`: Clean Renovate dependency bump of the Docker CLI image (29.9.3-cli → 29.10.2-cli) in the e2e test Dockerfile, with the SHA-256 digest updated accordingly. Single-line change, references the standing dependency-update issue, no code or test changes needed.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T15:03:02-08:00",
     "id": 36639,
-    "updated_at": "2026-12-16T15:06:15-08:00",
+    "updated_at": "2026-12-21T02:08:05-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -6665,10 +6665,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `0b60731787`: The version bump to 3.3.1 is correct but the SHA256 checksum for the source tarball was not updated, which will cause the Dockerfile download integrity check to fail and the image build to break. The README also still references 3.3.0.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:28`) DUPLICACY_SOURCE_SHA256 not updated for 3.3.1: The version was bumped to 3.3.1 but `ARG DUPLICACY_SOURCE_SHA256` still holds the hash for the 3.3.0 artifact (`dea27ecb…`). The 3.3.1 release notes confirm the tarball was rebuilt with Go 1.26.11, so its SHA256 differs. The `Dockerfile download integrity` CI check will reject the download and the image build will fail. The Renovate annotation on line 26 only tracks the ENV version, not the ARG hash, so this must be updated manually. Look up the published checksum for the v3.3.1 source tarball and update the ARG value.\n  - Reviewer: Still open. The diff confirms the ARG line is unchanged (context line, no +/-). The 3.3.1 release notes state it was built with Go 1.26.11, so the tarball content and its SHA256 differ from 3.3.0. The `Dockerfile download integrity` CI check will fail. Please update the hash to the correct value for the v3.3.1 source tarball.\n- **F2** (suggestion, `README.md:1`) README still references Duplicacy 3.3.0: Rule 10 requires docs to change in the same PR as the behaviour they describe. The README links to `…/tree/v3.3.0` and names \"Duplicacy 3.3.0\" in both the intro paragraph and the Licensing section. Update those references to 3.3.1 so the docs match the code.\n  - Reviewer: Still open. The README should be updated in this PR to match the new Duplicacy version. Renovate cannot do this automatically, so the maintainer should amend the PR or push a follow-up commit before merge.\n\n### Withdrawn\n\n- **F3** (suggestion, `.forgejo/scripts/prepare-release-tree.sh:1`) PR bundles a release-workflow redesign with a one-line dependency bump (rules 7, 8): Withdrawn: the actual diff contains only the single Dockerfile line change. No release-workflow files appear in the diff.\n  - Reviewer: The diff I can see is limited to the one-line Dockerfile change. There are no release-workflow files in the diff, so the bundling concern does not apply. Withdrawing.\n- **F4** (suggestion, `.forgejo/scripts/ai-review.py:286`) Unrelated ai-review.py redesign bundled with a dependency bump (rules 7, 8): Withdrawn: the diff provided contains only the Dockerfile change. There is no ai-review.py or ai-review.yml modification in this PR. The finding was based on content not present in the diff. (Not blocking: it did not cite a changed file and line.)\n  - Reviewer: Re-examining the diff, it contains only the single Dockerfile ENV line change. No ai-review.py or ai-review.yml changes are present. Withdrawing this finding.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAyOCwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIkRVUExJQ0FDWV9TT1VSQ0VfU0hBMjU2IG5vdCB1cGRhdGVkIGZvciAzLjMuMSIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gd2FzIGJ1bXBlZCB0byAzLjMuMSBidXQgYEFSRyBEVVBMSUNBQ1lfU09VUkNFX1NIQTI1NmAgc3RpbGwgaG9sZHMgdGhlIGhhc2ggZm9yIHRoZSAzLjMuMCBhcnRpZmFjdCAoYGRlYTI3ZWNiXHUyMDI2YCkuIFRoZSAzLjMuMSByZWxlYXNlIG5vdGVzIGNvbmZpcm0gdGhlIHRhcmJhbGwgd2FzIHJlYnVpbHQgd2l0aCBHbyAxLjI2LjExLCBzbyBpdHMgU0hBMjU2IGRpZmZlcnMuIFRoZSBgRG9ja2VyZmlsZSBkb3dubG9hZCBpbnRlZ3JpdHlgIENJIGNoZWNrIHdpbGwgcmVqZWN0IHRoZSBkb3dubG9hZCBhbmQgdGhlIGltYWdlIGJ1aWxkIHdpbGwgZmFpbC4gVGhlIFJlbm92YXRlIGFubm90YXRpb24gb24gbGluZSAyNiBvbmx5IHRyYWNrcyB0aGUgRU5WIHZlcnNpb24sIG5vdCB0aGUgQVJHIGhhc2gsIHNvIHRoaXMgbXVzdCBiZSB1cGRhdGVkIG1hbnVhbGx5LiBMb29rIHVwIHRoZSBwdWJsaXNoZWQgY2hlY2tzdW0gZm9yIHRoZSB2My4zLjEgc291cmNlIHRhcmJhbGwgYW5kIHVwZGF0ZSB0aGUgQVJHIHZhbHVlLiIsICJyZXNwb25zZSI6ICJTdGlsbCBvcGVuLiBUaGUgZGlmZiBjb25maXJtcyB0aGUgQVJHIGxpbmUgaXMgdW5jaGFuZ2VkIChjb250ZXh0IGxpbmUsIG5vICsvLSkuIFRoZSAzLjMuMSByZWxlYXNlIG5vdGVzIHN0YXRlIGl0IHdhcyBidWlsdCB3aXRoIEdvIDEuMjYuMTEsIHNvIHRoZSB0YXJiYWxsIGNvbnRlbnQgYW5kIGl0cyBTSEEyNTYgZGlmZmVyIGZyb20gMy4zLjAuIFRoZSBgRG9ja2VyZmlsZSBkb3dubG9hZCBpbnRlZ3JpdHlgIENJIGNoZWNrIHdpbGwgZmFpbC4gUGxlYXNlIHVwZGF0ZSB0aGUgaGFzaCB0byB0aGUgY29ycmVjdCB2YWx1ZSBmb3IgdGhlIHYzLjMuMSBzb3VyY2UgdGFyYmFsbC4ifSwgeyJpZCI6ICJGMiIsICJmaWxlIjogIlJFQURNRS5tZCIsICJsaW5lIjogMSwgInNldmVyaXR5IjogInN1Z2dlc3Rpb24iLCAic3RhdHVzIjogIm9wZW4iLCAidGl0bGUiOiAiUkVBRE1FIHN0aWxsIHJlZmVyZW5jZXMgRHVwbGljYWN5IDMuMy4wIiwgImRldGFpbCI6ICJSdWxlIDEwIHJlcXVpcmVzIGRvY3MgdG8gY2hhbmdlIGluIHRoZSBzYW1lIFBSIGFzIHRoZSBiZWhhdmlvdXIgdGhleSBkZXNjcmliZS4gVGhlIFJFQURNRSBsaW5rcyB0byBgXHUyMDI2L3RyZWUvdjMuMy4wYCBhbmQgbmFtZXMgXCJEdXBsaWNhY3kgMy4zLjBcIiBpbiBib3RoIHRoZSBpbnRybyBwYXJhZ3JhcGggYW5kIHRoZSBMaWNlbnNpbmcgc2VjdGlvbi4gVXBkYXRlIHRob3NlIHJlZmVyZW5jZXMgdG8gMy4zLjEgc28gdGhlIGRvY3MgbWF0Y2ggdGhlIGNvZGUuIiwgInJlc3BvbnNlIjogIlN0aWxsIG9wZW4uIFRoZSBSRUFETUUgc2hvdWxkIGJlIHVwZGF0ZWQgaW4gdGhpcyBQUiB0byBtYXRjaCB0aGUgbmV3IER1cGxpY2FjeSB2ZXJzaW9uLiBSZW5vdmF0ZSBjYW5ub3QgZG8gdGhpcyBhdXRvbWF0aWNhbGx5LCBzbyB0aGUgbWFpbnRhaW5lciBzaG91bGQgYW1lbmQgdGhlIFBSIG9yIHB1c2ggYSBmb2xsb3ctdXAgY29tbWl0IGJlZm9yZSBtZXJnZS4ifSwgeyJpZCI6ICJGMyIsICJmaWxlIjogIi5mb3JnZWpvL3NjcmlwdHMvcHJlcGFyZS1yZWxlYXNlLXRyZWUuc2giLCAibGluZSI6IDEsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJ3aXRoZHJhd24iLCAidGl0bGUiOiAiUFIgYnVuZGxlcyBhIHJlbGVhc2Utd29ya2Zsb3cgcmVkZXNpZ24gd2l0aCBhIG9uZS1saW5lIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGFjdHVhbCBkaWZmIGNvbnRhaW5zIG9ubHkgdGhlIHNpbmdsZSBEb2NrZXJmaWxlIGxpbmUgY2hhbmdlLiBObyByZWxlYXNlLXdvcmtmbG93IGZpbGVzIGFwcGVhciBpbiB0aGUgZGlmZi4iLCAicmVzcG9uc2UiOiAiVGhlIGRpZmYgSSBjYW4gc2VlIGlzIGxpbWl0ZWQgdG8gdGhlIG9uZS1saW5lIERvY2tlcmZpbGUgY2hhbmdlLiBUaGVyZSBhcmUgbm8gcmVsZWFzZS13b3JrZmxvdyBmaWxlcyBpbiB0aGUgZGlmZiwgc28gdGhlIGJ1bmRsaW5nIGNvbmNlcm4gZG9lcyBub3QgYXBwbHkuIFdpdGhkcmF3aW5nLiJ9LCB7ImlkIjogIkY0IiwgImZpbGUiOiAiLmZvcmdlam8vc2NyaXB0cy9haS1yZXZpZXcucHkiLCAibGluZSI6IDI4NiwgInNldmVyaXR5IjogInN1Z2dlc3Rpb24iLCAic3RhdHVzIjogIndpdGhkcmF3biIsICJ0aXRsZSI6ICJVbnJlbGF0ZWQgYWktcmV2aWV3LnB5IHJlZGVzaWduIGJ1bmRsZWQgd2l0aCBhIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGRpZmYgcHJvdmlkZWQgY29udGFpbnMgb25seSB0aGUgRG9ja2VyZmlsZSBjaGFuZ2UuIFRoZXJlIGlzIG5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIG1vZGlmaWNhdGlvbiBpbiB0aGlzIFBSLiBUaGUgZmluZGluZyB3YXMgYmFzZWQgb24gY29udGVudCBub3QgcHJlc2VudCBpbiB0aGUgZGlmZi4gKE5vdCBibG9ja2luZzogaXQgZGlkIG5vdCBjaXRlIGEgY2hhbmdlZCBmaWxlIGFuZCBsaW5lLikiLCAicmVzcG9uc2UiOiAiUmUtZXhhbWluaW5nIHRoZSBkaWZmLCBpdCBjb250YWlucyBvbmx5IHRoZSBzaW5nbGUgRG9ja2VyZmlsZSBFTlYgbGluZSBjaGFuZ2UuIE5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIGNoYW5nZXMgYXJlIHByZXNlbnQuIFdpdGhkcmF3aW5nIHRoaXMgZmluZGluZy4ifV0= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `a2914a53de`: The one-line version bump from 3.3.0 to 3.3.1 is correct in scope, but the DUPLICACY_SOURCE_SHA256 hash was not updated and will cause the build to fail. The README still references 3.3.0.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:28`) DUPLICACY_SOURCE_SHA256 not updated for 3.3.1: The version was bumped to 3.3.1 but `ARG DUPLICACY_SOURCE_SHA256` still holds the hash for the 3.3.0 artifact (`dea27ecb…`). The 3.3.1 release notes confirm the tarball was rebuilt with Go 1.26.11, so its SHA256 differs. The `Dockerfile download integrity` CI check will reject the download and the image build will fail. The Renovate annotation on line 26 only tracks the ENV version, not the ARG hash, so this must be updated manually. Look up the published checksum for the v3.3.1 source tarball and update the ARG value.\n  - Reviewer: Still open. The diff confirms the ARG line is unchanged (context line, no +/-). The 3.3.1 release notes state it was built with Go 1.26.11, so the tarball content and its SHA256 differ from 3.3.0. The `Dockerfile download integrity` CI check will fail. Please update the hash to the correct value for the v3.3.1 source tarball.\n- **F2** (suggestion, `README.md:1`) README still references Duplicacy 3.3.0: Rule 10 requires docs to change in the same PR as the behaviour they describe. The README links to `…/tree/v3.3.0` and names \"Duplicacy 3.3.0\" in both the intro paragraph and the Licensing section. Update those references to 3.3.1 so the docs match the code.\n  - Reviewer: Still open. The README should be updated in this PR to match the new Duplicacy version. Renovate cannot do this automatically, so the maintainer should amend the PR or push a follow-up commit before merge.\n\n### Withdrawn\n\n- **F3** (suggestion, `.forgejo/scripts/prepare-release-tree.sh:1`) PR bundles a release-workflow redesign with a one-line dependency bump (rules 7, 8): Withdrawn: the actual diff contains only the single Dockerfile line change. No release-workflow files appear in the diff.\n  - Reviewer: The diff I can see is limited to the one-line Dockerfile change. There are no release-workflow files in the diff, so the bundling concern does not apply. Withdrawing.\n- **F4** (suggestion, `.forgejo/scripts/ai-review.py:286`) Unrelated ai-review.py redesign bundled with a dependency bump (rules 7, 8): Withdrawn: the diff provided contains only the Dockerfile change. There is no ai-review.py or ai-review.yml modification in this PR. The finding was based on content not present in the diff. (Not blocking: it did not cite a changed file and line.)\n  - Reviewer: Re-examining the diff, it contains only the single Dockerfile ENV line change. No ai-review.py or ai-review.yml changes are present. Withdrawing this finding.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiAyOCwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIkRVUExJQ0FDWV9TT1VSQ0VfU0hBMjU2IG5vdCB1cGRhdGVkIGZvciAzLjMuMSIsICJkZXRhaWwiOiAiVGhlIHZlcnNpb24gd2FzIGJ1bXBlZCB0byAzLjMuMSBidXQgYEFSRyBEVVBMSUNBQ1lfU09VUkNFX1NIQTI1NmAgc3RpbGwgaG9sZHMgdGhlIGhhc2ggZm9yIHRoZSAzLjMuMCBhcnRpZmFjdCAoYGRlYTI3ZWNiXHUyMDI2YCkuIFRoZSAzLjMuMSByZWxlYXNlIG5vdGVzIGNvbmZpcm0gdGhlIHRhcmJhbGwgd2FzIHJlYnVpbHQgd2l0aCBHbyAxLjI2LjExLCBzbyBpdHMgU0hBMjU2IGRpZmZlcnMuIFRoZSBgRG9ja2VyZmlsZSBkb3dubG9hZCBpbnRlZ3JpdHlgIENJIGNoZWNrIHdpbGwgcmVqZWN0IHRoZSBkb3dubG9hZCBhbmQgdGhlIGltYWdlIGJ1aWxkIHdpbGwgZmFpbC4gVGhlIFJlbm92YXRlIGFubm90YXRpb24gb24gbGluZSAyNiBvbmx5IHRyYWNrcyB0aGUgRU5WIHZlcnNpb24sIG5vdCB0aGUgQVJHIGhhc2gsIHNvIHRoaXMgbXVzdCBiZSB1cGRhdGVkIG1hbnVhbGx5LiBMb29rIHVwIHRoZSBwdWJsaXNoZWQgY2hlY2tzdW0gZm9yIHRoZSB2My4zLjEgc291cmNlIHRhcmJhbGwgYW5kIHVwZGF0ZSB0aGUgQVJHIHZhbHVlLiIsICJyZXNwb25zZSI6ICJTdGlsbCBvcGVuLiBUaGUgZGlmZiBjb25maXJtcyB0aGUgQVJHIGxpbmUgaXMgdW5jaGFuZ2VkIChjb250ZXh0IGxpbmUsIG5vICsvLSkuIFRoZSAzLjMuMSByZWxlYXNlIG5vdGVzIHN0YXRlIGl0IHdhcyBidWlsdCB3aXRoIEdvIDEuMjYuMTEsIHNvIHRoZSB0YXJiYWxsIGNvbnRlbnQgYW5kIGl0cyBTSEEyNTYgZGlmZmVyIGZyb20gMy4zLjAuIFRoZSBgRG9ja2VyZmlsZSBkb3dubG9hZCBpbnRlZ3JpdHlgIENJIGNoZWNrIHdpbGwgZmFpbC4gUGxlYXNlIHVwZGF0ZSB0aGUgaGFzaCB0byB0aGUgY29ycmVjdCB2YWx1ZSBmb3IgdGhlIHYzLjMuMSBzb3VyY2UgdGFyYmFsbC4ifSwgeyJpZCI6ICJGMiIsICJmaWxlIjogIlJFQURNRS5tZCIsICJsaW5lIjogMSwgInNldmVyaXR5IjogInN1Z2dlc3Rpb24iLCAic3RhdHVzIjogIm9wZW4iLCAidGl0bGUiOiAiUkVBRE1FIHN0aWxsIHJlZmVyZW5jZXMgRHVwbGljYWN5IDMuMy4wIiwgImRldGFpbCI6ICJSdWxlIDEwIHJlcXVpcmVzIGRvY3MgdG8gY2hhbmdlIGluIHRoZSBzYW1lIFBSIGFzIHRoZSBiZWhhdmlvdXIgdGhleSBkZXNjcmliZS4gVGhlIFJFQURNRSBsaW5rcyB0byBgXHUyMDI2L3RyZWUvdjMuMy4wYCBhbmQgbmFtZXMgXCJEdXBsaWNhY3kgMy4zLjBcIiBpbiBib3RoIHRoZSBpbnRybyBwYXJhZ3JhcGggYW5kIHRoZSBMaWNlbnNpbmcgc2VjdGlvbi4gVXBkYXRlIHRob3NlIHJlZmVyZW5jZXMgdG8gMy4zLjEgc28gdGhlIGRvY3MgbWF0Y2ggdGhlIGNvZGUuIiwgInJlc3BvbnNlIjogIlN0aWxsIG9wZW4uIFRoZSBSRUFETUUgc2hvdWxkIGJlIHVwZGF0ZWQgaW4gdGhpcyBQUiB0byBtYXRjaCB0aGUgbmV3IER1cGxpY2FjeSB2ZXJzaW9uLiBSZW5vdmF0ZSBjYW5ub3QgZG8gdGhpcyBhdXRvbWF0aWNhbGx5LCBzbyB0aGUgbWFpbnRhaW5lciBzaG91bGQgYW1lbmQgdGhlIFBSIG9yIHB1c2ggYSBmb2xsb3ctdXAgY29tbWl0IGJlZm9yZSBtZXJnZS4ifSwgeyJpZCI6ICJGMyIsICJmaWxlIjogIi5mb3JnZWpvL3NjcmlwdHMvcHJlcGFyZS1yZWxlYXNlLXRyZWUuc2giLCAibGluZSI6IDEsICJzZXZlcml0eSI6ICJzdWdnZXN0aW9uIiwgInN0YXR1cyI6ICJ3aXRoZHJhd24iLCAidGl0bGUiOiAiUFIgYnVuZGxlcyBhIHJlbGVhc2Utd29ya2Zsb3cgcmVkZXNpZ24gd2l0aCBhIG9uZS1saW5lIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGFjdHVhbCBkaWZmIGNvbnRhaW5zIG9ubHkgdGhlIHNpbmdsZSBEb2NrZXJmaWxlIGxpbmUgY2hhbmdlLiBObyByZWxlYXNlLXdvcmtmbG93IGZpbGVzIGFwcGVhciBpbiB0aGUgZGlmZi4iLCAicmVzcG9uc2UiOiAiVGhlIGRpZmYgSSBjYW4gc2VlIGlzIGxpbWl0ZWQgdG8gdGhlIG9uZS1saW5lIERvY2tlcmZpbGUgY2hhbmdlLiBUaGVyZSBhcmUgbm8gcmVsZWFzZS13b3JrZmxvdyBmaWxlcyBpbiB0aGUgZGlmZiwgc28gdGhlIGJ1bmRsaW5nIGNvbmNlcm4gZG9lcyBub3QgYXBwbHkuIFdpdGhkcmF3aW5nLiJ9LCB7ImlkIjogIkY0IiwgImZpbGUiOiAiLmZvcmdlam8vc2NyaXB0cy9haS1yZXZpZXcucHkiLCAibGluZSI6IDI4NiwgInNldmVyaXR5IjogInN1Z2dlc3Rpb24iLCAic3RhdHVzIjogIndpdGhkcmF3biIsICJ0aXRsZSI6ICJVbnJlbGF0ZWQgYWktcmV2aWV3LnB5IHJlZGVzaWduIGJ1bmRsZWQgd2l0aCBhIGRlcGVuZGVuY3kgYnVtcCAocnVsZXMgNywgOCkiLCAiZGV0YWlsIjogIldpdGhkcmF3bjogdGhlIGRpZmYgcHJvdmlkZWQgY29udGFpbnMgb25seSB0aGUgRG9ja2VyZmlsZSBjaGFuZ2UuIFRoZXJlIGlzIG5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIG1vZGlmaWNhdGlvbiBpbiB0aGlzIFBSLiBUaGUgZmluZGluZyB3YXMgYmFzZWQgb24gY29udGVudCBub3QgcHJlc2VudCBpbiB0aGUgZGlmZi4gKE5vdCBibG9ja2luZzogaXQgZGlkIG5vdCBjaXRlIGEgY2hhbmdlZCBmaWxlIGFuZCBsaW5lLikiLCAicmVzcG9uc2UiOiAiUmUtZXhhbWluaW5nIHRoZSBkaWZmLCBpdCBjb250YWlucyBvbmx5IHRoZSBzaW5nbGUgRG9ja2VyZmlsZSBFTlYgbGluZSBjaGFuZ2UuIE5vIGFpLXJldmlldy5weSBvciBhaS1yZXZpZXcueW1sIGNoYW5nZXMgYXJlIHByZXNlbnQuIFdpdGhkcmF3aW5nIHRoaXMgZmluZGluZy4ifV0= -->",
     "created_at": "2026-11-17T15:02:42-08:00",
     "id": 36638,
-    "updated_at": "2026-12-16T15:05:34-08:00",
+    "updated_at": "2026-12-21T02:07:07-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7036,10 +7036,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `c246566d0e`: Clean Renovate dependency update bumping the Podman test image from v6.1.3 to v6.2.1 (which includes security fixes for CVE-2026-121885, CVE-2026-111361, CVE-2026-123876). Single-line change, digest-pinned, renovate comment preserved, correctly scoped to the standing issue #349.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `851882d483`: Clean Renovate minor-version bump of the Podman test image (v6.1.3 → v6.2.1) in the integration test helper, including the updated SHA-256 digest. Single-line change, correctly scoped, references the standing dependency-update issue, and picks up three security fixes in the new Podman release. No problems found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:02:29-08:00",
     "id": 37031,
-    "updated_at": "2026-12-16T20:06:03-08:00",
+    "updated_at": "2026-12-21T02:08:22-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7063,10 +7063,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `59ba144573`: Clean Renovate minor-version bump of the skopeo image (v1.24.1 → v1.25.1) across 6 pinned references in two workflow files. The tag and digest are updated consistently, the renovate annotations are preserved, the PR links to the standing dependency-update issue #349, and the existing CI pipeline exercises the updated image. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `29ccae79a7`: Clean Renovate minor-version bump of the pinned skopeo image (v1.24.1 → v1.25.1) across all six references in two workflow files, with the digest updated to match. The change is consistent, minimal, references the standing dependency-update issue #349, and includes upstream CVE fixes. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:03:19-08:00",
     "id": 37038,
-    "updated_at": "2026-12-16T20:06:00-08:00",
+    "updated_at": "2026-12-21T02:08:31-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -8098,10 +8098,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `628169ac32`: Straightforward Renovate minor-version bump of aquasec/trivy (0.76.2 → 0.77.0) with matching sha256 digests in both workflow files. Two-line diff, consistent across files, correctly linked to the standing dependency-update issue #349. No problems found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `db7ad4677a`: Clean Renovate minor-version bump of the aquasec/trivy CI scanner image (0.76.2 → 0.77.0) with matching SHA256 digests in both workflow files. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-12-01T03:02:29-08:00",
     "id": 60162,
-    "updated_at": "2026-12-16T15:05:53-08:00",
+    "updated_at": "2026-12-21T02:07:33-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -8125,10 +8125,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `44179d2269`: Straightforward Renovate bump of the shellcheck Docker image (tag + digest) in the publish workflow. One-line diff, correctly linked to the standing dependency-update issue #349, no application-code or test changes needed.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `67487d8e01`: Clean Renovate dependency bump of the pinned shellcheck Docker image from v0.11.0 to v0.12.0 (tag + digest). Single-line change, correctly scoped to the standing issue #349, no rule violations.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-12-02T21:03:07-08:00",
     "id": 65728,
-    "updated_at": "2026-12-16T15:06:26-08:00",
+    "updated_at": "2026-12-21T02:08:07-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -8556,10 +8556,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `0605fce5a1`: Clean, minimal Renovate dependency update bumping golangci-lint from v2.15.0 to v2.16.0 with the corresponding SHA256 digest. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `98059f72f0`: Routine Renovate dependency bump of golangci-lint from v2.15.0 to v2.16.0 with updated SHA256 digest, referencing the standing issue #349. Single-line change, correctly scoped, no issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-12-09T05:05:43-08:00",
     "id": 83996,
-    "updated_at": "2026-12-16T15:06:19-08:00",
+    "updated_at": "2026-12-21T02:08:14-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -8667,10 +8667,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `bb90f7397c`: The PR updates the rclone version to 1.76.1 but fails to update the corresponding SHA256 checksums, which will cause the Docker build to fail.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:54`) SHA256 checksums not updated for rclone 1.76.1: RCLONE_VERSION is bumped to 1.76.1 but RCLONE_SHA256_AMD64 (line 54) and RCLONE_SHA256_ARM64 (line 55) still hold the 1.76.0 digests. The Dockerfile's download step verifies these checksums, so the build will fail. Per CONTRIBUTING.md, checksum-pinned downloads need a maintainer to update the checksums. Replace both ARG values with the correct SHA256 digests for the rclone 1.76.1 linux-amd64 and linux-arm64 binaries.\n  - Reviewer: The checksums must be updated to match the 1.76.1 binaries, otherwise the Docker build will fail during the verification step.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiA1NCwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIlNIQTI1NiBjaGVja3N1bXMgbm90IHVwZGF0ZWQgZm9yIHJjbG9uZSAxLjc2LjEiLCAiZGV0YWlsIjogIlJDTE9ORV9WRVJTSU9OIGlzIGJ1bXBlZCB0byAxLjc2LjEgYnV0IFJDTE9ORV9TSEEyNTZfQU1ENjQgKGxpbmUgNTQpIGFuZCBSQ0xPTkVfU0hBMjU2X0FSTTY0IChsaW5lIDU1KSBzdGlsbCBob2xkIHRoZSAxLjc2LjAgZGlnZXN0cy4gVGhlIERvY2tlcmZpbGUncyBkb3dubG9hZCBzdGVwIHZlcmlmaWVzIHRoZXNlIGNoZWNrc3Vtcywgc28gdGhlIGJ1aWxkIHdpbGwgZmFpbC4gUGVyIENPTlRSSUJVVElORy5tZCwgY2hlY2tzdW0tcGlubmVkIGRvd25sb2FkcyBuZWVkIGEgbWFpbnRhaW5lciB0byB1cGRhdGUgdGhlIGNoZWNrc3Vtcy4gUmVwbGFjZSBib3RoIEFSRyB2YWx1ZXMgd2l0aCB0aGUgY29ycmVjdCBTSEEyNTYgZGlnZXN0cyBmb3IgdGhlIHJjbG9uZSAxLjc2LjEgbGludXgtYW1kNjQgYW5kIGxpbnV4LWFybTY0IGJpbmFyaWVzLiIsICJyZXNwb25zZSI6ICJUaGUgY2hlY2tzdW1zIG11c3QgYmUgdXBkYXRlZCB0byBtYXRjaCB0aGUgMS43Ni4xIGJpbmFyaWVzLCBvdGhlcndpc2UgdGhlIERvY2tlciBidWlsZCB3aWxsIGZhaWwgZHVyaW5nIHRoZSB2ZXJpZmljYXRpb24gc3RlcC4ifV0= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `fc4bee0c00`: The rclone version is bumped to 1.76.1 but the SHA256 checksums for both amd64 and arm64 binaries are unchanged from 1.76.0, which will cause the Docker build to fail at the download verification step. This is the maintainer step that CONTRIBUTING.md explicitly requires for checksum-pinned Renovate updates.\n\n### Open\n\n- **F1** (**blocking**, `Dockerfile:54`) SHA256 checksums not updated for rclone 1.76.1: RCLONE_VERSION is bumped to 1.76.1 but RCLONE_SHA256_AMD64 (line 54) and RCLONE_SHA256_ARM64 (line 55) still hold the 1.76.0 digests. The Dockerfile's download step verifies these checksums, so the build will fail. Per CONTRIBUTING.md, checksum-pinned downloads need a maintainer to update the checksums. Replace both ARG values with the correct SHA256 digests for the rclone 1.76.1 linux-amd64 and linux-arm64 binaries.\n  - Reviewer: The checksums must be updated to match the 1.76.1 binaries, otherwise the Docker build will fail during the verification step. This is the expected maintainer step noted in CONTRIBUTING.md for checksum-pinned Renovate updates.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICJEb2NrZXJmaWxlIiwgImxpbmUiOiA1NCwgInNldmVyaXR5IjogImJsb2NraW5nIiwgInN0YXR1cyI6ICJvcGVuIiwgInRpdGxlIjogIlNIQTI1NiBjaGVja3N1bXMgbm90IHVwZGF0ZWQgZm9yIHJjbG9uZSAxLjc2LjEiLCAiZGV0YWlsIjogIlJDTE9ORV9WRVJTSU9OIGlzIGJ1bXBlZCB0byAxLjc2LjEgYnV0IFJDTE9ORV9TSEEyNTZfQU1ENjQgKGxpbmUgNTQpIGFuZCBSQ0xPTkVfU0hBMjU2X0FSTTY0IChsaW5lIDU1KSBzdGlsbCBob2xkIHRoZSAxLjc2LjAgZGlnZXN0cy4gVGhlIERvY2tlcmZpbGUncyBkb3dubG9hZCBzdGVwIHZlcmlmaWVzIHRoZXNlIGNoZWNrc3Vtcywgc28gdGhlIGJ1aWxkIHdpbGwgZmFpbC4gUGVyIENPTlRSSUJVVElORy5tZCwgY2hlY2tzdW0tcGlubmVkIGRvd25sb2FkcyBuZWVkIGEgbWFpbnRhaW5lciB0byB1cGRhdGUgdGhlIGNoZWNrc3Vtcy4gUmVwbGFjZSBib3RoIEFSRyB2YWx1ZXMgd2l0aCB0aGUgY29ycmVjdCBTSEEyNTYgZGlnZXN0cyBmb3IgdGhlIHJjbG9uZSAxLjc2LjEgbGludXgtYW1kNjQgYW5kIGxpbnV4LWFybTY0IGJpbmFyaWVzLiIsICJyZXNwb25zZSI6ICJUaGUgY2hlY2tzdW1zIG11c3QgYmUgdXBkYXRlZCB0byBtYXRjaCB0aGUgMS43Ni4xIGJpbmFyaWVzLCBvdGhlcndpc2UgdGhlIERvY2tlciBidWlsZCB3aWxsIGZhaWwgZHVyaW5nIHRoZSB2ZXJpZmljYXRpb24gc3RlcC4gVGhpcyBpcyB0aGUgZXhwZWN0ZWQgbWFpbnRhaW5lciBzdGVwIG5vdGVkIGluIENPTlRSSUJVVElORy5tZCBmb3IgY2hlY2tzdW0tcGlubmVkIFJlbm92YXRlIHVwZGF0ZXMuIn1d -->",
     "created_at": "2026-12-09T13:03:42-08:00",
     "id": 84586,
-    "updated_at": "2026-12-16T15:05:41-08:00",
+    "updated_at": "2026-12-21T02:07:20-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -9047,6 +9047,220 @@
   "reviews": [],
   "state": "closed",
   "title": "Release v1.0.0-rc.10",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Update | Change |\n|---|---|---|\n| [ghcr.io/sigstore/cosign/cosign](https://github.com/GoogleContainerTools/distroless) | patch | `v3.1.6` → `v3.1.7` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40MC4wIiwibGFiZWxzIjpbImRvY2tlciIsIm1lcmdlLXF1ZXVlIiwicGF0Y2gtdXBkYXRlIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS40MC4wIn0=-->\n",
+  "closed_at": "2026-12-17T10:26:28-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `e0290ee59e`: Straightforward Renovate patch bump of the cosign signing image (v3.1.6 → v3.1.7) in the Docker publish workflow, pinned by digest, linked to the standing dependency-update issue #349. One-line change, no correctness, security, or test concerns.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-17T10:05:33-08:00",
+    "id": 112319,
+    "updated_at": "2026-12-17T10:05:33-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-17T10:05:21-08:00",
+  "head": "refs/pull/436/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "b3220a3a4c8ff7fe829f39423311c7d2749cf51a",
+  "merged": true,
+  "milestone": null,
+  "number": 436,
+  "reviews": [],
+  "state": "closed",
+  "title": "chore(deps): update ghcr.io/sigstore/cosign/cosign docker tag to v3.1.7",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "body": "The offsite mirror can refuse its own normal deletions and then stay stuck until someone runs `archiver mirror --allow-large`.\n\n**Seen on** Humble Pixels' `apps` VM, 1.0.0-rc.9 (rc.8 until December 14), with `PRUNE_KEEP=\"-keep 365:730 -keep 182:180 -keep 30:30 -keep 7:7 -keep 1:2\"` and hourly backups:\n1. December 13 to 15: the daily prune printed \"Leaving revisions ... for the next prune: a copy or restore is still reading them\" for every service, so nothing old was removed from the NAS.\n2. December 16, noon: the hold ended and the prune removed about 139 of 182 revisions of each service at once.\n3. Since then both copy workers refuse every pass with \"Mirror deletions ... refused\", and the host shows as degraded. Retention was never changed.\n\nIt doesn't recover alone. The NAS drops about 23 revisions a day and gains 24, so the share to delete stays above half.\n\n**Wanted:** a backlog that archiver's own hold caused shouldn't look like a shortened retention. Two options:\n- Judge a pass against what the configured policy would keep on that secondary, and refuse only when it deletes more than that.\n- Delete a backlog over several passes, each under the cap.\n\nThe cap should still stop a listing error or a real policy change.",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2026-12-17T10:09:23-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:ready",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 437,
+  "state": "open",
+  "title": "Offsite mirror refuses the backlog left by archiver's own prune hold",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [debian](https://hub.docker.com/_/debian) ([source](https://github.com/debuerreotype/docker-debian-artifacts)) | final | minor | `trixie-20261123-slim` → `trixie-20261218-slim` |\n| [debian](https://hub.docker.com/_/debian) ([source](https://github.com/debuerreotype/docker-debian-artifacts)) | stage | minor | `trixie-20261123-slim` → `trixie-20261218-slim` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about these updates again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40MC4zIiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuNDAuMyJ9-->\n",
+  "closed_at": null,
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `eabfbe1103`: Clean Renovate dependency update bumping the pinned Debian slim base image (tag + digest) consistently across all three FROM lines. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-18T19:07:25-08:00",
+    "id": 117014,
+    "updated_at": "2026-12-21T02:07:41-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-18T19:04:55-08:00",
+  "head": "renovate/debian-2026.x",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": null,
+  "merged": false,
+  "milestone": null,
+  "number": 438,
+  "reviews": [],
+  "state": "open",
+  "title": "chore(deps): update debian docker tag to trixie-20261218-slim",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) |  | digest | `0927a69` → `261318a` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | stage | digest | `0927a69` → `261318a` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | final | digest | `0927a69` → `261318a` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about these updates again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40My4zIiwibGFiZWxzIjpbImRvY2tlciIsIm1lcmdlLXF1ZXVlIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS40My4zIn0=-->\n",
+  "closed_at": "2026-12-19T00:23:36-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `2d54383c2b`: Clean Renovate digest bump for golang:1.27.5-trixie across all 7 pinned references; all occurrences updated consistently, no code or test changes needed.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-19T00:03:57-08:00",
+    "id": 118154,
+    "updated_at": "2026-12-19T00:03:57-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-19T00:03:46-08:00",
+  "head": "refs/pull/439/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "9f94e1ae737e451c2491ab5291d9de086b57182d",
+  "merged": true,
+  "milestone": null,
+  "number": 439,
+  "reviews": [],
+  "state": "closed",
+  "title": "chore(deps): update golang:1.27.5-trixie docker digest to 261318a",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) |  | digest | `261318a` → `7431b4b` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | stage | digest | `261318a` → `7431b4b` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | final | digest | `261318a` → `7431b4b` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about these updates again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40My4zIiwibGFiZWxzIjpbImRvY2tlciIsIm1lcmdlLXF1ZXVlIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS40My4zIn0=-->\n",
+  "closed_at": "2026-12-19T03:25:35-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `6bbbb9b4ea`: Clean Renovate digest update for golang:1.27.5-trixie across all Dockerfiles and workflow files. The tag is unchanged; only the pinned digest moves. No code, test, or config logic changes. The PR correctly references the standing dependency-update issue #349 and carries the merge-queue label as expected for a digest update.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-19T03:03:22-08:00",
+    "id": 118548,
+    "updated_at": "2026-12-19T03:03:22-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-19T03:03:11-08:00",
+  "head": "refs/pull/440/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "242dfed026fee39305d6a15565d1dd38397863b7",
+  "merged": true,
+  "milestone": null,
+  "number": 440,
+  "reviews": [],
+  "state": "closed",
+  "title": "chore(deps): update golang:1.27.5-trixie docker digest to 7431b4b",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "This PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) |  | digest | `7431b4b` → `9e90ede` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | stage | digest | `7431b4b` → `9e90ede` |\n| [golang](https://hub.docker.com/_/golang) ([source](https://github.com/docker-library/golang)) | final | digest | `7431b4b` → `9e90ede` |\n\n---\n\n### Configuration\n\n📅 **Schedule**: (UTC)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about these updates again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nRefs #349: standing issue for dependency updates.\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40My4zIiwibGFiZWxzIjpbImRvY2tlciIsIm1lcmdlLXF1ZXVlIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS40My4zIn0=-->\n",
+  "closed_at": "2026-12-19T09:22:06-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `89d88f14ed`: Clean Renovate digest bump for golang:1.27.5-trixie across all six pinned references; all occurrences updated consistently, renovate tracking comments preserved, no functional or security concerns.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-19T09:03:45-08:00",
+    "id": 119278,
+    "updated_at": "2026-12-19T09:03:45-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-19T09:03:33-08:00",
+  "head": "refs/pull/441/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "56ee305267d34cb53e0b82b3a640501423886960",
+  "merged": true,
+  "milestone": null,
+  "number": 441,
+  "reviews": [],
+  "state": "closed",
+  "title": "chore(deps): update golang:1.27.5-trixie docker digest to 9e90ede",
+  "user": "renovate"
+ },
+ {
+  "assignees": [],
+  "body": "The k8s weekly upload rule (`archiver_service:uploaded_bytes:7d`) sums `archiver_service_last_uploaded_bytes` over a time window, which counts eight nightly runs whenever the newest finishes earlier in the day than the one seven days before (bryantserver/k8s#4880). k8s now uses a 165-hour window as a stopgap.\n\nArchiver already keeps the last seven successful uploads per service in `Recent` (persisted as `recent_uploaded`). Export them as `archiver_service_recent_uploaded_bytes_sum` and `archiver_service_recent_uploads`, so the rule can sum exactly seven runs (requiring count 7 and a current success).\n\nPart of the backup overhaul, bryantserver/k8s#4883.",
+  "closed_at": "2026-12-21T01:04:24-08:00",
+  "comments": [
+   {
+    "body": "Merged in #443 (5375cfc). Ships with the next release; the k8s rule switch is tracked in bryantserver/k8s#4976.",
+    "created_at": "2026-12-21T01:05:25-08:00",
+    "id": 123603,
+    "updated_at": "2026-12-21T01:05:29-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-21T00:36:56-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:in-progress",
+   "type:feature"
+  ],
+  "milestone": null,
+  "number": 442,
+  "state": "closed",
+  "title": "Export the recent-uploads sum and count per service",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Adds two per-service gauges from the persisted upload history (`Recent`, kept in `.backup-state.json`, so they survive restarts):\n\n- `archiver_service_recent_uploaded_bytes`: total bytes uploaded by the last (up to) seven successful backups.\n- `archiver_service_recent_uploads`: how many backups that total covers (0-7).\n\nThe k8s weekly budget rule sums a time window of `archiver_service_last_uploaded_bytes`, which counts eight nightly runs when the newest finishes earlier in the day than the one a week before (bryantserver/k8s#4880). With these it can require exactly seven runs.\n\nTests: render for empty, partial, full, rollover and identical uploads, and the record -> state file -> status -> render path across the eighth upload. Docs note that a success whose stats could not be parsed counts as 0 bytes (pre-existing behaviour of `record`).\n\nCloses #442\n",
+  "closed_at": "2026-12-21T01:04:24-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `c5f0b0d11d`: Clean, focused PR adding two per-service Prometheus gauges (recent upload sum and count) from the existing `Recent` slice, with unit and integration tests covering empty/partial/full/rollover cases and the full record→state→render path. Docs and CHANGELOG updated. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-21T00:44:49-08:00",
+    "id": 123478,
+    "updated_at": "2026-12-21T00:44:49-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-21T00:44:09-08:00",
+  "head": "refs/pull/443/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "5375cfc230fd9112785cc7d6fce35ff6a2ed4902",
+  "merged": true,
+  "milestone": null,
+  "number": 443,
+  "reviews": [],
+  "state": "closed",
+  "title": "feat(metrics): export each service's recent upload total and count",
   "user": "cody"
  }
 ]

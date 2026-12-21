@@ -2,7 +2,7 @@
 
 - Kind: pull, state: closed, by renovate, created 2026-11-05T01:02:27-08:00
 - Labels: none; milestone: none
-- refs/pull/317/head -> main, merged: True
+- renovate/debian-2026.x -> main, merged: True
 
 This PR contains the following updates:
 

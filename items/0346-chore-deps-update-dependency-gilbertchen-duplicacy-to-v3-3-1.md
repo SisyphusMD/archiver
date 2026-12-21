@@ -55,7 +55,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T15:02:42-08:00
 
 <!-- ai-review -->
-**AI review** of `0b60731787`: The version bump to 3.3.1 is correct but the SHA256 checksum for the source tarball was not updated, which will cause the Dockerfile download integrity check to fail and the image build to break. The README also still references 3.3.0.
+**AI review** of `a2914a53de`: The one-line version bump from 3.3.0 to 3.3.1 is correct in scope, but the DUPLICACY_SOURCE_SHA256 hash was not updated and will cause the build to fail. The README still references 3.3.0.
 
 ### Open
 

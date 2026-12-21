@@ -439,3 +439,11 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 433 | pull | closed | [feat(drill): retry failed scheduled restore drills by themselves](items/0433-feat-drill-retry-failed-scheduled-restore-drills-by-themselv.md) |
 | 434 | issue | closed | [Release v1.0.0-rc.10 from main](items/0434-release-v1-0-0-rc-10-from-main.md) |
 | 435 | pull | closed | [Release v1.0.0-rc.10](items/0435-release-v1-0-0-rc-10.md) |
+| 436 | pull | closed | [chore(deps): update ghcr.io/sigstore/cosign/cosign docker tag to v3.1.7](items/0436-chore-deps-update-ghcr-io-sigstore-cosign-cosign-docker-tag-.md) |
+| 437 | issue | open | [Offsite mirror refuses the backlog left by archiver's own prune hold](items/0437-offsite-mirror-refuses-the-backlog-left-by-archiver-s-own-pr.md) |
+| 438 | pull | open | [chore(deps): update debian docker tag to trixie-20261218-slim](items/0438-chore-deps-update-debian-docker-tag-to-trixie-20261218-slim.md) |
+| 439 | pull | closed | [chore(deps): update golang:1.27.5-trixie docker digest to 261318a](items/0439-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-2613.md) |
+| 440 | pull | closed | [chore(deps): update golang:1.27.5-trixie docker digest to 7431b4b](items/0440-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-7431.md) |
+| 441 | pull | closed | [chore(deps): update golang:1.27.5-trixie docker digest to 9e90ede](items/0441-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-9e90.md) |
+| 442 | issue | closed | [Export the recent-uploads sum and count per service](items/0442-export-the-recent-uploads-sum-and-count-per-service.md) |
+| 443 | pull | closed | [feat(metrics): export each service's recent upload total and count](items/0443-feat-metrics-export-each-service-s-recent-upload-total-and-c.md) |
