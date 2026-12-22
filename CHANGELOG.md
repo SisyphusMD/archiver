@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- The image workflows pin an `-immutable` skopeo tag, which upstream does not overwrite, so a routine rebuild no longer removes the pinned digest (#447).
+
 ## [1.0.0-rc.11] - 2026-12-21
 
 - New metrics `archiver_service_recent_uploaded_bytes` and
