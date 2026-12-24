@@ -200,7 +200,7 @@ For installation instructions, see [AlmaLinux](/manuals/engine/install/almalinux
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about this update again.
 
@@ -211,13 +211,13 @@ For installation instructions, see [AlmaLinux](/manuals/engine/install/almalinux
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDQuMSIsImxhYmVscyI6WyJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjI4LjUifQ==-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDQuMSIsImxhYmVscyI6WyJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjQ4LjUifQ==-->
 
 
 ## forgejo-actions, 2026-11-17T15:02:37-08:00
 
 <!-- ai-review -->
-**AI review** of `cecd814142`: The PR bumps DOCKER_CLI_VERSION to 29.10.2 but leaves the SHA256 checksums at the 29.9.3 values, so the Dockerfile's checksum verification will reject the new archives and the image build will fail. This is the exact scenario CONTRIBUTING.md flags for checksum-pinned Renovate updates.
+**AI review** of `ee9d27c7c8`: The PR bumps DOCKER_CLI_VERSION to 29.10.2 but leaves the SHA256 checksums at the 29.9.3 values, so the Dockerfile's checksum verification will reject the new archives and the image build will fail. This is the same blocking issue as the earlier review; the diff is unchanged and the author has not replied.
 
 ### Open
 

@@ -23,7 +23,7 @@ This PR contains the following updates:
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about this update again.
 
@@ -34,13 +34,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDcuMSIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjI4LjUifQ==-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNDcuMSIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjQ4LjUifQ==-->
 
 
 ## forgejo-actions, 2026-11-17T15:03:02-08:00
 
 <!-- ai-review -->
-**AI review** of `58ff4a3074`: Clean Renovate dependency bump of the Docker CLI image (29.9.3-cli → 29.10.2-cli) in the e2e test Dockerfile, with the SHA-256 digest updated accordingly. Single-line change, references the standing dependency-update issue, no code or test changes needed.
+**AI review** of `a99d4f5f9d`: Clean Renovate minor-version bump of the Docker CLI base image in the e2e test Dockerfile, with the digest updated alongside the tag. One-line change, references the standing dependency-update issue, no concerns.
 
 No findings.
 

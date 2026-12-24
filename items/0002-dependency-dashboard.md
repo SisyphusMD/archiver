@@ -18,7 +18,6 @@ The following updates have all been created. To force a retry/rebase of any, cli
  - [ ] <!-- rebase-branch=renovate/golangci-golangci-lint-2.x -->[chore(deps): update golangci/golangci-lint docker tag to v2.16.0](pulls/417)
  - [ ] <!-- rebase-branch=renovate/koalaman-shellcheck-0.x -->[chore(deps): update koalaman/shellcheck docker tag to v0.12.0](pulls/404)
  - [ ] <!-- rebase-branch=renovate/quay.io-podman-stable-6.x -->[chore(deps): update quay.io/podman/stable docker tag to v6.2.1](pulls/362)
- - [ ] <!-- rebase-branch=renovate/quay.io-skopeo-stable-1.x -->[chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1](pulls/363)
  - [ ] <!-- rebase-all-open-prs -->**Click on this checkbox to rebase all open PRs at once**
 
 ## Detected Dependencies
@@ -141,13 +140,13 @@ The following updates have all been created. To force a retry/rebase of any, cli
  - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`
  - `golangci/golangci-lint v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481` → [Updates: `v2.16.0`]
  - `golang 1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50`
- - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
- - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
+ - `quay.io/skopeo/stable v1.25.1-immutable@sha256:497c4983a5dd1bfb85d953edabb534f6d34ddee7db19871d45a3f8eff0173281`
+ - `quay.io/skopeo/stable v1.25.1-immutable@sha256:497c4983a5dd1bfb85d953edabb534f6d34ddee7db19871d45a3f8eff0173281`
  - `ghcr.io/sigstore/cosign/cosign v3.1.7@sha256:14c59b6bf8c81a92558aef3628978860e0ca4997797cff8d1bb363d61266134d`
- - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
+ - `quay.io/skopeo/stable v1.25.1-immutable@sha256:497c4983a5dd1bfb85d953edabb534f6d34ddee7db19871d45a3f8eff0173281`
  - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]
- - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
- - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
+ - `quay.io/skopeo/stable v1.25.1-immutable@sha256:497c4983a5dd1bfb85d953edabb534f6d34ddee7db19871d45a3f8eff0173281`
+ - `quay.io/skopeo/stable v1.25.1-immutable@sha256:497c4983a5dd1bfb85d953edabb534f6d34ddee7db19871d45a3f8eff0173281`
 
 </details>
 
@@ -159,7 +158,7 @@ The following updates have all been created. To force a retry/rebase of any, cli
 
 <details><summary>.forgejo/workflows/scan-weekly.yml (2)</summary>
 
- - `quay.io/skopeo/stable v1.24.1@sha256:4b440098ada2bc2623308b0f60f5a5454084b98683e9e7dcecd77bba69797c56` → [Updates: `v1.25.1`]
+ - `quay.io/skopeo/stable v1.25.1-immutable@sha256:497c4983a5dd1bfb85d953edabb534f6d34ddee7db19871d45a3f8eff0173281`
  - `aquasec/trivy 0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb` → [Updates: `0.77.0`]
 
 </details>

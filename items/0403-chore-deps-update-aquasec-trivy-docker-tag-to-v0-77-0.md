@@ -101,7 +101,7 @@ This PR contains the following updates:
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about this update again.
 
@@ -112,13 +112,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4zLjIiLCJ1cGRhdGVkSW5WZXIiOiI0NS4zLjIiLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdfQ==-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4zLjIiLCJsYWJlbHMiOlsiZG9ja2VyIiwibWlub3ItdXBkYXRlIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS40OC41In0=-->
 
 
 ## forgejo-actions, 2026-12-01T03:02:29-08:00
 
 <!-- ai-review -->
-**AI review** of `db7ad4677a`: Clean Renovate minor-version bump of the aquasec/trivy CI scanner image (0.76.2 → 0.77.0) with matching SHA256 digests in both workflow files. No issues found.
+**AI review** of `98a5f7aef0`: Clean Renovate minor-version bump of the Trivy scanner image (0.76.2 → 0.77.0) with matching digest updates in both workflow files; references the standing dependency-update issue #349 and is a single, minimal concern.
 
 No findings.
 

@@ -366,7 +366,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 360 | issue | closed | [Review the release promotion helpers before switching the workflow](items/0360-review-the-release-promotion-helpers-before-switching-the-wo.md) |
 | 361 | pull | closed | [Add and test the release promotion helpers before activation](items/0361-add-and-test-the-release-promotion-helpers-before-activation.md) |
 | 362 | pull | open | [chore(deps): update quay.io/podman/stable docker tag to v6.2.1](items/0362-chore-deps-update-quay-io-podman-stable-docker-tag-to-v6-2-1.md) |
-| 363 | pull | open | [chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1](items/0363-chore-deps-update-quay-io-skopeo-stable-docker-tag-to-v1-25-.md) |
+| 363 | pull | closed | [chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1 - autoclosed](items/0363-chore-deps-update-quay-io-skopeo-stable-docker-tag-to-v1-25-.md) |
 | 364 | issue | closed | [Default recovery, migration and verification to the Forgejo image](items/0364-default-recovery-migration-and-verification-to-the-forgejo-i.md) |
 | 365 | issue | closed | [AI review: take the 40,000-token output cap and verdict-parse fix from project-rules](items/0365-ai-review-take-the-40-000-token-output-cap-and-verdict-parse.md) |
 | 366 | pull | closed | [AI review: 40,000-token output cap and verdict-parse fix](items/0366-ai-review-40-000-token-output-cap-and-verdict-parse-fix.md) |
@@ -447,3 +447,8 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 441 | pull | closed | [chore(deps): update golang:1.27.5-trixie docker digest to 9e90ede](items/0441-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-9e90.md) |
 | 442 | issue | closed | [Export the recent-uploads sum and count per service](items/0442-export-the-recent-uploads-sum-and-count-per-service.md) |
 | 443 | pull | closed | [feat(metrics): export each service's recent upload total and count](items/0443-feat-metrics-export-each-service-s-recent-upload-total-and-c.md) |
+| 444 | issue | closed | [Release v1.0.0-rc.11 from main](items/0444-release-v1-0-0-rc-11-from-main.md) |
+| 445 | pull | closed | [Release v1.0.0-rc.11](items/0445-release-v1-0-0-rc-11.md) |
+| 446 | issue | closed | [PR #343 Actions runs wedged since Dec 10 behind a run whose blocked jobs never resolve](items/0446-pr-343-actions-runs-wedged-since-dec-10-behind-a-run-whose-b.md) |
+| 447 | issue | closed | [Pin skopeo to an immutable tag](items/0447-pin-skopeo-to-an-immutable-tag.md) |
+| 448 | pull | closed | [fix(ci): pin skopeo to an immutable tag (a routine rebuild upstream could remove the pinned image)](items/0448-fix-ci-pin-skopeo-to-an-immutable-tag-a-routine-rebuild-upst.md) |

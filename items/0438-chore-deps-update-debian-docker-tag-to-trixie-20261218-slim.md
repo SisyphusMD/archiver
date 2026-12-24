@@ -24,7 +24,7 @@ This PR contains the following updates:
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about these updates again.
 
@@ -35,13 +35,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40MC4zIiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuNDAuMyJ9-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40MC4zIiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuNDguNSJ9-->
 
 
 ## forgejo-actions, 2026-12-18T19:07:25-08:00
 
 <!-- ai-review -->
-**AI review** of `eabfbe1103`: Clean Renovate dependency update bumping the pinned Debian slim base image (tag + digest) consistently across all three FROM lines. No issues found.
+**AI review** of `89da6ef154`: Clean Renovate dependency update bumping the Debian base image from trixie-20261123-slim to trixie-20261218-slim (with matching SHA256 digests) across all three FROM lines. No issues found.
 
 No findings.
 

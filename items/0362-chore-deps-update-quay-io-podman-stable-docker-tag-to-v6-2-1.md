@@ -179,7 +179,7 @@ This PR contains the following updates:
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about this update again.
 
@@ -190,13 +190,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNTEuMCIsInVwZGF0ZWRJblZlciI6IjQ1LjMuMiIsInRhcmdldEJyYW5jaCI6Im1haW4iLCJsYWJlbHMiOlsiZG9ja2VyIiwibWlub3ItdXBkYXRlIl19-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NC4yNTEuMCIsImxhYmVscyI6WyJkb2NrZXIiLCJtaW5vci11cGRhdGUiXSwidGFyZ2V0QnJhbmNoIjoibWFpbiIsInVwZGF0ZWRJblZlciI6IjQ1LjQ4LjUifQ==-->
 
 
 ## forgejo-actions, 2026-11-17T20:02:29-08:00
 
 <!-- ai-review -->
-**AI review** of `851882d483`: Clean Renovate minor-version bump of the Podman test image (v6.1.3 → v6.2.1) in the integration test helper, including the updated SHA-256 digest. Single-line change, correctly scoped, references the standing dependency-update issue, and picks up three security fixes in the new Podman release. No problems found.
+**AI review** of `d6347894cc`: Clean Renovate dependency bump of the Podman test image from v6.1.3 to v6.2.1 with updated digest; single-line change in the integration test helper, properly linked to the standing dependency issue #349.
 
 No findings.
 

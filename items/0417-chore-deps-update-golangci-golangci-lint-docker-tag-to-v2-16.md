@@ -63,7 +63,7 @@ This PR contains the following updates:
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about this update again.
 
@@ -74,13 +74,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4yNC42IiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuMjQuNiJ9-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4yNC42IiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuNDguNSJ9-->
 
 
 ## forgejo-actions, 2026-12-09T05:05:43-08:00
 
 <!-- ai-review -->
-**AI review** of `98059f72f0`: Routine Renovate dependency bump of golangci-lint from v2.15.0 to v2.16.0 with updated SHA256 digest, referencing the standing issue #349. Single-line change, correctly scoped, no issues found.
+**AI review** of `9cf9b08368`: Straightforward Renovate minor-version bump of the golangci-lint Docker image (v2.15.0 → v2.16.0) with updated digest, referencing the standing dependency-update issue #349. Single-line change in a CI workflow; no functional code affected.
 
 No findings.
 

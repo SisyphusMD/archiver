@@ -23,7 +23,7 @@ This PR contains the following updates:
 
 🚦 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.
 
-♻ **Rebasing**: Whenever PR is behind base branch, or you tick the rebase/retry checkbox.
+♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.
 
 🔕 **Ignore**: Close this PR and you won't be reminded about this update again.
 
@@ -34,13 +34,13 @@ This PR contains the following updates:
 ---
 
 Refs #349: standing issue for dependency updates.
-<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMi4xIiwidXBkYXRlZEluVmVyIjoiNDUuMTIuMSIsInRhcmdldEJyYW5jaCI6Im1haW4iLCJsYWJlbHMiOlsiZG9ja2VyIiwibWlub3ItdXBkYXRlIl19-->
+<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMi4xIiwibGFiZWxzIjpbImRvY2tlciIsIm1pbm9yLXVwZGF0ZSJdLCJ0YXJnZXRCcmFuY2giOiJtYWluIiwidXBkYXRlZEluVmVyIjoiNDUuNDguNSJ9-->
 
 
 ## forgejo-actions, 2026-12-02T21:03:07-08:00
 
 <!-- ai-review -->
-**AI review** of `67487d8e01`: Clean Renovate dependency bump of the pinned shellcheck Docker image from v0.11.0 to v0.12.0 (tag + digest). Single-line change, correctly scoped to the standing issue #349, no rule violations.
+**AI review** of `828ece5478`: Straightforward Renovate dependency update bumping the shellcheck Docker image from v0.11.0 to v0.12.0 with its digest, properly linked to the standing issue #349. The diff is minimal and the existing Shellcheck CI job will validate the new version.
 
 No findings.
 

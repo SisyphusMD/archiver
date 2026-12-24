@@ -1,8 +1,8 @@
-# #363 chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1
+# #363 chore(deps): update quay.io/skopeo/stable docker tag to v1.25.1 - autoclosed
 
-- Kind: pull, state: open, by renovate, created 2026-11-17T20:02:14-08:00
+- Kind: pull, state: closed, by renovate, created 2026-11-17T20:02:14-08:00
 - Labels: none; milestone: none
-- renovate/quay.io-skopeo-stable-1.x -> main, merged: False
+- refs/pull/363/head -> main, merged: False
 
 This PR contains the following updates:
 
@@ -56,7 +56,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T20:03:19-08:00
 
 <!-- ai-review -->
-**AI review** of `29ccae79a7`: Clean Renovate minor-version bump of the pinned skopeo image (v1.24.1 → v1.25.1) across all six references in two workflow files, with the digest updated to match. The change is consistent, minimal, references the standing dependency-update issue #349, and includes upstream CVE fixes. No issues found.
+**AI review** of `543ba68a79`: Clean Renovate dependency bump of the skopeo CI tool image from v1.24.1 to v1.25.1 (includes CVE fixes). All six references across two workflow files are updated consistently with the new tag and digest; the PR links the standing dependency-update issue #349 and the diff is minimal.
 
 No findings.
 
