@@ -196,7 +196,7 @@ Refs #349: standing issue for dependency updates.
 ## forgejo-actions, 2026-11-17T20:02:29-08:00
 
 <!-- ai-review -->
-**AI review** of `d6347894cc`: Clean Renovate dependency bump of the Podman test image from v6.1.3 to v6.2.1 with updated digest; single-line change in the integration test helper, properly linked to the standing dependency issue #349.
+**AI review** of `a7d03ce577`: Clean single-line Renovate update of the Podman integration-test image from v6.1.3 to v6.2.1 with a matching digest bump; no issues found.
 
 No findings.
 
