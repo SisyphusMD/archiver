@@ -12,7 +12,7 @@ set -uo pipefail
 
 IMAGE="${IMAGE:?set IMAGE to the archiver image under test}"
 # renovate: datasource=docker depName=quay.io/podman/stable
-PODMAN_IMAGE=image-mirror.lan.bryantserver.com/quay.io/podman/stable:v6.1.3@sha256:1d280cfab8e4cdaa221229c121f681c67463fbd82ad2fa6d13fdcf91c6fc747e
+PODMAN_IMAGE=image-mirror.lan.bryantserver.com/quay.io/podman/stable:v6.2.1@sha256:63b1833c58a13432c8950e2a5802c1f85ffe176be808a88e5bdc2f82c784bc2b
 HOST="archiver-podman-$$"
 
 log() { printf '>>> %s\n' "$*"; }
