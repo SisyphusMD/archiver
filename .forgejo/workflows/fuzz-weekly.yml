@@ -8,9 +8,6 @@ on:
     - cron: '41 5 * * 0'
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   fuzz:
     name: Fuzz every target, ten minutes each
