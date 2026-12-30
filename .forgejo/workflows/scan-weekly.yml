@@ -7,9 +7,6 @@ on:
     - cron: '23 6 * * 3'
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   scan:
     name: trivy, newest release
