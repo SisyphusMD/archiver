@@ -452,3 +452,5 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 446 | issue | closed | [PR #343 Actions runs wedged since Dec 10 behind a run whose blocked jobs never resolve](items/0446-pr-343-actions-runs-wedged-since-dec-10-behind-a-run-whose-b.md) |
 | 447 | issue | closed | [Pin skopeo to an immutable tag](items/0447-pin-skopeo-to-an-immutable-tag.md) |
 | 448 | pull | closed | [fix(ci): pin skopeo to an immutable tag (a routine rebuild upstream could remove the pinned image)](items/0448-fix-ci-pin-skopeo-to-an-immutable-tag-a-routine-rebuild-upst.md) |
+| 449 | issue | open | [Remove the permissions field that Forgejo ignores from workflows](items/0449-remove-the-permissions-field-that-forgejo-ignores-from-workf.md) |
+| 450 | pull | open | [chore(ci): drop the workflow permissions field (Forgejo ignores it and warns on every run, #449)](items/0450-chore-ci-drop-the-workflow-permissions-field-forgejo-ignores.md) |
