@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 - A kit drill that finds a kit different from the local one names the files that differ and says when the kit was made (#383).
+- An SFTP storage whose path is `/` is refused with a clear message. Duplicacy crashed on it, and archiver only said that the storage could not be initialized (#409).
 - Workflows no longer carry the `permissions` field, which Forgejo ignores and warns about (#449).
 - The image workflows pin an `-immutable` skopeo tag, which upstream does not overwrite, so a routine rebuild no longer removes the pinned digest (#447).
 

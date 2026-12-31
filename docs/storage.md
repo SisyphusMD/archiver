@@ -155,7 +155,7 @@ Every storage Duplicacy 3.3.0 supports is a type (ADR 23). Settings are plain `S
 | Type | Settings | Secrets | Notes |
 |---|---|---|---|
 | `local` | `LOCAL_PATH` | | A path mounted into the container. |
-| `sftp`, `sftpc` | `SFTP_URL`, `SFTP_PORT` (default 22), `SFTP_USER`, `SFTP_PATH` | the SSH keypair (see [Keys](configuring.md#configuration-sources)) | `sftpc` also offers older ciphers and key exchanges, for old servers. The path must exist. |
+| `sftp`, `sftpc` | `SFTP_URL`, `SFTP_PORT` (default 22), `SFTP_USER`, `SFTP_PATH` | the SSH keypair (see [Keys](configuring.md#configuration-sources)) | `sftpc` also offers older ciphers and key exchanges, for old servers. The path must exist and be a folder, not `/`: if the account's root is the share itself, use a folder in it. |
 | `b2` | `B2_BUCKETNAME`, *`B2_PATH`* | `B2_ID`, `B2_KEY` | |
 | `b2-custom` | `B2_DOWNLOAD_HOST`, `B2_BUCKETNAME`, *`B2_PATH`* | `B2_ID`, `B2_KEY` | Downloads through your own host (a CDN in front of B2). |
 | `s3`, `s3c`, `minio`, `minios` | `S3_BUCKETNAME`, `S3_ENDPOINT`, *`S3_REGION`* (default `none`), *`S3_PATH`* | `S3_ID`, `S3_SECRET` | `s3c` is for providers that need V2 signatures; `minio` (HTTP) and `minios` (HTTPS) use path-style addressing for self-hosted servers. |

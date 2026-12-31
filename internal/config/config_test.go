@@ -217,11 +217,28 @@ func TestValidate(t *testing.T) {
 		{"newline in a setting", func(c *Config) {
 			c.Targets[0] = Target{N: 1, Name: "s", Type: "sftp", Values: Values{"SFTP_URL": "h", "SFTP_USER": "u", "SFTP_PATH": "p\n!id\n#"}}
 		}, "STORAGE_TARGET_1_SFTP_PATH contains a control character"},
+		{"sftp root", func(c *Config) { c.Targets[0] = sftpAt("/") }, "STORAGE_TARGET_1_SFTP_PATH is '/', the root of the server or of the account's share"},
+		{"sftp root, more slashes", func(c *Config) { c.Targets[0] = sftpAt("//") }, "STORAGE_TARGET_1_SFTP_PATH is '//', "},
+		{"sftp root and a space", func(c *Config) { c.Targets[0] = sftpAt("/ ") }, "STORAGE_TARGET_1_SFTP_PATH is '/', "},
+		{"sftpc root", func(c *Config) { c.Targets[0] = sftpAt("/"); c.Targets[0].Type = "sftpc" }, "STORAGE_TARGET_1_SFTP_PATH is '/', "},
 	} {
 		c := valid()
 		tc.mutate(c)
 		if err := c.Validate("/run/secrets"); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: got %v, want %q", tc.name, err, tc.want)
+		}
+	}
+}
+
+func sftpAt(path string) Target {
+	return Target{N: 1, Name: "s", Type: "sftp", Values: Values{"SFTP_URL": "h", "SFTP_USER": "u", "SFTP_PATH": path}}
+}
+
+func TestSftpFolderIsAccepted(t *testing.T) {
+	for _, path := range []string{"backups", "/backups", "/volume1/backups/", "."} {
+		c := &Config{StoragePassword: "long enough", RSAPassphrase: "r", Targets: []Target{sftpAt(path)}}
+		if err := c.ValidateStorage("/run/secrets"); err != nil {
+			t.Errorf("%s: %v", path, err)
 		}
 	}
 }
