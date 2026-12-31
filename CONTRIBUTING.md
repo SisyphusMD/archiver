@@ -48,6 +48,7 @@ Each new gate needs a passing and a failing run before it is added to branch pro
 
 The existing workflow reports these required contexts:
 
+- `CI / Build / Publish / Check pull-request job trust gates (pull_request)`
 - `CI / Build / Publish / Test pipelines never end in grep -q (pull_request)`
 - `CI / Build / Publish / Dockerfile download integrity (pull_request)`
 - `CI / Build / Publish / Shellcheck (pull_request)`
@@ -67,8 +68,6 @@ with Docker and Buildx, access to the configured artifact and image mirrors, QEM
 arm64 build, and privileged containers for the Podman test. Publishing runs on release
 tags. Renovate applies `merge-queue` to patch and digest updates except for checksum-pinned
 downloads, which need a maintainer to update the checksums.
-
-The workflow also runs `CI / Build / Publish / Check pull-request job trust gates (pull_request)`.
 
 AGit and fork pull requests receive the standard gates, shellcheck and changelog validation.
 A maintainer reviews the change before opening it from a same-repository branch for the full
