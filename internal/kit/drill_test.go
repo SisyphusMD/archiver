@@ -4,8 +4,11 @@ import (
 	"archive/tar"
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -300,7 +303,7 @@ func TestExpectedEntriesAndUnsafeArchive(t *testing.T) {
 		{tar.Header{Name: "../escaped", Mode: 0o600, Typeflag: tar.TypeReg}, "unsafe"},
 		{tar.Header{Name: "secrets/key", Linkname: "/etc/shadow", Typeflag: tar.TypeSymlink}, "unsafe"},
 		{tar.Header{Name: "secrets/key", Linkname: "archiver.env", Typeflag: tar.TypeLink}, "unsafe"},
-		{tar.Header{Name: "archiver.env", Typeflag: tar.TypeReg}, "kit differs"},
+		{tar.Header{Name: "archiver.env", Typeflag: tar.TypeReg}, "changed: archiver.env; missing from the kit: "},
 	} {
 		out, _ := os.Create(plain)
 		tw := tar.NewWriter(out)
@@ -311,6 +314,157 @@ func TestExpectedEntriesAndUnsafeArchive(t *testing.T) {
 		out.Close()
 		if err := compareDrill(t.Context(), plain, expected); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%q: expected %q, got %v", tc.header.Name, tc.want, err)
+		}
+	}
+}
+
+// The names are what a person has to go on: a drill can fail between two backups and pass
+// again before anyone looks (#383).
+func TestDrillNamesEveryDifference(t *testing.T) {
+	made := time.Date(2026, 11, 16, 4, 10, 0, 0, time.Local)
+	base := map[string]string{
+		"archiver.env": "X=1", "secrets/storage_password": "one", "extra/k8s.bundle": "old", "extra/run.sh": "x",
+	}
+	for _, tc := range []struct {
+		name   string
+		change func(files map[string]string, modes map[string]fs.FileMode)
+		want   string
+	}{
+		{"none", func(map[string]string, map[string]fs.FileMode) {}, ""},
+		{"one extra", func(f map[string]string, _ map[string]fs.FileMode) { f["extra/k8s.bundle"] = "new" },
+			"kit differs from the local kit: changed: extra/k8s.bundle. The kit was made 2026-11-16 04:10 " + made.Format("MST")},
+		{"every kind", func(f map[string]string, m map[string]fs.FileMode) {
+			f["secrets/storage_password"], f["archiver.env"] = "two", "X=2"
+			m["extra/run.sh"] = 0o700
+			f["extra/new/a"] = "a"
+			delete(f, "extra/k8s.bundle")
+		}, "kit differs from the local kit (envelope mismatch: secrets are no longer current): " +
+			"changed: archiver.env, secrets/storage_password; mode changed: extra/run.sh; only in the kit: extra/new/, extra/new/a; " +
+			"missing from the kit: extra/k8s.bundle. The kit was made 2026-11-16 04:10 " + made.Format("MST")},
+		{"a file became a directory", func(f map[string]string, _ map[string]fs.FileMode) {
+			delete(f, "extra/run.sh")
+			f["extra/run.sh/x"] = "x"
+		}, "only in the kit: extra/run.sh/, extra/run.sh/x; missing from the kit: extra/run.sh."},
+		{"a folder is gone", func(f map[string]string, _ map[string]fs.FileMode) {
+			delete(f, "secrets/storage_password")
+		}, "missing from the kit: secrets/, secrets/storage_password."},
+		{"many names", func(f map[string]string, _ map[string]fs.FileMode) {
+			for i := range 8 {
+				f[fmt.Sprintf("extra/%d", i)] = ""
+			}
+		}, "only in the kit: extra/0, extra/1, extra/2, extra/3, extra/4 and 3 more."},
+		{"names that could break a log line", func(f map[string]string, _ map[string]fs.FileMode) {
+			f["extra/a\nFAKE LINE"], f["extra/"+strings.Repeat("n", 150)] = "", ""
+		}, `only in the kit: "extra/a\nFAKE LINE", extra/` + strings.Repeat("n", 114) + "...."},
+		{"names that could read as several", func(f map[string]string, _ map[string]fs.FileMode) {
+			f["extra/a, archiver.env; missing from the kit: b"] = ""
+		}, `only in the kit: "extra/a, archiver.env; missing from the kit: b".`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			local, kit := t.TempDir(), t.TempDir()
+			files, modes := maps.Clone(base), map[string]fs.FileMode{}
+			writeTree(t, local, files, modes)
+			tc.change(files, modes)
+			writeTree(t, kit, files, modes)
+			entries, err := payloadEntries(t.Context(), kit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			manifest := filepath.Join(kit, manifestName)
+			if err := errors.Join(os.WriteFile(manifest, checksumManifest(entries, io.Discard), 0o600),
+				os.Chtimes(manifest, made, made)); err != nil {
+				t.Fatal(err)
+			}
+			plain := filepath.Join(t.TempDir(), "kit.tar")
+			members, err := os.ReadDir(kit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			args := []string{"-C", kit, "-cf", plain}
+			for _, member := range members {
+				args = append(args, member.Name())
+			}
+			if err := exec.Command("tar", args...).Run(); err != nil {
+				t.Fatal(err)
+			}
+			err = compareDrill(t.Context(), plain, local)
+			if tc.want == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tc.want) || strings.Contains(err.Error(), manifestName) {
+				t.Fatalf("want %q\ngot  %v", tc.want, err)
+			}
+		})
+	}
+}
+
+func TestDrillNamesAMissingManifestAmongOthers(t *testing.T) {
+	local, kit := t.TempDir(), t.TempDir()
+	writeTree(t, local, map[string]string{"archiver.env": "X=1", "RECREATE.txt": "notes"}, nil)
+	writeTree(t, kit, map[string]string{"archiver.env": "X=1"}, nil)
+	plain := filepath.Join(t.TempDir(), "kit.tar")
+	if err := exec.Command("tar", "-C", kit, "-cf", plain, "archiver.env").Run(); err != nil {
+		t.Fatal(err)
+	}
+	want := "kit differs from the local kit: missing from the kit: RECREATE.txt, SHA256SUMS"
+	if err := compareDrill(t.Context(), plain, local); err == nil || err.Error() != want {
+		t.Fatalf("want %q, got %v", want, err)
+	}
+}
+
+// An archive is untrusted: it must not make the drill remember an endless list of names.
+func TestDrillStopsAtTooManyUnexpectedEntries(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		kind byte
+		pad  string
+	}{
+		{"short file names", tar.TypeReg, ""},
+		{"long file names", tar.TypeReg, strings.Repeat("n", 100_000)},
+		{"directories", tar.TypeDir, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			local := t.TempDir()
+			writeTree(t, local, map[string]string{"archiver.env": "X=1"}, nil)
+			plain := filepath.Join(t.TempDir(), "kit.tar")
+			out, err := os.Create(plain)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tw := tar.NewWriter(out)
+			for i := range maxDiffBytes / (128 + len(tc.pad)) * 2 {
+				if err := tw.WriteHeader(&tar.Header{Name: fmt.Sprintf("extra/%06d%s", i, tc.pad), Mode: 0o600, Typeflag: tc.kind}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			// Reached only by reading on, which would then report this instead.
+			if err := errors.Join(tw.WriteHeader(&tar.Header{Name: "../escaped", Typeflag: tar.TypeReg}), tw.Close(), out.Close()); err != nil {
+				t.Fatal(err)
+			}
+			err = compareDrill(t.Context(), plain, local)
+			if err == nil || !strings.Contains(err.Error(), "the rest was not compared") || !strings.Contains(err.Error(), "only in the kit: extra/000000") {
+				t.Fatalf("got %v", err)
+			}
+			if len(err.Error()) > 1000 {
+				t.Fatalf("a message of %d bytes", len(err.Error()))
+			}
+		})
+	}
+}
+
+func writeTree(t *testing.T, dir string, files map[string]string, modes map[string]fs.FileMode) {
+	t.Helper()
+	for name, content := range files {
+		path := filepath.Join(dir, name)
+		mode := fs.FileMode(0o600)
+		if m, ok := modes[name]; ok {
+			mode = m
+		}
+		if err := errors.Join(os.MkdirAll(filepath.Dir(path), 0o700), os.WriteFile(path, []byte(content), 0o600), os.Chmod(path, mode)); err != nil {
+			t.Fatal(err)
 		}
 	}
 }
@@ -344,6 +498,9 @@ func TestDrillRequiresCompleteManifest(t *testing.T) {
 			}
 			if err := compareDrill(t.Context(), plain, dir); err == nil || !strings.Contains(err.Error(), "SHA256SUMS") {
 				t.Fatalf("expected a checksum refusal, got %v", err)
+			}
+			if err := compareDrill(t.Context(), plain, dir); errors.Is(err, ErrMissingManifest) != (tc.sums == "") {
+				t.Fatalf("a missing manifest is its own error, got %v", err)
 			}
 		})
 	}

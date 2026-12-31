@@ -136,7 +136,7 @@ func Write(w io.Writer, l layout.Layout, getenv func(string) string, now time.Ti
 				name = "run"
 			}
 			fmt.Fprintf(w, "  %s: %s %s (%.1fs). %s\n", name, verdict, Age(result.At, now), result.Seconds, result.Message)
-			if result.SignInRequired && !strings.Contains(result.Message, "sign-in") {
+			if result.SignInRequired && (!result.OK || !strings.Contains(result.Message, "sign-in")) {
 				fmt.Fprintln(w, "    Provider sign-in is left to a person.")
 			}
 		}
