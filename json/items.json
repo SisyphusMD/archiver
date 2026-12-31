@@ -7036,10 +7036,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `4a3f5e1031`: Clean Renovate dependency bump of the Podman integration-test image from v6.1.3 to v6.2.1 (one line, includes security fixes). Properly references the standing issue #349 without closing it. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `75dcbc4eeb`: Straightforward Renovate minor-version bump of the Podman integration-test image (v6.1.3 → v6.2.1), pinned by digest, with the renovate annotation and mirror prefix preserved. One-line diff, correctly linked to the standing dependency-update issue #349. No problems found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:02:29-08:00",
     "id": 37031,
-    "updated_at": "2026-12-29T20:04:17-08:00",
+    "updated_at": "2026-12-30T20:27:09-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -7552,16 +7552,25 @@
  {
   "assignees": [],
   "body": "ArchiverKitDrillFailed fired for backblaze and cowanserver from 2026-11-17 03:29Z until a manual `archiver kit-drill` passed on 2026-11-21 22:03 PT. The only evidence was \"kit differs from the local kit\": `compareDrill` in internal/kit/drill.go does not say which file differed, and container logs had rotated past the run, so the cause could not be found. Hypothesis: a drill between the 03:00 PT shelf upload (bootstrap/shelf/kit/k8s.bundle) and the ~04:10 PT kit placement compares a stale kit against a changed shelf; also unexplained is what triggered a 03:29Z run when KIT_DRILL_SCHEDULE is 0 6 15 * *.\n\nFix: report the differing entry names (and placement time vs shelf mtime) in the drill result and metrics/log line.",
-  "closed_at": null,
-  "comments": [],
+  "closed_at": "2026-12-30T18:22:29-08:00",
+  "comments": [
+   {
+    "body": "December 30, 6:30 PM PT. Fixed in PR 451, merged today. A failed kit drill now lists the files that changed, are missing or are only in the kit, and says when the kit was made. The log, the notification, `archiver status` and the saved result all carry it.\n\nIt reaches running installs with the next archiver release. The current one, 1.0.0-rc.11, does not have it.\n\n- **Left out:** file names in the metrics, since each failure would leave a new series behind, and the date of the changed local file, which the drill does not have. The kit's own date is there instead.\n- **Not explained:** what started the drill at 03:29Z in November, off its schedule. The first-drill rule in `docs/recovery.md` (a drill at container start or after a backup, once every offsite storage holds the kit) could do that. Nothing left from that day can confirm it.\n\nWritten by an assistant session on Cody's behalf.",
+    "created_at": "2026-12-30T18:23:21-08:00",
+    "id": 153198,
+    "updated_at": "2026-12-30T18:23:21-08:00",
+    "user": "cody"
+   }
+  ],
   "created_at": "2026-11-21T22:14:11-08:00",
   "kind": "issue",
   "labels": [
+   "status:in-progress",
    "type:bug"
   ],
   "milestone": null,
   "number": 383,
-  "state": "open",
+  "state": "closed",
   "title": "Kit drill failure should name the differing entry",
   "user": "cody"
  },
@@ -8341,17 +8350,25 @@
  {
   "assignees": [],
   "body": "Found on humblepixels/macmini-vms#40 (forgejo.humblepixels.com), archiver 1.0.0-rc.7.\n\nAn SFTP account chrooted at its share (Synology \"user root directory\") makes the share itself the natural storage, so `STORAGE_TARGET_N_SFTP_PATH=/`. archiver builds `sftp://user@host:port///` from it (`internal/config/types.go`, `sftpType`: `//%s`). Duplicacy 3.3.0 `CreateSFTPStorage` strips trailing slashes in a loop (`for storageDir[len(storageDir)-1] == '/'`), reaches the empty string, and panics: `runtime error: index out of range [-1]` at duplicacy_sftpstorage.go:89. archiver reports only \"Primary storage initialization failed\".\n\nExpected: either accept the root (pass `.` or the path without the extra slash, as Duplicacy treats a relative path from the login directory), or refuse `/` (and any path of only slashes) at configuration time with a message saying to use a folder. The VMs now use a folder in the share as a workaround.",
-  "closed_at": null,
-  "comments": [],
+  "closed_at": "2026-12-30T21:39:44-08:00",
+  "comments": [
+   {
+    "body": "December 30, 9:42 PM PT. Fixed in PR 452, merged at 9:40 PM. An SFTP path made of slashes only is refused when the settings are checked, with a message that says to set a folder. That check runs before a backup and before a restore. Paths such as `.` are not refused, since the crash comes from stripping slashes.\n\nIt reaches running installs with the next archiver release. The VMs' workaround, a folder in the share, stays the right setup.\n\nNot tried against a real SFTP server: the check stops before any connection.\n\nWritten by an assistant session on Cody's behalf.",
+    "created_at": "2026-12-30T21:40:35-08:00",
+    "id": 153891,
+    "updated_at": "2026-12-30T21:40:35-08:00",
+    "user": "cody"
+   }
+  ],
   "created_at": "2026-12-05T15:42:38-08:00",
   "kind": "issue",
   "labels": [
-   "status:ready",
+   "status:in-progress",
    "type:bug"
   ],
   "milestone": null,
   "number": 409,
-  "state": "open",
+  "state": "closed",
   "title": "An SFTP target whose path is / panics Duplicacy at init",
   "user": "cody"
  },
@@ -9082,7 +9099,22 @@
   "assignees": [],
   "body": "The offsite mirror can refuse its own normal deletions and then stay stuck until someone runs `archiver mirror --allow-large`.\n\n**Seen on** Humble Pixels' `apps` VM, 1.0.0-rc.9 (rc.8 until December 14), with `PRUNE_KEEP=\"-keep 365:730 -keep 182:180 -keep 30:30 -keep 7:7 -keep 1:2\"` and hourly backups:\n1. December 13 to 15: the daily prune printed \"Leaving revisions ... for the next prune: a copy or restore is still reading them\" for every service, so nothing old was removed from the NAS.\n2. December 16, noon: the hold ended and the prune removed about 139 of 182 revisions of each service at once.\n3. Since then both copy workers refuse every pass with \"Mirror deletions ... refused\", and the host shows as degraded. Retention was never changed.\n\nIt doesn't recover alone. The NAS drops about 23 revisions a day and gains 24, so the share to delete stays above half.\n\n**Wanted:** a backlog that archiver's own hold caused shouldn't look like a shortened retention. Two options:\n- Judge a pass against what the configured policy would keep on that secondary, and refuse only when it deletes more than that.\n- Delete a backlog over several passes, each under the cap.\n\nThe cap should still stop a listing error or a real policy change.",
   "closed_at": null,
-  "comments": [],
+  "comments": [
+   {
+    "body": "Found why the hold keeps happening (humblepixels/macmini-vms#607, 2026-12-30, rc.9):\n\n- `copier.Worker.listLocal` registers every local revision as in use while the copy lists local and then the target. It narrows to the missing ones only after the target's listing, which takes 30 s to 3 min on B2 and Spaces.\n- On the HP VMs, maintenance ran at 12:00, the same minute as the hourly backup, so the prune at about 12:01 nearly always landed inside that window. It held everything it planned (apps: held 8 of 11 days; core: held every day since December 22, now about 470 revisions per ID waiting).\n- When a prune does get through, it removes several days at once, and the mirror then refuses it as more than half. So the hold feeds the refusal directly.\n\nHP works around it by moving maintenance to 12:40, after the copies. A fix here could also cover the hold. For example, a prune that finds revisions held only by a copy still listing could wait for the narrowing (or retry once the copy finishes) instead of leaving them until the next day. Or a copy could hold only revisions newer than the target's newest from its previous pass until its listing is done.\n",
+    "created_at": "2026-12-30T16:36:38-08:00",
+    "id": 152889,
+    "updated_at": "2026-12-30T16:36:38-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Correction to my note above: 30 s to 3 min is how long the whole copy takes on B2 and Spaces. How long the listing alone takes isn't measured.\n",
+    "created_at": "2026-12-30T16:43:09-08:00",
+    "id": 152907,
+    "updated_at": "2026-12-30T16:43:09-08:00",
+    "user": "cody"
+   }
+  ],
   "created_at": "2026-12-17T10:09:23-08:00",
   "kind": "issue",
   "labels": [
@@ -9385,7 +9417,7 @@
  {
   "assignees": [],
   "body": "Forgejo does not support the `permissions` field in workflows. It ignores the field and shows a warning on every run.\n\nStill there: `docker-publish.yml`, `fuzz-weekly.yml`, `scan-weekly.yml`.\n\n**Done when** no workflow under `.forgejo/workflows` has the field. Nothing needs a grant in its place, because the field never did anything here. Workflows under `.github/` keep it, since GitHub uses it.",
-  "closed_at": null,
+  "closed_at": "2026-12-30T02:28:38-08:00",
   "comments": [],
   "created_at": "2026-12-29T13:34:40-08:00",
   "kind": "issue",
@@ -9394,7 +9426,7 @@
   ],
   "milestone": null,
   "number": 449,
-  "state": "open",
+  "state": "closed",
   "title": "Remove the permissions field that Forgejo ignores from workflows",
   "user": "cody"
  },
@@ -9402,7 +9434,7 @@
   "assignees": [],
   "base": "main",
   "body": "Closes #449.\n\nForgejo does not support `permissions` in workflows: it ignores the field and shows a warning on every run. This removes it from `docker-publish.yml`, `fuzz-weekly.yml`, `scan-weekly.yml`. No job changes what it does or may do.\n\nWorkflows under `.github/` are left alone, because GitHub does use the field there.\n\nNo tests: only an ignored field is removed.\n",
-  "closed_at": null,
+  "closed_at": "2026-12-30T02:28:37-08:00",
   "comments": [
    {
     "body": "<!-- ai-review -->\n**AI review** of `6800018f52`: The PR removes the `permissions` field from three Forgejo workflow files as requested by issue #449. The change is minimal, correct, and scoped to the issue; the 'No tests' justification is valid since the field was already ignored by Forgejo and no behavior changes.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
@@ -9413,16 +9445,76 @@
    }
   ],
   "created_at": "2026-12-29T21:29:01-08:00",
-  "head": "chore/workflow-permissions",
+  "head": "refs/pull/450/head",
   "kind": "pull",
-  "labels": [],
-  "merge_commit_sha": null,
-  "merged": false,
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "e1e62d3a5b6e4e31359a6f2fbfc1b55347fad41a",
+  "merged": true,
   "milestone": null,
   "number": 450,
   "reviews": [],
-  "state": "open",
+  "state": "closed",
   "title": "chore(ci): drop the workflow permissions field (Forgejo ignores it and warns on every run, #449)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #383.\n\nA failed kit drill only said \"kit differs from the local kit\". Now it lists every file that changed, is missing or is only in the kit, and says when the kit was made:\n\n`kit differs from the local kit: changed: extra/k8s.bundle. The kit was made 2026-11-16 04:10 PST`\n\nThe text goes everywhere the old one went: the log, the notification, `archiver status` and the saved result. It shows up to five names of each kind, and quotes a name that could break a log line or read as several names. After about 1 MiB of unexpected names it stops reading, so a planted archive cannot fill the memory. It holds file names only, never their contents.\n\n- **Not in the metrics.** File names as labels would leave a new series behind for every failure.\n- **Not the local file's date.** The issue asks for it, but the drill compares fresh copies that no longer have it. The kit's own date answers the same question: whether the kit was made before the latest local change.\n\nWhat is compared is unchanged, and every difference still fails the drill. A kit without `SHA256SUMS`, or with a wrong one, keeps its own error when nothing else differs.\n\n`archiver status` left out its sign-in reminder when a message contained \"sign-in\". A file name can now do that, so a failed drill always shows the reminder.\n",
+  "closed_at": "2026-12-30T18:22:28-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `5db4fcdab2`: Well-implemented change that enriches kit drill failure messages with differing file names, a memory-bounded guard against untrusted archives, and a fix for the sign-in reminder in status output. Tests are thorough and cover the key scenarios including the memory limit, quoting, and the status regression.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-30T18:09:24-08:00",
+    "id": 153167,
+    "updated_at": "2026-12-30T18:09:24-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-30T17:57:38-08:00",
+  "head": "refs/pull/451/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "540e52698faf5673478bcb8eca6e1f6bbd51e47d",
+  "merged": true,
+  "milestone": null,
+  "number": 451,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(kit): name the files that differ when a kit drill fails (a past failure could not be explained, #383)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #409.\n\nWith `STORAGE_TARGET_N_SFTP_PATH=/`, Duplicacy 3.3.0 crashes while it strips the trailing slashes, and archiver only said that the storage could not be initialized. A path of slashes only is now refused when the settings are checked, with a message that says to use a folder.\n\nThe issue leaves the choice open. I chose to refuse it because the storage URL, the recovery kit's upload, its drill and its printed instructions each build this path themselves, and a folder in the share works today. Nobody loses a working setup, since Duplicacy never accepted `/`.\n",
+  "closed_at": "2026-12-30T21:39:44-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `f9e3d9ea11`: Small, focused fix that rejects SFTP paths consisting entirely of slashes before Duplicacy can crash on them. The validation logic, tests (rejection and acceptance cases), docs, and changelog are all correct and in scope for #409.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-30T21:29:28-08:00",
+    "id": 153840,
+    "updated_at": "2026-12-30T21:29:28-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-30T21:23:18-08:00",
+  "head": "refs/pull/452/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "a02ef2a65e2c71240afb64bd8d3bb57d8a34f810",
+  "merged": true,
+  "milestone": null,
+  "number": 452,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(config): refuse an SFTP path of / with a clear message (Duplicacy crashes on it, #409)",
   "user": "cody"
  }
 ]

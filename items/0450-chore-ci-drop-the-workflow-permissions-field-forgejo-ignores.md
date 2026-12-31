@@ -1,8 +1,8 @@
 # #450 chore(ci): drop the workflow permissions field (Forgejo ignores it and warns on every run, #449)
 
-- Kind: pull, state: open, by cody, created 2026-12-29T21:29:01-08:00
-- Labels: none; milestone: none
-- chore/workflow-permissions -> main, merged: False
+- Kind: pull, state: closed, by cody, created 2026-12-29T21:29:01-08:00
+- Labels: merge-queue; milestone: none
+- refs/pull/450/head -> main, merged: True
 
 Closes #449.
 

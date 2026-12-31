@@ -386,7 +386,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 380 | pull | closed | [fix(ai-review): start a review from a PR comment only for pushers and the PR author](items/0380-fix-ai-review-start-a-review-from-a-pr-comment-only-for-push.md) |
 | 381 | issue | closed | [chore(ci): bring the AI review copy up to canonical project-rules 64b857c](items/0381-chore-ci-bring-the-ai-review-copy-up-to-canonical-project-ru.md) |
 | 382 | pull | closed | [chore(ci): copy the AI review from project-rules 64b857c](items/0382-chore-ci-copy-the-ai-review-from-project-rules-64b857c.md) |
-| 383 | issue | open | [Kit drill failure should name the differing entry](items/0383-kit-drill-failure-should-name-the-differing-entry.md) |
+| 383 | issue | closed | [Kit drill failure should name the differing entry](items/0383-kit-drill-failure-should-name-the-differing-entry.md) |
 | 384 | issue | closed | [chore(ci): bring the AI review copy up to project-rules 72f8fcc](items/0384-chore-ci-bring-the-ai-review-copy-up-to-project-rules-72f8fc.md) |
 | 385 | pull | closed | [chore(ci): bring the AI review copy up to project-rules 72f8fcc](items/0385-chore-ci-bring-the-ai-review-copy-up-to-project-rules-72f8fc.md) |
 | 386 | pull | closed | [chore(deps): update debian docker tag to trixie-20261123-slim](items/0386-chore-deps-update-debian-docker-tag-to-trixie-20261123-slim.md) |
@@ -412,7 +412,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 406 | pull | closed | [feat(maintenance): calendar-anchored retention (PRUNE_CALENDAR) and maintenance --dry-run](items/0406-feat-maintenance-calendar-anchored-retention-prune-calendar-.md) |
 | 407 | issue | closed | [Add the project rules' risk labels](items/0407-add-the-project-rules-risk-labels.md) |
 | 408 | issue | open | [Switch nas and vps from PRUNE_KEEP to PRUNE_CALENDAR after the next release](items/0408-switch-nas-and-vps-from-prune-keep-to-prune-calendar-after-t.md) |
-| 409 | issue | open | [An SFTP target whose path is / panics Duplicacy at init](items/0409-an-sftp-target-whose-path-is-panics-duplicacy-at-init.md) |
+| 409 | issue | closed | [An SFTP target whose path is / panics Duplicacy at init](items/0409-an-sftp-target-whose-path-is-panics-duplicacy-at-init.md) |
 | 410 | issue | closed | [A rerun of a release's publish job rebuilds and re-pushes a published version](items/0410-a-rerun-of-a-release-s-publish-job-rebuilds-and-re-pushes-a-.md) |
 | 411 | pull | closed | [fix(release): a publish rerun never rebuilds a published version (#410)](items/0411-fix-release-a-publish-rerun-never-rebuilds-a-published-versi.md) |
 | 412 | issue | closed | [Port the publish-rerun fix (#410) to release/0.11](items/0412-port-the-publish-rerun-fix-410-to-release-0-11.md) |
@@ -452,5 +452,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 446 | issue | closed | [PR #343 Actions runs wedged since Dec 10 behind a run whose blocked jobs never resolve](items/0446-pr-343-actions-runs-wedged-since-dec-10-behind-a-run-whose-b.md) |
 | 447 | issue | closed | [Pin skopeo to an immutable tag](items/0447-pin-skopeo-to-an-immutable-tag.md) |
 | 448 | pull | closed | [fix(ci): pin skopeo to an immutable tag (a routine rebuild upstream could remove the pinned image)](items/0448-fix-ci-pin-skopeo-to-an-immutable-tag-a-routine-rebuild-upst.md) |
-| 449 | issue | open | [Remove the permissions field that Forgejo ignores from workflows](items/0449-remove-the-permissions-field-that-forgejo-ignores-from-workf.md) |
-| 450 | pull | open | [chore(ci): drop the workflow permissions field (Forgejo ignores it and warns on every run, #449)](items/0450-chore-ci-drop-the-workflow-permissions-field-forgejo-ignores.md) |
+| 449 | issue | closed | [Remove the permissions field that Forgejo ignores from workflows](items/0449-remove-the-permissions-field-that-forgejo-ignores-from-workf.md) |
+| 450 | pull | closed | [chore(ci): drop the workflow permissions field (Forgejo ignores it and warns on every run, #449)](items/0450-chore-ci-drop-the-workflow-permissions-field-forgejo-ignores.md) |
+| 451 | pull | closed | [fix(kit): name the files that differ when a kit drill fails (a past failure could not be explained, #383)](items/0451-fix-kit-name-the-files-that-differ-when-a-kit-drill-fails-a-.md) |
+| 452 | pull | closed | [fix(config): refuse an SFTP path of / with a clear message (Duplicacy crashes on it, #409)](items/0452-fix-config-refuse-an-sftp-path-of-with-a-clear-message-dupli.md) |

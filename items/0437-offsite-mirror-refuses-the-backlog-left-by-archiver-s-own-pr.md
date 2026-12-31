@@ -17,3 +17,18 @@ It doesn't recover alone. The NAS drops about 23 revisions a day and gains 24, s
 - Delete a backlog over several passes, each under the cap.
 
 The cap should still stop a listing error or a real policy change.
+
+## cody, 2026-12-30T16:36:38-08:00
+
+Found why the hold keeps happening (humblepixels/macmini-vms#607, 2026-12-30, rc.9):
+
+- `copier.Worker.listLocal` registers every local revision as in use while the copy lists local and then the target. It narrows to the missing ones only after the target's listing, which takes 30 s to 3 min on B2 and Spaces.
+- On the HP VMs, maintenance ran at 12:00, the same minute as the hourly backup, so the prune at about 12:01 nearly always landed inside that window. It held everything it planned (apps: held 8 of 11 days; core: held every day since December 22, now about 470 revisions per ID waiting).
+- When a prune does get through, it removes several days at once, and the mirror then refuses it as more than half. So the hold feeds the refusal directly.
+
+HP works around it by moving maintenance to 12:40, after the copies. A fix here could also cover the hold. For example, a prune that finds revisions held only by a copy still listing could wait for the narrowing (or retry once the copy finishes) instead of leaving them until the next day. Or a copy could hold only revisions newer than the target's newest from its previous pass until its listing is done.
+
+
+## cody, 2026-12-30T16:43:09-08:00
+
+Correction to my note above: 30 s to 3 min is how long the whole copy takes on B2 and Spaces. How long the listing alone takes isn't measured.
