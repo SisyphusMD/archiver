@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [1.0.0-rc.12] - 2026-12-31
+
 - The check that pull-request jobs keep their trust gate is required before a merge. It also runs on the merge queue's branches and before a publish, and installs its package from the house mirror (SisyphusMD/project-rules#265).
 - A kit drill that finds a kit different from the local one names the files that differ and says when the kit was made (#383).
 - An SFTP storage whose path is `/` is refused with a clear message. Duplicacy crashed on it, and archiver only said that the storage could not be initialized (#409).
