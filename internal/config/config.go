@@ -579,6 +579,12 @@ func (c *Config) ValidateStorage(secretsDir string) error {
 			if !f.Secret && strings.IndexFunc(t.Values[f.Name], unicode.IsControl) >= 0 {
 				return fmt.Errorf("%s%s contains a control character (such as a newline); remove it.", p, f.Name)
 			}
+			// Duplicacy 3.3.0 strips every trailing slash and crashes when nothing is left.
+			if f.Name == "SFTP_PATH" {
+				if v := strings.TrimSpace(t.Values[f.Name]); v != "" && strings.Trim(v, "/") == "" {
+					return fmt.Errorf("%s%s is '%s', the root of the server or of the account's share, which Duplicacy cannot use; set a folder in it.", p, f.Name, v)
+				}
+			}
 			if f.Optional || f.Default != "" || t.Values[f.Name] != "" {
 				continue
 			}
