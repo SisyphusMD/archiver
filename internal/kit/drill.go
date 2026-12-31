@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -393,6 +394,84 @@ func decryptDrill(ctx context.Context, start func(*exec.Cmd) error, in, out, pas
 	return wait
 }
 
+// kitDiff collects every difference: the run's log may be the only trace of a failure, and
+// the kit and the local files can match again before anyone looks.
+type kitDiff struct {
+	changed, modes, unexpected, missing []string
+	made                                time.Time
+	// An untrusted archive may hold any number of unexpected entries: what they may take in
+	// memory, and whether that ended the comparison.
+	room    int
+	stopped bool
+}
+
+func (d kitDiff) empty() bool {
+	return len(d.changed)+len(d.modes)+len(d.unexpected)+len(d.missing) == 0
+}
+
+// addUnexpected records an entry the local kit lacks, and reports whether to read on.
+func (d *kitDiff) addUnexpected(name string) bool {
+	const perEntry = 128 // about what a name costs besides its own bytes
+	d.unexpected = append(d.unexpected, name)
+	d.room -= len(name) + perEntry
+	d.stopped = d.room < 0
+	return !d.stopped
+}
+
+func (d kitDiff) Error() string {
+	var parts []string
+	for _, group := range []struct {
+		what  string
+		names []string
+	}{
+		{"changed", d.changed}, {"mode changed", d.modes},
+		{"only in the kit", d.unexpected}, {"missing from the kit", d.missing},
+	} {
+		if len(group.names) > 0 {
+			parts = append(parts, group.what+": "+listNames(group.names))
+		}
+	}
+	msg := "kit differs from the local kit"
+	if slices.ContainsFunc(d.changed, func(name string) bool { return strings.HasPrefix(name, "secrets/") }) {
+		msg += " (envelope mismatch: secrets are no longer current)"
+	}
+	msg += ": " + strings.Join(parts, "; ")
+	if d.stopped {
+		msg += ". Too many unexpected entries; the rest was not compared"
+	}
+	if !d.made.IsZero() {
+		msg += ". The kit was made " + d.made.Local().Format("2006-01-02 15:04 MST")
+	}
+	return msg
+}
+
+const (
+	maxDiffBytes   = 1 << 20
+	maxDiffNames   = 5
+	maxDiffNameLen = 120
+)
+
+// listNames keeps a notification short. Names come from the archive, so they are quoted
+// when they could break a log line or read as several names.
+func listNames(names []string) string {
+	slices.Sort(names)
+	var shown []string
+	for _, name := range names[:min(len(names), maxDiffNames)] {
+		if len(name) > maxDiffNameLen {
+			name = strings.ToValidUTF8(name[:maxDiffNameLen], "") + "..."
+		}
+		if quoted := strconv.Quote(name); quoted != `"`+name+`"` || strings.ContainsAny(name, ",;") {
+			name = quoted
+		}
+		shown = append(shown, name)
+	}
+	list := strings.Join(shown, ", ")
+	if more := len(names) - len(shown); more > 0 {
+		list += fmt.Sprintf(" and %d more", more)
+	}
+	return list
+}
+
 // Never extract an untrusted tar: only paths and streamed hashes enter the comparison.
 func compareDrill(ctx context.Context, archive, expected string) error {
 	files, err := payloadEntries(ctx, expected)
@@ -409,6 +488,8 @@ func compareDrill(ctx context.Context, archive, expected string) error {
 	defer f.Close()
 	tr := tar.NewReader(f)
 	seen := map[string]bool{}
+	diff := kitDiff{room: maxDiffBytes}
+	badManifest := false
 	for {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -431,9 +512,14 @@ func compareDrill(ctx context.Context, archive, expected string) error {
 		if h.Typeflag == tar.TypeDir {
 			want, ok := files[name]
 			if !ok || want != "" {
-				return errors.New("kit differs from the local kit (unexpected directory)")
+				if !diff.addUnexpected(name + "/") {
+					return diff
+				}
 			}
-			delete(files, name)
+			// A file of that name is still missing.
+			if want == "" {
+				delete(files, name)
+			}
 			continue
 		}
 		if h.Typeflag != tar.TypeReg {
@@ -441,7 +527,14 @@ func compareDrill(ctx context.Context, archive, expected string) error {
 		}
 		want, ok := files[name]
 		if !ok {
-			return errors.New("kit differs from the local kit (unexpected entry)")
+			if !diff.addUnexpected(name) {
+				return diff
+			}
+			continue
+		}
+		delete(files, name)
+		if name == manifestName {
+			diff.made = h.ModTime
 		}
 		sum := sha256.New()
 		if _, err := io.Copy(sum, contextReader{ctx, tr}); err != nil {
@@ -449,26 +542,34 @@ func compareDrill(ctx context.Context, archive, expected string) error {
 		}
 		if hex.EncodeToString(sum.Sum(nil)) != want {
 			if name == manifestName {
-				return errors.New("SHA256SUMS does not match the recovery kit files")
+				badManifest = true
+			} else {
+				diff.changed = append(diff.changed, name)
 			}
-			if strings.HasPrefix(name, "secrets/") {
-				return errors.New("kit differs from the local kit: envelope mismatch (secrets are no longer current)")
-			}
-			return errors.New("kit differs from the local kit")
+			continue
 		}
 		if strings.HasPrefix(name, "extra/") {
 			info, err := os.Stat(filepath.Join(expected, name))
 			if err != nil || info.Mode().Perm() != fs.FileMode(h.Mode&0o777) {
-				return errors.New("kit differs from the local kit (extra file mode)")
+				diff.modes = append(diff.modes, name)
 			}
 		}
-		delete(files, name)
 	}
-	if !seen[manifestName] {
+	if len(files) == 1 && !seen[manifestName] && diff.empty() {
 		return ErrMissingManifest
 	}
-	if len(files) > 0 {
-		return errors.New("kit differs from the local kit: missing expected entries")
+	for name, sum := range files {
+		if sum == "" {
+			name += "/"
+		}
+		diff.missing = append(diff.missing, name)
+	}
+	switch {
+	case !diff.empty():
+		return diff
+	case badManifest:
+		// With any other difference the manifest differs too, so it says something only alone.
+		return errors.New("SHA256SUMS does not match the recovery kit files")
 	}
 	return nil
 }

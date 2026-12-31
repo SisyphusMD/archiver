@@ -114,6 +114,17 @@ func TestKitDrillStatus(t *testing.T) {
 	}
 }
 
+// A failure's message can name any file, one called sign-in.txt too.
+func TestFailedKitDrillKeepsTheSignInReminder(t *testing.T) {
+	l := testLayout(t)
+	if err := lockstate.WriteKitDrills(l.KitDrillState(), map[string]lockstate.KitDrillResult{"offsite": {At: 1700000000, SignInRequired: true, Message: "changed: extra/sign-in.txt"}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := report(t, l, time.Now()); !strings.Contains(got, "Provider sign-in is left to a person.") {
+		t.Fatal(got)
+	}
+}
+
 func TestNamedRestoreDrillStatus(t *testing.T) {
 	l := testLayout(t)
 	s := lockstate.DrillState{Named: map[string]*lockstate.DrillState{"GARAGE": {Results: map[string]map[string]lockstate.DrillResult{"local": {"garage": {At: 100, OK: true, Revision: 1}}}}}}
