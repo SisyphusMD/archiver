@@ -471,26 +471,21 @@ func (w *Worker) save() {
 }
 
 // missing lists what the target lacks, and registers those revisions as in use on local so
-// no local prune deletes them under the copy (ADR 19).
+// no local prune deletes them under the copy (ADR 19). The target is listed first: with its
+// list at hand, local's own shows at once which revisions the copy needs, so a prune never
+// finds all of local reserved while a slow target is still listing.
 func (w *Worker) missing(ctx context.Context) ([]string, error) {
 	w.mu.Lock()
 	wakes := w.wakes
 	w.mu.Unlock()
-	local, err := w.listLocal(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("listing %s: %w", w.Primary, err)
-	}
 	target, err := w.Runner.Revisions(ctx, w.Target)
 	if err != nil {
 		return nil, fmt.Errorf("listing %s: %w", w.Target, err)
 	}
-	var out []string
-	for r := range local {
-		if !target[r] {
-			out = append(out, r)
-		}
+	local, out, err := w.reserveMissing(ctx, target)
+	if err != nil {
+		return nil, err
 	}
-	sort.Strings(out)
 	lacking := make(map[string]bool, len(out))
 	for _, r := range out {
 		lacking[r] = true
@@ -504,48 +499,48 @@ func (w *Worker) missing(ctx context.Context) ([]string, error) {
 		w.save()
 	}
 	w.mu.Unlock()
-	if w.held != nil {
-		if err := w.held.Narrow(w.revisions(w.Primary, out)); err != nil {
-			return nil, fmt.Errorf("registering revisions in use: %w", err)
-		}
-	}
 	return out, nil
 }
 
-// listLocal lists local and, until the target's listing shows which it lacks, registers
-// all of them, both under the gate a local prune holds exclusively.
-func (w *Worker) listLocal(ctx context.Context) (map[string]bool, error) {
-	if w.InUseDir == "" {
-		return w.Runner.Revisions(ctx, w.Primary)
+// reserveMissing lists local and registers what target lacks of it, both under the gate a
+// local prune holds exclusively. It returns local's revisions and the lacking ones, sorted.
+func (w *Worker) reserveMissing(ctx context.Context, target map[string]bool) (map[string]bool, []string, error) {
+	if w.InUseDir != "" {
+		release, err := inuse.Gate(ctx, w.InUseDir, w.Primary, false)
+		if err != nil {
+			return nil, nil, fmt.Errorf("listing %s: %w", w.Primary, err)
+		}
+		defer release()
 	}
-	release, err := inuse.Gate(ctx, w.InUseDir, w.Primary, false)
-	if err != nil {
-		return nil, err
-	}
-	defer release()
 	local, err := w.Runner.Revisions(ctx, w.Primary)
 	if err != nil {
-		return nil, err
+		return nil, nil, fmt.Errorf("listing %s: %w", w.Primary, err)
 	}
-	all := make([]string, 0, len(local))
+	var out []string
 	w.listedNewest = map[string]int{}
 	for r := range local {
-		all = append(all, r)
+		if !target[r] {
+			out = append(out, r)
+		}
 		id, rev, _ := strings.Cut(r, ":")
 		if n, err := strconv.Atoi(rev); err == nil && n > w.listedNewest[id] {
 			w.listedNewest[id] = n
 		}
 	}
-	revs := w.revisions(w.Primary, all)
+	sort.Strings(out)
+	if w.InUseDir == "" {
+		return local, out, nil
+	}
+	revs := w.revisions(w.Primary, out)
 	if w.held == nil {
 		w.held, err = inuse.Hold(w.InUseDir, "copy-"+w.Target, revs)
 	} else {
 		err = w.held.Narrow(revs)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("registering revisions in use: %w", err)
+		return nil, nil, fmt.Errorf("registering revisions in use: %w", err)
 	}
-	return local, nil
+	return local, out, nil
 }
 
 // revisions turns "id:revision" keys into in-use entries on storage. The all-snapshot copy

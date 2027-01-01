@@ -22,4 +22,4 @@ Option 1.
 - Archiver takes the deletion set from duplicacy's own `prune -dry-run` with the retention policy, removes the revisions in use, and prunes the rest with explicit `-r`, one snapshot ID at a time. It never reimplements retention.
 - A revision left out is pruned at the next run, costing only its space until then; in practice the set is almost always empty.
 - Local pruning no longer needs local to itself; backups still finish before a prune starts.
-- The in-use set must be exact, so it gets its own tests.
+- The in-use set must be exact, so it gets its own tests. A copy lists its target before local, so it knows which revisions it needs by the time it registers any (#437).
