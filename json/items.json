@@ -7036,10 +7036,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `75dcbc4eeb`: Straightforward Renovate minor-version bump of the Podman integration-test image (v6.1.3 → v6.2.1), pinned by digest, with the renovate annotation and mirror prefix preserved. One-line diff, correctly linked to the standing dependency-update issue #349. No problems found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `ce494a013c`: Clean Renovate dependency bump of the Podman test image from v6.1.3 to v6.2.1 (one line, new digest, renovate comment preserved). The update includes security fixes and is scoped to the integration test helper. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-input 5cf98001fbec3e47a956a640214f00167448ef1f3699e4e67b32a10565284569 -->\n<!-- ai-review-state W10= -->",
     "created_at": "2026-11-17T20:02:29-08:00",
     "id": 37031,
-    "updated_at": "2026-12-30T20:27:09-08:00",
+    "updated_at": "2026-12-31T20:03:42-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -9515,6 +9515,133 @@
   "reviews": [],
   "state": "closed",
   "title": "fix(config): refuse an SFTP path of / with a clear message (Duplicacy crashes on it, #409)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Refs SisyphusMD/project-rules#265.\n\nThrowaway: one deliberate break, to prove that the check this repo is about to require fails on a real pull request. Never merge. It is closed as soon as the check has reported.\n",
+  "closed_at": "2026-12-31T04:57:44-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `e661e6eec5`: The change weakens the test-pipelines trust gate so it runs on fork pull requests, and it bundles an unrelated package-index change into a throwaway PR.\n\n### Open\n\n- **F1** (**blocking**, `.forgejo/workflows/docker-publish.yml:98`) test-pipelines runs on fork PRs: The condition was changed from the safe same-repo/non-PR form to run on every pull_request event, including forks. That executes the job's checkout and scripts from untrusted pull-request code and defeats the trust gate this PR is meant to protect. Restore the original condition (or an equivalent that excludes fork/AGit PRs) and use a separate throwaway branch if the goal is only to make the guard fail.\n- **F2** (**blocking**, `.forgejo/workflows/docker-publish.yml:78`) Unrelated package-index change: Routing pip through PACKAGE_INDEX is a second concern not required by #265 or by making the trust gate run on the merge queue. Move it to its own PR with its own issue and tests; keep this PR limited to the trust-gate condition and required-check documentation.\n\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W3siaWQiOiAiRjEiLCAiZmlsZSI6ICIuZm9yZ2Vqby93b3JrZmxvd3MvZG9ja2VyLXB1Ymxpc2gueW1sIiwgImxpbmUiOiA5OCwgInF1b3RlIjogIiAgICBpZjogZ2l0aHViLmV2ZW50X25hbWUgPT0gJ3B1bGxfcmVxdWVzdCciLCAic2V2ZXJpdHkiOiAiYmxvY2tpbmciLCAic3RhdHVzIjogIm9wZW4iLCAidGl0bGUiOiAidGVzdC1waXBlbGluZXMgcnVucyBvbiBmb3JrIFBScyIsICJkZXRhaWwiOiAiVGhlIGNvbmRpdGlvbiB3YXMgY2hhbmdlZCBmcm9tIHRoZSBzYWZlIHNhbWUtcmVwby9ub24tUFIgZm9ybSB0byBydW4gb24gZXZlcnkgcHVsbF9yZXF1ZXN0IGV2ZW50LCBpbmNsdWRpbmcgZm9ya3MuIFRoYXQgZXhlY3V0ZXMgdGhlIGpvYidzIGNoZWNrb3V0IGFuZCBzY3JpcHRzIGZyb20gdW50cnVzdGVkIHB1bGwtcmVxdWVzdCBjb2RlIGFuZCBkZWZlYXRzIHRoZSB0cnVzdCBnYXRlIHRoaXMgUFIgaXMgbWVhbnQgdG8gcHJvdGVjdC4gUmVzdG9yZSB0aGUgb3JpZ2luYWwgY29uZGl0aW9uIChvciBhbiBlcXVpdmFsZW50IHRoYXQgZXhjbHVkZXMgZm9yay9BR2l0IFBScykgYW5kIHVzZSBhIHNlcGFyYXRlIHRocm93YXdheSBicmFuY2ggaWYgdGhlIGdvYWwgaXMgb25seSB0byBtYWtlIHRoZSBndWFyZCBmYWlsLiIsICJyZXNwb25zZSI6ICIifSwgeyJpZCI6ICJGMiIsICJmaWxlIjogIi5mb3JnZWpvL3dvcmtmbG93cy9kb2NrZXItcHVibGlzaC55bWwiLCAibGluZSI6IDc4LCAicXVvdGUiOiAiICAgICAgICAgIFBBQ0tBR0VfSU5ERVg6ICR7eyB2YXJzLlBBQ0tBR0VfSU5ERVggfX0iLCAic2V2ZXJpdHkiOiAiYmxvY2tpbmciLCAic3RhdHVzIjogIm9wZW4iLCAidGl0bGUiOiAiVW5yZWxhdGVkIHBhY2thZ2UtaW5kZXggY2hhbmdlIiwgImRldGFpbCI6ICJSb3V0aW5nIHBpcCB0aHJvdWdoIFBBQ0tBR0VfSU5ERVggaXMgYSBzZWNvbmQgY29uY2VybiBub3QgcmVxdWlyZWQgYnkgIzI2NSBvciBieSBtYWtpbmcgdGhlIHRydXN0IGdhdGUgcnVuIG9uIHRoZSBtZXJnZSBxdWV1ZS4gTW92ZSBpdCB0byBpdHMgb3duIFBSIHdpdGggaXRzIG93biBpc3N1ZSBhbmQgdGVzdHM7IGtlZXAgdGhpcyBQUiBsaW1pdGVkIHRvIHRoZSB0cnVzdC1nYXRlIGNvbmRpdGlvbiBhbmQgcmVxdWlyZWQtY2hlY2sgZG9jdW1lbnRhdGlvbi4iLCAicmVzcG9uc2UiOiAiIn1d -->",
+    "created_at": "2026-12-31T04:58:53-08:00",
+    "id": 154881,
+    "updated_at": "2026-12-31T04:58:53-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-31T04:57:23-08:00",
+  "head": "refs/pull/453/head",
+  "kind": "pull",
+  "labels": [],
+  "merge_commit_sha": null,
+  "merged": false,
+  "milestone": null,
+  "number": 453,
+  "reviews": [],
+  "state": "closed",
+  "title": "WIP: test: prove the trust gate check fails (throwaway, never merge)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Refs SisyphusMD/project-rules#265.\n\n`Check pull-request job trust gates` runs on every pull request, but `main` did not require it, so a pull request that dropped a job's trust gate could merge. This lists it with the required checks.\n\nIt also makes the job run on the merge queue's branches. It was skipped there, and a skipped required check counts as passed, so the merged result would have gone unchecked. The condition is the one its neighbours use, which also runs it on release tags, so the publish job now waits for it too.\n\nThe job installed PyYAML from public PyPI. As a required check that would let a PyPI outage stop every merge, so it uses the house index like the shared lint job.\n\nRequiring it in branch protection follows this merge, after a deliberate failing run on a throwaway pull request.\n",
+  "closed_at": "2026-12-31T05:23:37-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `80ee8c5edc`: Focused CI config change that makes the workflow-guard job run on merge-queue branches and release tags, adds it as a dependency of the publish job, switches its pip source to the house index, and lists it as required in CONTRIBUTING.md — all directly serving project-rules#265.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-31T05:00:11-08:00",
+    "id": 154892,
+    "updated_at": "2026-12-31T05:00:11-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-31T04:59:49-08:00",
+  "head": "refs/pull/454/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "08048a04eb2355dd66e9e7ff7e87e63b2c3e6e99",
+  "merged": true,
+  "milestone": null,
+  "number": 454,
+  "reviews": [],
+  "state": "closed",
+  "title": "ci: run the trust gate check in the merge queue and list it as required (it was skipped there, SisyphusMD/project-rules#265)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Release the next 1.0.0 release candidate from `main`.\n\nIt ships two fixes:\n\n- An SFTP storage whose path is `/` is refused with a clear message (#409).\n- A kit drill that finds a kit different from the local one names the files that differ (#383).\n\nThe rest since rc.11 changes only the workflows (#447, #449, SisyphusMD/project-rules#265).\n\nCody approved this release on December 31.\n\n**Done when** the release is published and the two images are in the registry under its tag.",
+  "closed_at": "2026-12-31T12:08:45-08:00",
+  "comments": [
+   {
+    "body": "Published on December 31: tag `v1.0.0-rc.12` at `a22fd7f` (release PR 456). Image build run 128334 succeeded. On GHCR, for amd64 and arm64:\n\n- `ghcr.io/sisyphusmd/archiver:1.0.0-rc.12`, index digest `sha256:ee4d9baf0236ece52740975cca68b58eff0666f03c827349edab41ddab4b9c3b`\n- `ghcr.io/sisyphusmd/archiver:1.0.0-rc.12-slim`, index digest `sha256:27979a4d98537607a83786405385d72a01f21e5ec0e88e0ec3f4af31d7dd5890`\n\nNo host was moved to it as part of this.\n\nWritten by an assistant session on Cody's behalf.",
+    "created_at": "2026-12-31T12:38:37-08:00",
+    "id": 155932,
+    "updated_at": "2026-12-31T12:38:37-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2026-12-31T11:46:19-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:in-progress",
+   "type:chore"
+  ],
+  "milestone": null,
+  "number": 455,
+  "state": "closed",
+  "title": "Release v1.0.0-rc.12 from main",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #455. The prepared release passed qualification.\n\nNo tests: The workflow replays the exact changelog and image-reference edits that passed qualification.",
+  "closed_at": "2026-12-31T12:08:45-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `dc07bf8c40`: Clean release PR that adds the v1.0.0-rc.12 version header to the changelog, moving the previously-unreleased entries under it. The diff is minimal and correct for a Prepare Release workflow output; the 'No tests' justification is appropriate since the underlying fixes were tested in their own PRs and this change is a version bump only.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-input 002546648a47e7c076913cdadb867bfcb77040e8384a6b04b4bfbf88d6168d38 -->\n<!-- ai-review-state W10= -->",
+    "created_at": "2026-12-31T11:49:02-08:00",
+    "id": 155831,
+    "updated_at": "2026-12-31T11:49:02-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2026-12-31T11:48:43-08:00",
+  "head": "release/v1.0.0-rc.12",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "a22fd7f547c2b7c399bd8e133c555f6fd01bf559",
+  "merged": true,
+  "milestone": null,
+  "number": 456,
+  "reviews": [],
+  "state": "closed",
+  "title": "Release v1.0.0-rc.12",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "Every release candidate stores all of its image layers again: 616 MB for rc.12, both variants and architectures together.\n\n**Cause:** the publish job reads its build cache from the image tags `:0` and `:0-slim`. They last moved on November 20 with 0.11. Release candidates move only `:release-candidate` and `:release-candidate-slim`.\n\n**Fix:** read the cache from the release candidate tags and from the major version of the release, so 1.0.0 and everything after it has a current cache too.\n\n**Check after the next two releases:** the second one shares its Debian package layers with the first, unless a base image or a package list changed.\n\nFound while measuring where the nightly off-site upload comes from (bryantserver/k8s#4905, step 6 of the approved backup plan, bryantserver/k8s#4883).",
+  "closed_at": null,
+  "comments": [],
+  "created_at": "2027-01-01T02:10:24-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:in-progress",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 457,
+  "state": "open",
+  "title": "Each release candidate stores all image layers again, because the build cache tag is out of date",
   "user": "cody"
  }
 ]

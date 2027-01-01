@@ -456,3 +456,8 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 450 | pull | closed | [chore(ci): drop the workflow permissions field (Forgejo ignores it and warns on every run, #449)](items/0450-chore-ci-drop-the-workflow-permissions-field-forgejo-ignores.md) |
 | 451 | pull | closed | [fix(kit): name the files that differ when a kit drill fails (a past failure could not be explained, #383)](items/0451-fix-kit-name-the-files-that-differ-when-a-kit-drill-fails-a-.md) |
 | 452 | pull | closed | [fix(config): refuse an SFTP path of / with a clear message (Duplicacy crashes on it, #409)](items/0452-fix-config-refuse-an-sftp-path-of-with-a-clear-message-dupli.md) |
+| 453 | pull | closed | [WIP: test: prove the trust gate check fails (throwaway, never merge)](items/0453-wip-test-prove-the-trust-gate-check-fails-throwaway-never-me.md) |
+| 454 | pull | closed | [ci: run the trust gate check in the merge queue and list it as required (it was skipped there, SisyphusMD/project-rules#265)](items/0454-ci-run-the-trust-gate-check-in-the-merge-queue-and-list-it-a.md) |
+| 455 | issue | closed | [Release v1.0.0-rc.12 from main](items/0455-release-v1-0-0-rc-12-from-main.md) |
+| 456 | pull | closed | [Release v1.0.0-rc.12](items/0456-release-v1-0-0-rc-12.md) |
+| 457 | issue | open | [Each release candidate stores all image layers again, because the build cache tag is out of date](items/0457-each-release-candidate-stores-all-image-layers-again-because.md) |
