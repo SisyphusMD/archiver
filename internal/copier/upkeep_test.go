@@ -1,6 +1,7 @@
 package copier
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -283,6 +284,66 @@ func TestCopyRegistersRevisionsInUse(t *testing.T) {
 		time.Sleep(20 * time.Millisecond)
 	}
 	t.Fatal("still registered after the pass")
+}
+
+// listingRunner calls back while a storage is being listed.
+type listingRunner struct {
+	*fakeRunner
+	during func(storage string)
+}
+
+func (r *listingRunner) Revisions(ctx context.Context, storage string) (map[string]bool, error) {
+	revs, err := r.fakeRunner.Revisions(ctx, storage)
+	r.during(storage)
+	return revs, err
+}
+
+// A target can take minutes to list. A local prune that runs meanwhile still deletes the
+// revisions the target already has: only what the copy has to send is ever reserved.
+func TestListingTargetReservesNothingItAlreadyHas(t *testing.T) {
+	r := &listingRunner{fakeRunner: &fakeRunner{local: revisions("nas-app", 1, 2, 3, 4), target: revisions("nas-app", 1, 2)}}
+	w, _, _ := upkeepWorker(r.fakeRunner, Upkeep{})
+	w.Runner, w.InUseDir = r, t.TempDir()
+	lists := 0
+	r.during = func(storage string) {
+		if storage != "offsite" {
+			return
+		}
+		lists++
+		busy, err := inuse.Read(w.InUseDir, "local")
+		if err != nil || busy.Has("nas-app", 1) || busy.Has("nas-app", 2) {
+			t.Errorf("listing %d reserves revisions the target has: %+v %v", lists, busy, err)
+		}
+	}
+	w.pass(w.stops, nil)
+	if lists < 2 {
+		t.Fatalf("target listed %d times, want before and after the copy", lists)
+	}
+	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 1, 2, 3, 4)) {
+		t.Fatalf("target %v", r.target)
+	}
+}
+
+// A revision pruned between the two listings is gone from local's, so the copy neither
+// waits for it nor fails over it.
+func TestRevisionPrunedWhileTargetListsIsNotMissing(t *testing.T) {
+	r := &listingRunner{fakeRunner: &fakeRunner{local: revisions("nas-app", 1, 2, 3), target: revisions("nas-app", 2)}}
+	w, _, _ := upkeepWorker(r.fakeRunner, Upkeep{})
+	w.Runner, w.InUseDir = r, t.TempDir()
+	r.during = func(storage string) {
+		if storage == "offsite" {
+			r.mu.Lock()
+			delete(r.local, "nas-app:1")
+			r.mu.Unlock()
+		}
+	}
+	w.pass(w.stops, nil)
+	if s := w.State(); s.Status != Idle || s.LastError != "" {
+		t.Fatalf("state %+v", s)
+	}
+	if r.target["nas-app:1"] || !r.target["nas-app:3"] {
+		t.Fatalf("target %v", r.target)
+	}
 }
 
 // A backup that lands while the target is mirroring counts at once, not when the prune

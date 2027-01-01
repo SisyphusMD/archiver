@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- A prune that runs while a copy is listing its target no longer leaves every old revision for the next day. The copy used to reserve all of them until it knew which ones the target lacked. Where both ran at the same time each day, nothing was pruned for days, and the mirror then refused the backlog as more than half of the revisions (#437).
 ## [1.0.0-rc.12] - 2026-12-31
 
 - The check that pull-request jobs keep their trust gate is required before a merge. It also runs on the merge queue's branches and before a publish, and installs its package from the house mirror (SisyphusMD/project-rules#265).
