@@ -253,5 +253,24 @@ class StepRunTest(unittest.TestCase):
         self.assertEqual(written, [])
 
 
+class ReleaseCacheTests(unittest.TestCase):
+    def test_the_cache_follows_candidates_and_stable_releases(self):
+        text = (ROOT / ".forgejo/workflows/docker-publish.yml").read_text()
+        step = text.split("        id: cache\n", 1)[1]
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1].split("\n\n", 1)[0])
+        for tag, major in (("v1.0.0-rc.13", "1"), ("v0.11.2", "0"), ("v12.0.3", "12")):
+            with tempfile.NamedTemporaryFile("r") as out:
+                subprocess.run(["bash", "-c", script], check=True,
+                               env={**os.environ, "TAG": tag, "GITHUB_OUTPUT": out.name})
+                self.assertEqual(out.read(), f"major={major}\n")
+        caches = re.findall(r"cache-from: \|\n((?: +type=registry,\S.*\n)+)", text)
+        self.assertEqual(len(caches), 2)
+        self.assertLess(text.index("        id: cache\n"), text.index("cache-from: |"))
+        for cache in caches:
+            self.assertEqual(re.findall(r"IMAGE_NAME }}:(.+)", cache), [
+                "release-candidate", "release-candidate-slim",
+                "${{ steps.cache.outputs.major }}", "${{ steps.cache.outputs.major }}-slim"])
+
+
 if __name__ == "__main__":
     unittest.main()
