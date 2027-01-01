@@ -742,6 +742,15 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
 
+      - name: Find the major version for the build cache
+        id: cache
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          echo "major=${version%%.*}" >> "$GITHUB_OUTPUT"
+
       # Build to a local OCI archive instead of pushing directly. Forgejo
       # 15.0.1 nil-derefs in EndUploadBlob when buildx's parallel multi-arch
       # push hits the `UQE_package_blob_blake2b` (or sha512) unique constraint
@@ -752,8 +761,6 @@ jobs:
       # `cache-to: type=inline` embeds the cache annotations on the manifest
       # itself, so subsequent builds can `cache-from` the published image
       # without a separate cache push (which would re-trigger the same bug).
-      # Cache miss on first build of a new minor is non-fatal — buildkit
-      # logs a warning and proceeds with a full build.
       - name: Build (multi-arch, OCI archive output)
         id: build
         if: steps.plan.outputs.digest == ''
@@ -771,11 +778,13 @@ jobs:
           # can fail the build.
           sbom: true
           provenance: mode=max
-          # Moving major tag (metadata-action's {{major}} pattern) so the cache ref stays
-          # current across minor releases without a manual bump. Cache miss is non-fatal.
+          # Candidates move only the release-candidate tags and stable releases only the major
+          # ones, so both are read. A tag that does not exist yet is non-fatal.
           cache-from: |
-            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:0
-            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:0-slim
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:release-candidate
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:release-candidate-slim
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:${{ steps.cache.outputs.major }}
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:${{ steps.cache.outputs.major }}-slim
           cache-to: type=inline
           build-args: |
             GOPROXY=https://artifacts.lan.bryantserver.com/proxy.golang.org,direct
@@ -797,11 +806,13 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           sbom: false
           provenance: false
-          # Moving major tag (metadata-action's {{major}} pattern) so the cache ref stays
-          # current across minor releases without a manual bump. Cache miss is non-fatal.
+          # Candidates move only the release-candidate tags and stable releases only the major
+          # ones, so both are read. A tag that does not exist yet is non-fatal.
           cache-from: |
-            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:0
-            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:0-slim
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:release-candidate
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:release-candidate-slim
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:${{ steps.cache.outputs.major }}
+            type=registry,ref=forgejo.bryantserver.com/${{ env.IMAGE_NAME }}:${{ steps.cache.outputs.major }}-slim
           cache-to: type=inline
           build-args: |
             GOPROXY=https://artifacts.lan.bryantserver.com/proxy.golang.org,direct
