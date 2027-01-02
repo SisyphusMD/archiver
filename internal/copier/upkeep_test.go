@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -62,16 +64,273 @@ func TestMirrorRefusalReportedOnceThenOverridden(t *testing.T) {
 			t.Fatalf("a refused plan deleted something: %s", p)
 		}
 	}
-	w.AllowLarge()
+	allowLarge(t, w, 1, 2, 3)
 	w.pass(w.stops, nil)
 	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 9, 10)) {
 		t.Fatalf("override did not apply: target %v", r.target)
 	}
-	w.mu.Lock()
-	allow := w.allowLarge
-	w.mu.Unlock()
-	if allow {
+	if w.State().AllowLarge != nil {
 		t.Fatal("the override must apply to one pass only")
+	}
+}
+
+// allowLarge arms the override and checks it covers exactly revs of nas-app.
+func allowLarge(t *testing.T, w *Worker, revs ...int) {
+	t.Helper()
+	a, err := w.AllowLarge(context.Background())
+	if err != nil || a == nil || fmt.Sprint(a.Revisions) != fmt.Sprint(map[string][]int{"nas-app": revs}) {
+		t.Fatalf("allowance %+v %v, want revisions %v", a, err, revs)
+	}
+	if s := w.State().AllowLarge; s == nil || s.Until-s.Since != int64(AllowLargeFor.Seconds()) {
+		t.Fatalf("the state must show the allowance: %+v", s)
+	}
+}
+
+func TestAllowLargeCoversOnlyWhatWasRefusedThen(t *testing.T) {
+	r := &fakeRunner{local: revisions("nas-app", 7, 8, 9), target: revisions("nas-app", 1, 2, 3, 4, 7, 8, 9)}
+	w, _, _ := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+	allowLarge(t, w, 1, 2, 3, 4)
+	r.mu.Lock()
+	r.local = revisions("nas-app", 9) // the primary loses more, or lists wrongly
+	r.mu.Unlock()
+	w.pass(w.stops, nil)
+	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 7, 8, 9)) {
+		t.Fatalf("target %v: 7 and 8 were not on the list", r.target)
+	}
+	w.pass(w.stops, nil)
+	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 7, 8, 9)) || w.State().MirrorRefused == "" {
+		t.Fatalf("the next pass must refuse the rest: target %v, refused %q", r.target, w.State().MirrorRefused)
+	}
+}
+
+func TestAllowLargeNeedsARefusal(t *testing.T) {
+	r := &fakeRunner{local: revisions("nas-app", 2, 3, 4), target: revisions("nas-app", 1, 2, 3, 4)}
+	w, _, _ := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+	if a, err := w.AllowLarge(context.Background()); a != nil || err != nil || w.State().AllowLarge != nil {
+		t.Fatalf("armed %+v %v although nothing is refused", a, err)
+	}
+}
+
+// hookedRunner calls a hook before each listing outside the copy's own.
+type hookedRunner struct {
+	*fakeRunner
+	onList func(storage string) error
+}
+
+func (r *hookedRunner) Revisions(ctx context.Context, storage string) (map[string]bool, error) {
+	if r.onList != nil {
+		if err := r.onList(storage); err != nil {
+			return nil, err
+		}
+	}
+	return r.fakeRunner.Revisions(ctx, storage)
+}
+
+func largeDeletion(t *testing.T) (*hookedRunner, *Worker, *fakeClock) {
+	r := &hookedRunner{fakeRunner: &fakeRunner{local: revisions("nas-app", 9, 10), target: revisions("nas-app", 1, 2, 3, 9, 10)}}
+	w, c, _ := upkeepWorker(r.fakeRunner, Upkeep{Own: ownApp, Mirror: true})
+	w.Runner = r
+	return r, w, c
+}
+
+func wantUntouched(t *testing.T, r *hookedRunner) {
+	t.Helper()
+	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 1, 2, 3, 9, 10)) {
+		t.Fatalf("deleted without an allowance in force: %v", r.target)
+	}
+}
+
+// The allowance must still be in force when the deletion starts, after any pause.
+func TestAllowLargeEndsDuringAPause(t *testing.T) {
+	for name, end := range map[string]func(*Worker, *fakeClock){
+		"expired": func(_ *Worker, c *fakeClock) { c.Advance(AllowLargeFor) },
+		"cancelled": func(w *Worker, _ *fakeClock) {
+			if !w.CancelAllowLarge() {
+				t.Error("cancel must still find it")
+			}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r, w, c := largeDeletion(t)
+			allowLarge(t, w, 1, 2, 3)
+			listings := 0
+			r.onList = func(string) error {
+				if listings++; listings == 4 { // the mirror's own second listing, after the copy's two
+					w.Pause()
+				}
+				return nil
+			}
+			done := make(chan struct{})
+			go func() { w.pass(w.stops, nil); close(done) }()
+			time.Sleep(100 * time.Millisecond)
+			if !w.State().Paused {
+				t.Fatal("the pass did not reach the mirror's listing")
+			}
+			end(w, c)
+			w.Resume()
+			<-done
+			wantUntouched(t, r)
+		})
+	}
+}
+
+func TestAllowLargeUsedUpByAFailedListing(t *testing.T) {
+	r, w, _ := largeDeletion(t)
+	allowLarge(t, w, 1, 2, 3)
+	listings := 0
+	r.onList = func(string) error {
+		if listings++; listings == 4 {
+			return errors.New("unreachable")
+		}
+		return nil
+	}
+	w.pass(w.stops, nil)
+	if w.State().AllowLarge != nil {
+		t.Fatal("still armed after a mirror pass that failed to list")
+	}
+	r.onList = nil
+	w.pass(w.stops, nil)
+	wantUntouched(t, r)
+}
+
+// An allowance armed while a pass lists is for the next pass, which it must reach.
+func TestAllowLargeDuringAPassWaitsForTheNext(t *testing.T) {
+	r, w, _ := largeDeletion(t)
+	listings := 0
+	r.onList = func(string) error {
+		if listings++; listings == 4 {
+			allowLarge(t, w, 1, 2, 3)
+		}
+		return nil
+	}
+	w.pass(w.stops, nil)
+	wantUntouched(t, r)
+	w.pass(w.stops, nil)
+	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 9, 10)) {
+		t.Fatalf("the next pass did not use it: %v", r.target)
+	}
+}
+
+func TestAllowLargeNotArmedOnceUnwanted(t *testing.T) {
+	r, w, _ := largeDeletion(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	// The last thing before arming: working out which IDs are ours.
+	w.Upkeep.Own = func() map[string]bool { cancel(); return ownApp() }
+	if a, err := w.AllowLarge(ctx); a != nil || err == nil || w.State().AllowLarge != nil {
+		t.Errorf("armed after its command ended: %+v %v", a, err)
+	}
+	w.pass(w.stops, nil)
+	wantUntouched(t, r)
+}
+
+// The pass ends the allowance even when it fails before listing anything.
+func TestAllowLargeUsedUpByAFailedGate(t *testing.T) {
+	r, w, _ := largeDeletion(t)
+	allowLarge(t, w, 1, 2, 3)
+	w.InUseDir = filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(w.InUseDir, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if w.mirror(context.Background(), w.stops) {
+		t.Fatal("the gate must fail")
+	}
+	w.InUseDir = ""
+	if w.State().AllowLarge != nil {
+		t.Fatal("still armed")
+	}
+	w.pass(w.stops, nil)
+	wantUntouched(t, r)
+}
+
+// Once a deletion was refused because the allowance had expired, a clock set back does not
+// bring it to life for the next ID.
+func TestAllowLargeStaysExpired(t *testing.T) {
+	r, w, c := largeDeletion(t)
+	a := &Allowance{Until: c.Now().Unix(), Revisions: map[string][]int{"nas-app": {1, 2, 3}}}
+	w.state.AllowLarge = a
+	if err, _ := w.runPrune(context.Background(), w.stops, a, "x", "prune"); !errors.Is(err, errAllowanceEnded) {
+		t.Fatalf("started: %v", err)
+	}
+	allowLarge(t, w, 1, 2, 3)
+	c.Advance(AllowLargeFor)
+	if p, err := w.PlanNow(context.Background()); err != nil || len(p.Delete) != 0 {
+		t.Fatalf("the dry run still counts on it: %+v %v", p, err)
+	}
+	c.Advance(-time.Hour)
+	if w.State().AllowLarge != nil {
+		t.Fatal("still there after the dry run saw it expired")
+	}
+	if err, _ := w.runPrune(context.Background(), w.stops, a, "x", "prune"); !errors.Is(err, errAllowanceEnded) {
+		t.Fatalf("started after the clock was set back: %v", err)
+	}
+	wantUntouched(t, r)
+}
+
+// Status reads the saved state, so a restart must save that the allowance is gone.
+func TestRestartSavesThatTheAllowanceEnded(t *testing.T) {
+	_, w, c := largeDeletion(t)
+	allowLarge(t, w, 1, 2, 3)
+	var saved []State
+	ev := w.Events
+	ev.Save = func(s State) { saved = append(saved, s) }
+	n := New(w.Target, w.Primary, w.Runner, c, ev, w.State())
+	if len(saved) != 0 {
+		t.Fatal("New must not save: the daemon may yet be refused")
+	}
+	done := make(chan struct{})
+	close(done)
+	n.Run(done)
+	if len(saved) == 0 || saved[0].AllowLarge != nil {
+		t.Fatalf("saved %+v", saved)
+	}
+}
+
+// A failed attempt uses the override up: what a later pass finds was not what was allowed.
+func TestAllowLargeUsedUpByAFailedPass(t *testing.T) {
+	old := PruneBackoff
+	PruneBackoff = nil
+	defer func() { PruneBackoff = old }()
+	r := &fakeRunner{local: revisions("nas-app", 9, 10), target: revisions("nas-app", 1, 2, 3, 9, 10), failCmd: map[string]error{"prune": errors.New("exit status 100")}}
+	w, _, _ := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+	allowLarge(t, w, 1, 2, 3)
+	w.pass(w.stops, nil)
+	if w.State().AllowLarge != nil {
+		t.Fatal("still armed after an attempt that failed")
+	}
+	r.mu.Lock()
+	r.failCmd = nil
+	r.mu.Unlock()
+	w.pass(w.stops, nil)
+	if fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 1, 2, 3, 9, 10)) {
+		t.Fatalf("a later pass deleted without a new allowance: %v", r.target)
+	}
+}
+
+func TestAllowLargeEndsUnused(t *testing.T) {
+	for name, end := range map[string]func(*Worker, *fakeClock) *Worker{
+		"expired": func(w *Worker, c *fakeClock) *Worker { c.Advance(AllowLargeFor); return w },
+		"cancelled": func(w *Worker, _ *fakeClock) *Worker {
+			if !w.CancelAllowLarge() || w.CancelAllowLarge() {
+				t.Error("cancel must report the allowance once")
+			}
+			return w
+		},
+		"restarted": func(w *Worker, c *fakeClock) *Worker {
+			n := New(w.Target, w.Primary, w.Runner, c, w.Events, w.State())
+			n.Upkeep = w.Upkeep
+			return n
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := &fakeRunner{local: revisions("nas-app", 9, 10), target: revisions("nas-app", 1, 2, 3, 9, 10)}
+			w, c, _ := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
+			allowLarge(t, w, 1, 2, 3)
+			w = end(w, c)
+			w.pass(w.stops, nil)
+			if w.State().AllowLarge != nil || fmt.Sprint(r.target) != fmt.Sprint(revisions("nas-app", 1, 2, 3, 9, 10)) {
+				t.Fatalf("allowance %+v, target %v", w.State().AllowLarge, r.target)
+			}
+		})
 	}
 }
 
@@ -225,13 +484,13 @@ func TestForcedExhaustive(t *testing.T) {
 
 // An upkeep request is not a change to local: a stopped worker stays stopped.
 func TestUpkeepRequestKeepsStop(t *testing.T) {
-	r := &fakeRunner{local: revisions("nas-app", 1, 2), target: revisions("nas-app", 1)}
+	r := &fakeRunner{local: revisions("nas-app", 9, 10), target: revisions("nas-app", 1, 2, 3, 9)}
 	w, _, _ := upkeepWorker(r, Upkeep{Own: ownApp, Mirror: true})
 	w.Stop()
 	done := make(chan struct{})
 	go w.Run(done)
 	w.ForceExhaustive()
-	w.AllowLarge()
+	allowLarge(t, w, 1, 2, 3)
 	time.Sleep(200 * time.Millisecond)
 	close(done)
 	r.mu.Lock()

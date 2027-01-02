@@ -25,7 +25,7 @@ var completions = map[string][]string{
 	"status":           {"--json"},
 	"health":           {"--backups"},
 	"migrate":          {"hooks"},
-	"mirror":           {"--dry-run", "--allow-large"},
+	"mirror":           {"--dry-run", "--allow-large", "--cancel-allow-large"},
 	"forget":           {"--yes"},
 	"recovery-kit":     {"force"},
 	"envelope":         {"confirm"},

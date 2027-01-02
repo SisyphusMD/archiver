@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- `archiver mirror --allow-large` allows only the revisions whose deletion is refused at that moment, and prints them. It ends after one attempt, after 24 hours or with a restart. Before, it stayed armed without a limit when a pass failed, and a later pass could delete whatever it then found. `archiver status` shows it, and `archiver mirror --cancel-allow-large` takes it back (#462).
 - A release stores only the image layers that changed (#457). The build cache pointed at the 0.x releases, so each release candidate stored all 616 MB again.
 - A prune that runs while a copy is listing its target no longer leaves every old revision for the next day. The copy used to reserve all of them until it knew which ones the target lacked. Where both ran at the same time each day, nothing was pruned for days, and the mirror then refused the backlog as more than half of the revisions (#437).
 - The pull-request smoke test no longer fails now and then although the container's output is right (#459).

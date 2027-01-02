@@ -23,7 +23,7 @@ Note:
   drill [SERVICE] [STORAGE] restores newest revisions into RESTORE_DRILL_DIR, checks them and deletes them (normally scheduled via RESTORE_DRILL_SCHEDULE).
   stop takes an optional target (backup|maintenance|drill|deep-check|all, default all) and --immediate.
   resume may be used in combination with logs.
-  mirror --dry-run shows what the copy workers' next mirror pass would delete on each secondary; mirror --allow-large lets that pass exceed the cap.
+  mirror --dry-run shows what the copy workers' next mirror pass would delete on each secondary; mirror --allow-large lets one pass within 24 hours delete the revisions the cap refuses now, and lists them; mirror --cancel-allow-large takes that back.
   forget NAME... [--yes] deletes the snapshots of services this host no longer backs up from every storage (a service name or a whole snapshot ID); 'maintenance exhaustive' then frees their chunks.
   migrate hooks [DIR...] converts each service's service-backup-settings.sh into executable pre-backup/post-backup hooks and a filters file.
   recovery-kit uploads the encrypted recovery kit to every storage target; 'recovery-kit force' re-uploads even if unchanged.

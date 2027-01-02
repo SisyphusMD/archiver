@@ -22,9 +22,11 @@ const (
 	CmdPause  = "pause"
 	CmdResume = "resume"
 	// CmdMirrorPlan asks what each worker's next mirror pass would delete; CmdAllowLarge
-	// lets each worker's next pass exceed the cap on deleting most of an ID (ADR 12).
-	CmdMirrorPlan = "mirror-plan"
-	CmdAllowLarge = "mirror-allow-large"
+	// lets one pass of each worker delete the revisions the cap on deleting most of an ID
+	// refuses now (ADR 12), and CmdCancelAllowLarge takes that back.
+	CmdMirrorPlan       = "mirror-plan"
+	CmdAllowLarge       = "mirror-allow-large"
+	CmdCancelAllowLarge = "mirror-cancel-allow-large"
 	// CmdExhaustive has each worker run an exhaustive prune on its next pass, for
 	// `archiver maintenance exhaustive`.
 	CmdExhaustive = "exhaustive"

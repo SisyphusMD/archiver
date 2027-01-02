@@ -445,25 +445,26 @@ func daemonCtl(cmd string) int {
 }
 
 // mirrorCommand runs `archiver mirror --dry-run` (what each worker's next mirror pass
-// would delete) or `archiver mirror --allow-large` (let the next pass exceed the cap on
-// deleting more than half of an ID, for an intended retention change; ADR 12).
+// would delete), `archiver mirror --allow-large` (let one pass delete the revisions the cap
+// on deleting more than half of an ID refuses now, for an intended retention change; ADR 12)
+// or `archiver mirror --cancel-allow-large` (take that back).
 func mirrorCommand(args []string) int {
-	if len(args) != 1 || (args[0] != "--dry-run" && args[0] != "--allow-large") {
-		fmt.Fprintln(os.Stderr, "usage: archiver mirror --dry-run | --allow-large")
-		return 2
+	var cmd string
+	if len(args) == 1 {
+		cmd = map[string]string{
+			"--dry-run":            daemon.CmdMirrorPlan,
+			"--allow-large":        daemon.CmdAllowLarge,
+			"--cancel-allow-large": daemon.CmdCancelAllowLarge,
+		}[args[0]]
 	}
-	cmd := daemon.CmdMirrorPlan
-	if args[0] == "--allow-large" {
-		cmd = daemon.CmdAllowLarge
+	if cmd == "" {
+		fmt.Fprintln(os.Stderr, "usage: archiver mirror --dry-run | --allow-large | --cancel-allow-large")
+		return 2
 	}
 	reply, err := daemon.SendWithin(layout.Default().DaemonSocket(), cmd, 15*time.Minute)
 	if err != nil || reply == daemon.ReplyNoWorkers {
 		fmt.Fprintln(os.Stderr, "Mirroring runs in the copy workers, which run under the daemon (a container with BACKUP_SCHEDULE set) when there are secondary storages.")
 		return 1
-	}
-	if cmd == daemon.CmdAllowLarge {
-		fmt.Println("The next mirror pass on each secondary may delete more than half of a snapshot ID's revisions.")
-		return 0
 	}
 	rc := 0
 	for _, line := range strings.Split(reply, " | ") {
