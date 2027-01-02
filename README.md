@@ -440,7 +440,7 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 434 | issue | closed | [Release v1.0.0-rc.10 from main](items/0434-release-v1-0-0-rc-10-from-main.md) |
 | 435 | pull | closed | [Release v1.0.0-rc.10](items/0435-release-v1-0-0-rc-10.md) |
 | 436 | pull | closed | [chore(deps): update ghcr.io/sigstore/cosign/cosign docker tag to v3.1.7](items/0436-chore-deps-update-ghcr-io-sigstore-cosign-cosign-docker-tag-.md) |
-| 437 | issue | open | [Offsite mirror refuses the backlog left by archiver's own prune hold](items/0437-offsite-mirror-refuses-the-backlog-left-by-archiver-s-own-pr.md) |
+| 437 | issue | closed | [Offsite mirror refuses the backlog left by archiver's own prune hold](items/0437-offsite-mirror-refuses-the-backlog-left-by-archiver-s-own-pr.md) |
 | 438 | pull | open | [chore(deps): update debian docker tag to trixie-20261218-slim](items/0438-chore-deps-update-debian-docker-tag-to-trixie-20261218-slim.md) |
 | 439 | pull | closed | [chore(deps): update golang:1.27.5-trixie docker digest to 261318a](items/0439-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-2613.md) |
 | 440 | pull | closed | [chore(deps): update golang:1.27.5-trixie docker digest to 7431b4b](items/0440-chore-deps-update-golang-1-27-5-trixie-docker-digest-to-7431.md) |
@@ -460,4 +460,10 @@ Generated nightly from the primary Forgejo; do not edit. `json/` holds the full 
 | 454 | pull | closed | [ci: run the trust gate check in the merge queue and list it as required (it was skipped there, SisyphusMD/project-rules#265)](items/0454-ci-run-the-trust-gate-check-in-the-merge-queue-and-list-it-a.md) |
 | 455 | issue | closed | [Release v1.0.0-rc.12 from main](items/0455-release-v1-0-0-rc-12-from-main.md) |
 | 456 | pull | closed | [Release v1.0.0-rc.12](items/0456-release-v1-0-0-rc-12.md) |
-| 457 | issue | open | [Each release candidate stores all image layers again, because the build cache tag is out of date](items/0457-each-release-candidate-stores-all-image-layers-again-because.md) |
+| 457 | issue | closed | [Each release candidate stores all image layers again, because the build cache tag is out of date](items/0457-each-release-candidate-stores-all-image-layers-again-because.md) |
+| 458 | pull | closed | [fix(copier): list the target before local, so a copy reserves only what it has to send (reserving all of local stopped prunes for days, and the mirror refused the backlog)](items/0458-fix-copier-list-the-target-before-local-so-a-copy-reserves-o.md) |
+| 459 | issue | closed | [The PR smoke test can fail although its output is right (echo into grep -q)](items/0459-the-pr-smoke-test-can-fail-although-its-output-is-right-echo.md) |
+| 460 | pull | closed | [ci: read the smoke test's whole output before judging it (grep -q cut echo off, and a right answer counted as a failure)](items/0460-ci-read-the-smoke-test-s-whole-output-before-judging-it-grep.md) |
+| 461 | pull | closed | [perf(release): build on the newest release's layers (the cache tags stopped in November and every candidate stored 616 MB again)](items/0461-perf-release-build-on-the-newest-release-s-layers-the-cache-.md) |
+| 462 | issue | closed | [mirror --allow-large stays armed with no limit, no display and no way to take it back](items/0462-mirror-allow-large-stays-armed-with-no-limit-no-display-and-.md) |
+| 463 | pull | closed | [fix(copier): bind mirror --allow-large to the refused revisions and to one pass (after a failed pass it stayed armed, unseen, for whatever came later, #462)](items/0463-fix-copier-bind-mirror-allow-large-to-the-refused-revisions-.md) |

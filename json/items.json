@@ -8107,10 +8107,10 @@
   "closed_at": null,
   "comments": [
    {
-    "body": "<!-- ai-review -->\n**AI review** of `98a5f7aef0`: Clean Renovate minor-version bump of the Trivy scanner image (0.76.2 → 0.77.0) with matching digest updates in both workflow files; references the standing dependency-update issue #349 and is a single, minimal concern.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-state W10= -->",
+    "body": "<!-- ai-review -->\n**AI review** of `eb1e1becd6`: Clean Renovate dependency bump of aquasec/trivy from 0.76.2 to 0.77.0 in two CI workflow files, with matching SHA256 digests updated consistently. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-input 53a0388de66385eb6fe9fabde7dd7863e5b80d6a931715c9da279f5e9cfdb963 -->\n<!-- ai-review-state W10= -->",
     "created_at": "2026-12-01T03:02:29-08:00",
     "id": 60162,
-    "updated_at": "2026-12-22T18:13:34-08:00",
+    "updated_at": "2027-01-01T06:03:27-08:00",
     "user": "forgejo-actions"
    }
   ],
@@ -9098,7 +9098,7 @@
  {
   "assignees": [],
   "body": "The offsite mirror can refuse its own normal deletions and then stay stuck until someone runs `archiver mirror --allow-large`.\n\n**Seen on** Humble Pixels' `apps` VM, 1.0.0-rc.9 (rc.8 until December 14), with `PRUNE_KEEP=\"-keep 365:730 -keep 182:180 -keep 30:30 -keep 7:7 -keep 1:2\"` and hourly backups:\n1. December 13 to 15: the daily prune printed \"Leaving revisions ... for the next prune: a copy or restore is still reading them\" for every service, so nothing old was removed from the NAS.\n2. December 16, noon: the hold ended and the prune removed about 139 of 182 revisions of each service at once.\n3. Since then both copy workers refuse every pass with \"Mirror deletions ... refused\", and the host shows as degraded. Retention was never changed.\n\nIt doesn't recover alone. The NAS drops about 23 revisions a day and gains 24, so the share to delete stays above half.\n\n**Wanted:** a backlog that archiver's own hold caused shouldn't look like a shortened retention. Two options:\n- Judge a pass against what the configured policy would keep on that secondary, and refuse only when it deletes more than that.\n- Delete a backlog over several passes, each under the cap.\n\nThe cap should still stop a listing error or a real policy change.",
-  "closed_at": null,
+  "closed_at": "2027-01-01T05:40:24-08:00",
   "comments": [
    {
     "body": "Found why the hold keeps happening (humblepixels/macmini-vms#607, 2026-12-30, rc.9):\n\n- `copier.Worker.listLocal` registers every local revision as in use while the copy lists local and then the target. It narrows to the missing ones only after the target's listing, which takes 30 s to 3 min on B2 and Spaces.\n- On the HP VMs, maintenance ran at 12:00, the same minute as the hourly backup, so the prune at about 12:01 nearly always landed inside that window. It held everything it planned (apps: held 8 of 11 days; core: held every day since December 22, now about 470 revisions per ID waiting).\n- When a prune does get through, it removes several days at once, and the mirror then refuses it as more than half. So the hold feeds the refusal directly.\n\nHP works around it by moving maintenance to 12:40, after the copies. A fix here could also cover the hold. For example, a prune that finds revisions held only by a copy still listing could wait for the narrowing (or retry once the copy finishes) instead of leaving them until the next day. Or a copy could hold only revisions newer than the target's newest from its previous pass until its listing is done.\n",
@@ -9113,17 +9113,24 @@
     "id": 152907,
     "updated_at": "2026-12-30T16:43:09-08:00",
     "user": "cody"
+   },
+   {
+    "body": "Fixed on `main` (PR 458), not released yet. A copy now lists its target first and reserves only the revisions the target lacks, so a prune that runs at the same time removes what it should, and no backlog builds up for the mirror to refuse. The cap on mirror deletions is unchanged.\n\nUntil the release, moving maintenance away from the copies keeps working as a way around it. A host that is already stuck needs `archiver mirror --allow-large` once.\n\nWritten by an assistant session on Cody's behalf.",
+    "created_at": "2027-01-01T05:41:16-08:00",
+    "id": 158511,
+    "updated_at": "2027-01-01T05:41:16-08:00",
+    "user": "cody"
    }
   ],
   "created_at": "2026-12-17T10:09:23-08:00",
   "kind": "issue",
   "labels": [
-   "status:ready",
+   "status:in-progress",
    "type:bug"
   ],
   "milestone": null,
   "number": 437,
-  "state": "open",
+  "state": "closed",
   "title": "Offsite mirror refuses the backlog left by archiver's own prune hold",
   "user": "cody"
  },
@@ -9630,8 +9637,23 @@
  {
   "assignees": [],
   "body": "Every release candidate stores all of its image layers again: 616 MB for rc.12, both variants and architectures together.\n\n**Cause:** the publish job reads its build cache from the image tags `:0` and `:0-slim`. They last moved on November 20 with 0.11. Release candidates move only `:release-candidate` and `:release-candidate-slim`.\n\n**Fix:** read the cache from the release candidate tags and from the major version of the release, so 1.0.0 and everything after it has a current cache too.\n\n**Check after the next two releases:** the second one shares its Debian package layers with the first, unless a base image or a package list changed.\n\nFound while measuring where the nightly off-site upload comes from (bryantserver/k8s#4905, step 6 of the approved backup plan, bryantserver/k8s#4883).",
-  "closed_at": null,
-  "comments": [],
+  "closed_at": "2027-01-01T09:07:42-08:00",
+  "comments": [
+   {
+    "body": "Status: the fix is written and reviewed, and its tests pass. It is not committed yet. Next, after 8:35 AM PT on January 1, when a drive trial on the cluster ends: build two releases in a row in a throwaway registry to prove that the second one stores only what changed, then the pull request. It needs no release of its own.",
+    "created_at": "2027-01-01T02:29:24-08:00",
+    "id": 158344,
+    "updated_at": "2027-01-01T02:29:24-08:00",
+    "user": "cody"
+   },
+   {
+    "body": "Merged on January 1, 2027. Still to check: after the next two releases, the second one should share its large layers with the first. That check is tracked in bryantserver/k8s#4905.",
+    "created_at": "2027-01-01T09:59:03-08:00",
+    "id": 158787,
+    "updated_at": "2027-01-01T09:59:03-08:00",
+    "user": "cody"
+   }
+  ],
   "created_at": "2027-01-01T02:10:24-08:00",
   "kind": "issue",
   "labels": [
@@ -9640,8 +9662,168 @@
   ],
   "milestone": null,
   "number": 457,
-  "state": "open",
+  "state": "closed",
   "title": "Each release candidate stores all image layers again, because the build cache tag is out of date",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "A copy reserved every local revision until its target's listing showed which ones it lacked. A prune in that window deleted nothing and left everything for the next day. Where maintenance and the hourly copy started in the same minute, this went on for days. The prune that finally got through then deleted so much at once that the offsite mirror refused it as more than half of the revisions, and stayed stuck.\n\n**The copy now lists its target first.** When it lists local, it already knows what the target lacks and reserves only that, plus anything newer. A revision the target lacks cannot be part of a mirror's deletions, so a copy no longer builds up a backlog for the mirror to refuse.\n\n**Accepted:** if another host deletes a revision from the target between the two listings, and a prune deletes the same one locally while the copy reads it, that copy fails and is retried. The gap existed before between the target's listing and Duplicacy's own, and is now longer by local's listing. Nothing is lost.\n\nThe cap on mirror deletions is unchanged. It still stops a listing error or a real policy change.\n\nA host that is already stuck still needs one `archiver mirror --allow-large`.\n\n**Checked:** a new test reads the reservations while the target is being listed, before and after a copy. It fails on the old order. Another covers a revision pruned between the two listings. The full Go suite passes, and the copier's tests pass with the race detector.\n\nCloses #437\n",
+  "closed_at": "2027-01-01T05:40:24-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `174bfaf842` (read at `174bfaf842`; nothing it reads has changed since): The PR correctly reorders the copier's listing so the target is listed before local, ensuring only the revisions the target actually lacks are reserved as in-use. The change is well-scoped to issue #437, the two new tests cover the key scenarios (nothing reserved during target listing, and a revision pruned between listings is handled gracefully), and the ADR and changelog are updated in the same PR. No issues found.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-input 451d649e93f261059831d613faa1111f757d53f365513a95605bbaa910f00786 -->\n<!-- ai-review-state W10= -->",
+    "created_at": "2027-01-01T05:10:33-08:00",
+    "id": 158489,
+    "updated_at": "2027-01-01T05:16:28-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2027-01-01T05:09:42-08:00",
+  "head": "refs/pull/458/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "f2b764dc747fe7e9ffde322425dc4ddbac7de243",
+  "merged": true,
+  "milestone": null,
+  "number": 458,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(copier): list the target before local, so a copy reserves only what it has to send (reserving all of local stopped prunes for days, and the mirror refused the backlog)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "The pull-request smoke test can fail although the container did what it should. It happened on January 1 in PR 458: the log shows the expected refusal message, followed by \"Expected the bundle refusal message\".\n\n**Cause:** `echo \"$OUT2\" | grep -q …`. `grep -q` stops at its first match, `echo` can still be writing, and with `pipefail` the whole line then counts as failed. `tests/lint/piped-grep-q.sh` forbids exactly this, but only looks in `tests/`.\n\n**Plan**\n- [ ] The two smoke checks read to the end of the output.\n- [ ] The lint also covers `.forgejo/`.\n- [ ] `printf … | head -1` in the same workflow has the same weakness; take the first line without a pipe.\n\nWritten by an assistant session on Cody's behalf.",
+  "closed_at": "2027-01-01T05:59:46-08:00",
+  "comments": [],
+  "created_at": "2027-01-01T05:38:31-08:00",
+  "kind": "issue",
+  "labels": [
+   "status:in-progress",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 459,
+  "state": "closed",
+  "title": "The PR smoke test can fail although its output is right (echo into grep -q)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "The pull-request smoke test failed on PR 458 although the container printed the expected message. `echo \"$OUT2\" | grep -q …` under `pipefail`: `grep -q` stops at its first match, `echo` is cut off while still writing, and the line counts as failed.\n\n- Both smoke checks now read the whole output.\n- The lint that forbids this pattern also covers `.forgejo/`. It finds both lines in the old workflow.\n- The release scan took its first tag with `printf … | head -1`, which has the same weakness. It now takes the first line without a pipe.\n\nCloses #459\n",
+  "closed_at": "2027-01-01T05:59:46-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `a7ffe53de4`: Focused CI fix: replaces `grep -q` with `grep … >/dev/null` in two smoke checks, extends the piped-grep-q lint to `.forgejo/`, and replaces a `printf | head -1` with a parameter expansion to avoid the same SIGPIPE-under-pipefail class of bug. All three changes map directly to issue #459; the diff is small and correct.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-input 069601d8da09859f8b7c8c6d22c965fac457b8bd6b913f531730166807fbf7a2 -->\n<!-- ai-review-state W10= -->",
+    "created_at": "2027-01-01T05:41:48-08:00",
+    "id": 158514,
+    "updated_at": "2027-01-01T05:41:48-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2027-01-01T05:41:32-08:00",
+  "head": "refs/pull/460/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "e94f427dfec5e9563b1e9d68f5966fdbc38ea2ef",
+  "merged": true,
+  "milestone": null,
+  "number": 460,
+  "reviews": [],
+  "state": "closed",
+  "title": "ci: read the smoke test's whole output before judging it (grep -q cut echo off, and a right answer counted as a failure)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #457\n\nThe publish job read its build cache from `:0` and `:0-slim`, which stopped in November. So every release candidate stored all 616 MB again. It now reads the release-candidate tags and the major version's tags, because candidates move only the first and stable releases only the second.\n\n**Checked:** the newest candidate carries the cache data for both architectures. bryantserver/sure-sync, whose cache tag is correct, adds only 0.12 MB per architecture with each release. This image itself was not built for the proof.\n\nEach image stores its large layers at most once more with the first release after this. No release is needed for it now.\n\nPart of the nightly off-site upload work (bryantserver/k8s#4905).\n",
+  "closed_at": "2027-01-01T09:07:42-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `19fb8457ce`: Focused fix replacing stale `:0`/`:0-slim` cache tags with release-candidate and major-version tags, plus a script step to derive the major version from the git ref. The logic is correct, the test validates both the script and the workflow structure, and the diff is minimal and on-topic.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-input fa48c7225f6c3acb082404f72fbe5e749b1262421b8bffdff2da737c4ccb0766 -->\n<!-- ai-review-state W10= -->",
+    "created_at": "2027-01-01T08:46:26-08:00",
+    "id": 158628,
+    "updated_at": "2027-01-01T08:46:26-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2027-01-01T08:45:24-08:00",
+  "head": "refs/pull/461/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "93641b09fe0ea65b49d6c8ad7d04d41aca1d42b1",
+  "merged": true,
+  "milestone": null,
+  "number": 461,
+  "reviews": [],
+  "state": "closed",
+  "title": "perf(release): build on the newest release's layers (the cache tags stopped in November and every candidate stored 616 MB again)",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "body": "`archiver mirror --allow-large` arms an override that can stay armed unnoticed and that nobody can take back.\n\n**What the code does (1.0.0-rc.9, `internal/copier/upkeep.go`, `cmd/archiver/workers.go`):**\n- The command sets an in-memory flag on every copy worker of the host and wakes each, so a pass starts at once.\n- A worker clears its own flag only at the end of a mirror pass that finished: every prune done and `last_mirror` recorded.\n- A pass that fails (the secondary unreachable, a listing or prune error) or is stopped leaves that worker's flag armed with no time limit. The next pass that works, hours or days later, may then delete more than half of whatever it finds at that point, not what the operator looked at with `--dry-run` when arming it.\n- There's no command to disarm it. It isn't in the state file, so only a container restart clears it.\n- Neither `archiver status` nor `status --json` shows it.\n\n**Why it matters:** the cap is the guard against a wrong primary listing or an unintended retention change. An override that outlives the moment it was meant for turns that guard off for an unknown later pass.\n\n**Wanted:**\n- Bind the override to one announced plan or make it expire. For example, `--allow-large` records the plan `--dry-run` would show (per worker, per snapshot ID, the revision numbers), and a pass deletes beyond the cap only revisions on that list. Or the flag expires after a set time (say one hour) or after one attempt, whether it finishes or not.\n- Show it in `archiver status` and `status --json`, per worker: armed since when, and what for.\n- A command to take it back, e.g. `archiver mirror --cancel-allow-large`.\n- Log when it's armed, used, expired and cancelled in `copies.log`.\n\nRelated: #437 (the backlog that needed the override).\n\nWritten by an assistant session on Cody's behalf.",
+  "closed_at": "2027-01-01T19:13:32-08:00",
+  "comments": [
+   {
+    "body": "Merged in PR 463 on January 1. It reaches the NAS and the VPS with the next release, which has not been cut.\n\nBefore a release with it goes to the NAS, tell the session working on the backup overhaul (bryantserver/k8s#4883): it wants to check that release's image layer size and keep it out of a measured night.\n\nWritten by an assistant session on Cody's behalf.",
+    "created_at": "2027-01-01T19:14:27-08:00",
+    "id": 161306,
+    "updated_at": "2027-01-01T19:14:27-08:00",
+    "user": "cody"
+   }
+  ],
+  "created_at": "2027-01-01T15:10:38-08:00",
+  "kind": "issue",
+  "labels": [
+   "risk:backup",
+   "risk:data-loss",
+   "status:in-progress",
+   "type:bug"
+  ],
+  "milestone": null,
+  "number": 462,
+  "state": "closed",
+  "title": "mirror --allow-large stays armed with no limit, no display and no way to take it back",
+  "user": "cody"
+ },
+ {
+  "assignees": [],
+  "base": "main",
+  "body": "Closes #462\n\n`archiver mirror --allow-large` switched the cap off (\"never delete more than half of an ID's revisions at once\") until a mirror pass finished. If a pass failed, it stayed off with no limit and nobody could see it, and a later pass could delete whatever it then found.\n\n**Now**\n- It allows only the revisions whose deletion is refused at that moment, and prints them. Anything else a later listing would delete stays under the cap. If nothing is refused, it arms nothing.\n- It ends with the next mirror pass, whether or not that pass finishes, after 24 hours, and with a restart. It is checked again when each deletion starts, so a pause or a wait for the copy lock cannot outlast it.\n- `archiver status` and `status --json` show it. `archiver mirror --cancel-allow-large` takes it back.\n- `copies.log` records when it is armed, ends, expires or is cancelled.\n\n**Choices**\n- 24 hours rather than one: a worker may first have a long copy to finish, and the list already limits what it can do.\n- A failed pass uses it up (also the wish of the session working on the backups). It has to be armed again.\n- Ctrl-C while the command lists the storages does not cancel it. The log and the status show it, and there is a command for that.\n- A deletion already running is ended only by `archiver stop`, as before.\n\n**Tests:** unit tests for the list, a failed gate, listing and prune, expiry and cancellation during a pause, arming during a pass, restart, and a clock set back. I removed four of the safeguards one at a time, and a test failed each time. The copy-workers integration test now refuses, allows and deletes on real storages.\n\nMerging changes nothing on a host until the next release.\n",
+  "closed_at": "2027-01-01T19:13:32-08:00",
+  "comments": [
+   {
+    "body": "<!-- ai-review -->\n**AI review** of `e51a5d3b84`: The PR correctly binds `--allow-large` to the specific refused revisions, adds a 24-hour expiry, per-pass retirement, status display, a cancel command, and `copies.log` entries. The implementation is thorough, the state is persisted so a restart clears the allowance, and the deletion-time re-check prevents a pause or lock wait from outliving the override. Test coverage is extensive (unit, command-level, and integration) and the docs and changelog are updated in the same PR.\n\nNo findings.\n\nDisagree? Reply on this PR with your reasoning; the reviewer re-reads every reply.\n<!-- ai-review-input 691636850ce34bb419c4650f2d6ecda69e6fc9fc834ae070332cab809a188bc4 -->\n<!-- ai-review-state W10= -->",
+    "created_at": "2027-01-01T18:53:11-08:00",
+    "id": 161245,
+    "updated_at": "2027-01-01T18:53:11-08:00",
+    "user": "forgejo-actions"
+   }
+  ],
+  "created_at": "2027-01-01T18:49:28-08:00",
+  "head": "refs/pull/463/head",
+  "kind": "pull",
+  "labels": [
+   "merge-queue"
+  ],
+  "merge_commit_sha": "71c7ef4180d78136b6801f0143995c2d35f407a4",
+  "merged": true,
+  "milestone": null,
+  "number": 463,
+  "reviews": [],
+  "state": "closed",
+  "title": "fix(copier): bind mirror --allow-large to the refused revisions and to one pass (after a failed pass it stayed armed, unseen, for whatever came later, #462)",
   "user": "cody"
  }
 ]

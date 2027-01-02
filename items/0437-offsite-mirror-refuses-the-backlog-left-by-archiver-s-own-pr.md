@@ -1,7 +1,7 @@
 # #437 Offsite mirror refuses the backlog left by archiver's own prune hold
 
-- Kind: issue, state: open, by cody, created 2026-12-17T10:09:23-08:00
-- Labels: status:ready, type:bug; milestone: none
+- Kind: issue, state: closed, by cody, created 2026-12-17T10:09:23-08:00
+- Labels: status:in-progress, type:bug; milestone: none
 
 The offsite mirror can refuse its own normal deletions and then stay stuck until someone runs `archiver mirror --allow-large`.
 
@@ -32,3 +32,12 @@ HP works around it by moving maintenance to 12:40, after the copies. A fix here 
 ## cody, 2026-12-30T16:43:09-08:00
 
 Correction to my note above: 30 s to 3 min is how long the whole copy takes on B2 and Spaces. How long the listing alone takes isn't measured.
+
+
+## cody, 2027-01-01T05:41:16-08:00
+
+Fixed on `main` (PR 458), not released yet. A copy now lists its target first and reserves only the revisions the target lacks, so a prune that runs at the same time removes what it should, and no backlog builds up for the mirror to refuse. The cap on mirror deletions is unchanged.
+
+Until the release, moving maintenance away from the copies keeps working as a way around it. A host that is already stuck needs `archiver mirror --allow-large` once.
+
+Written by an assistant session on Cody's behalf.
