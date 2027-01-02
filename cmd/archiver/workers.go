@@ -40,6 +40,30 @@ type copyWorkers struct {
 	kitLayout *layout.Layout
 	kitCancel context.CancelFunc
 	closing   bool // shutdown began: no placement starts
+	// allowCtx ends when an --allow-large still listing any worker's storages is cancelled.
+	allowCtx    context.Context
+	allowCancel context.CancelFunc
+}
+
+// allowing returns the context an --allow-large works under, shared by any that overlap.
+func (cw *copyWorkers) allowing() context.Context {
+	cw.mu.Lock()
+	defer cw.mu.Unlock()
+	if cw.allowCtx == nil {
+		cw.allowCtx, cw.allowCancel = context.WithCancel(context.Background())
+	}
+	return cw.allowCtx
+}
+
+// cancelAllowing ends every --allow-large that began before it, for workers it has not
+// reached yet too.
+func (cw *copyWorkers) cancelAllowing() {
+	cw.mu.Lock()
+	defer cw.mu.Unlock()
+	if cw.allowCancel != nil {
+		cw.allowCancel()
+		cw.allowCtx, cw.allowCancel = nil, nil
+	}
 }
 
 // handle answers the daemon socket.
@@ -51,7 +75,7 @@ func (cw *copyWorkers) handle(cmd string) string {
 	cmd, arg, _ := strings.Cut(cmd, " ")
 	if !owns {
 		switch cmd {
-		case daemon.CmdWorkers, daemon.CmdLocalChanged, daemon.CmdMirrorPlan, daemon.CmdAllowLarge, daemon.CmdExhaustive:
+		case daemon.CmdWorkers, daemon.CmdLocalChanged, daemon.CmdMirrorPlan, daemon.CmdAllowLarge, daemon.CmdCancelAllowLarge, daemon.CmdExhaustive:
 			return daemon.ReplyNoWorkers
 		}
 		return daemon.ReplyOK
@@ -76,25 +100,41 @@ func (cw *copyWorkers) handle(cmd string) string {
 		each((*copier.Worker).Pause)
 	case daemon.CmdResume:
 		each((*copier.Worker).Resume)
-	case daemon.CmdAllowLarge:
-		each((*copier.Worker).AllowLarge)
 	case daemon.CmdExhaustive:
 		each((*copier.Worker).ForceExhaustive)
-	case daemon.CmdMirrorPlan:
+	case daemon.CmdMirrorPlan, daemon.CmdAllowLarge, daemon.CmdCancelAllowLarge:
+		// Within the socket's 15 minutes for all workers together, so nothing is armed once
+		// the caller has stopped listening.
+		base := context.Background()
+		switch cmd {
+		case daemon.CmdAllowLarge:
+			base = cw.allowing()
+		case daemon.CmdCancelAllowLarge:
+			cw.cancelAllowing() // before the workers' own, so nothing is armed after those
+		}
+		all, done := context.WithTimeout(base, 14*time.Minute)
+		defer done()
 		var parts []string
 		for _, x := range workers {
 			if !x.Upkeep.Mirror {
 				parts = append(parts, x.Target+": not mirrored (PRUNE_BACKUPS is false)")
 				continue
 			}
-			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
-			plan, err := x.PlanNow(ctx)
-			cancel()
-			if err != nil {
-				parts = append(parts, fmt.Sprintf("%s: cannot plan (%v)", x.Target, err))
+			if cmd == daemon.CmdCancelAllowLarge {
+				answer := "nothing was allowed"
+				if x.CancelAllowLarge() {
+					answer = "the allowance is cancelled; 'archiver stop' ends a deletion already running"
+				}
+				parts = append(parts, x.Target+": "+answer)
 				continue
 			}
-			parts = append(parts, x.Target+": "+plan.Describe())
+			ctx, cancel := context.WithTimeout(all, 10*time.Minute)
+			answer, err := mirrorAnswer(ctx, x, cmd)
+			cancel()
+			if err != nil {
+				answer = fmt.Sprintf("cannot plan (%v)", err)
+			}
+			parts = append(parts, x.Target+": "+answer)
 		}
 		// One line on the wire; the CLI puts each target on its own.
 		return strings.Join(parts, " | ")
@@ -102,6 +142,25 @@ func (cw *copyWorkers) handle(cmd string) string {
 		return "unknown command " + cmd
 	}
 	return daemon.ReplyOK
+}
+
+// mirrorAnswer is one worker's answer to a command that lists its storages.
+func mirrorAnswer(ctx context.Context, x *copier.Worker, cmd string) (string, error) {
+	if cmd == daemon.CmdMirrorPlan {
+		plan, err := x.PlanNow(ctx)
+		if err != nil {
+			return "", err
+		}
+		return plan.Describe(), nil
+	}
+	a, err := x.AllowLarge(ctx)
+	switch {
+	case err != nil:
+		return "", err
+	case a == nil:
+		return "nothing to allow: no deletion is refused", nil
+	}
+	return fmt.Sprintf("one pass within %d hours may %s", int(copier.AllowLargeFor.Hours()), a.Describe()), nil
 }
 
 // shutdown ends every worker's copy or listing and waits for them.

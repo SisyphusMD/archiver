@@ -68,6 +68,16 @@ type State struct {
 	MirrorRefused     string `json:"mirror_refused,omitempty"` // last refusal reported, so it is reported once
 	Window            string `json:"window,omitempty"`         // STORAGE_TARGET_<N>_COPY_WINDOW, for status and health
 	HeldUntil         int64  `json:"held_until,omitempty"`     // when the window next opens, while it is closed
+	// AllowLarge is ADR 12's override while it is armed.
+	AllowLarge *Allowance `json:"allow_large,omitempty"`
+}
+
+// Allowance lets one mirror pass delete more than half of an ID's revisions, but only the
+// revisions it lists. It is never changed once made, so a copy of State may share it.
+type Allowance struct {
+	Since     int64            `json:"since"`
+	Until     int64            `json:"until"` // no deletion starts under it after this
+	Revisions map[string][]int `json:"revisions"`
 }
 
 // Copy is a running copy.
@@ -162,7 +172,7 @@ type Worker struct {
 	forceExhaustive    bool           // the next pass prunes exhaustively whether or not one is due
 	held               *inuse.Holding // local revisions this pass's copy still reads; only the Run goroutine touches it
 	listedNewest       map[string]int // the newest revision of each ID at the last local listing, likewise
-	allowLarge         bool           // the next mirror pass may delete more than half of an ID (ADR 12's override)
+	allowLost          bool           // the saved state held an allowance, which a restart ends
 	// The last pass listing, for recount: local's revisions, those the target lacked, how
 	// many wakes had come before it, and a count of listings so a stale recount is dropped.
 	lastLocal, lastMissing map[string]bool
@@ -189,6 +199,7 @@ func New(target, primary string, r Runner, c Clock, ev Events, saved State) *Wor
 		w.state.Status = Idle
 	}
 	w.state.HeldUntil = 0
+	w.allowLost, w.state.AllowLarge = w.state.AllowLarge != nil, nil
 	return w
 }
 
@@ -302,7 +313,16 @@ func (w *Worker) Run(done <-chan struct{}) {
 	} else {
 		w.state.Window = ""
 	}
+	// Saved and said only now: New also runs in a second daemon, which is then refused.
+	lost := w.allowLost
+	if lost {
+		w.allowLost = false
+		w.save()
+	}
 	w.mu.Unlock()
+	if lost {
+		w.log("WARNING", fmt.Sprintf("The allowance for a large mirror deletion on %s storage ended with the restart. To allow it again, run 'archiver mirror --allow-large'.", w.Target))
+	}
 	first := true
 	for {
 		var timer <-chan time.Time
@@ -580,6 +600,7 @@ func (w *Worker) pass(stops int, done <-chan struct{}) {
 	}
 	w.cancel = cancel
 	w.mu.Unlock()
+	w.expireAllowance()
 	if w.outsideWindow() {
 		w.mu.Lock()
 		w.cancel = nil

@@ -141,6 +141,34 @@ func TestNamedRestoreDrillStatus(t *testing.T) {
 	}
 }
 
+func TestAllowedLargeDeletionShows(t *testing.T) {
+	now := time.Unix(10*86400, 0)
+	s := copier.State{Status: copier.Idle, AllowLarge: &copier.Allowance{Since: now.Unix() - 300, Until: now.Unix() + 7200, Revisions: map[string][]int{"nas-app": {1, 2}}}}
+	if got := describe(s, now); !strings.Contains(got, "LARGE MIRROR DELETION ALLOWED 5m ago, ends in 2h: delete nas-app revisions 1,2") {
+		t.Errorf("armed: %s", got)
+	}
+	if got := describe(s, now.Add(2*time.Hour)); strings.Contains(got, "ALLOWED") {
+		t.Errorf("expired: %s", got)
+	}
+}
+
+func TestExpiredAllowanceLeavesJSON(t *testing.T) {
+	l := layout.Layout{Root: t.TempDir(), Lock: t.TempDir()}
+	if err := os.MkdirAll(l.LogDir(), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := (&copier.Store{Path: l.CopyWorkersState()}).Save(copier.State{Target: "offsite", AllowLarge: &copier.Allowance{Since: 100, Until: 200}}); err != nil {
+		t.Fatal(err)
+	}
+	none := func(string) string { return "" }
+	if c := Take(l, none, time.Unix(199, 0)).Copies["offsite"]; c.AllowLarge == nil {
+		t.Error("an allowance in force is missing")
+	}
+	if c := Take(l, none, time.Unix(200, 0)).Copies["offsite"]; c.Target == "" || c.AllowLarge != nil {
+		t.Errorf("expired: %+v", c)
+	}
+}
+
 func TestCheckWaitsForCatchUp(t *testing.T) {
 	now := time.Unix(10*86400, 0)
 	old := now.Unix() - 3*86400

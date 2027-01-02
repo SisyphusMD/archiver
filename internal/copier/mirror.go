@@ -2,6 +2,7 @@ package copier
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -12,6 +13,8 @@ import (
 type MirrorPlan struct {
 	Delete  map[string][]int  // snapshot ID -> revisions to delete, ascending
 	Refused map[string]string // snapshot ID -> why its deletions were refused
+	Capped  map[string][]int  // snapshot ID -> the revisions of a refused deletion, ascending
+	Allowed map[string]bool   // snapshot IDs deleted from only because an Allowance lists the revisions
 }
 
 // Deletions is the number of revisions the plan deletes.
@@ -31,10 +34,10 @@ func (p MirrorPlan) Deletions() int {
 //   - nothing when local has no revision of the ID at all (local may be broken or empty);
 //   - never the ID's newest revision on the target;
 //   - never a revision newer than local's newest (local cannot have pruned it);
-//   - nothing when that would delete more than half the ID's target revisions, unless
-//     allowLarge (a shorter retention policy does this once, on purpose).
-func PlanMirror(local, target map[string]bool, own func(id string) bool, allowLarge bool) MirrorPlan {
-	plan := MirrorPlan{Delete: map[string][]int{}, Refused: map[string]string{}}
+//   - nothing when that would delete more than half the ID's target revisions, except the
+//     revisions allowed lists (a shorter retention policy does this once, on purpose).
+func PlanMirror(local, target map[string]bool, own func(id string) bool, allowed map[string][]int) MirrorPlan {
+	plan := MirrorPlan{Delete: map[string][]int{}, Refused: map[string]string{}, Capped: map[string][]int{}, Allowed: map[string]bool{}}
 	lrevs, trevs := byID(local), byID(target)
 	for id, tr := range trevs {
 		if !own(id) {
@@ -58,9 +61,21 @@ func PlanMirror(local, target map[string]bool, own func(id string) bool, allowLa
 		if len(del) == 0 {
 			continue
 		}
-		if 2*len(del) > len(tr) && !allowLarge {
-			plan.Refused[id] = fmt.Sprintf("would delete %d of %d revisions", len(del), len(tr))
-			continue
+		if 2*len(del) > len(tr) {
+			var listed []int
+			for _, r := range del {
+				if slices.Contains(allowed[id], r) {
+					listed = append(listed, r)
+				}
+			}
+			if len(listed) == 0 {
+				plan.Refused[id] = fmt.Sprintf("would delete %d of %d revisions", len(del), len(tr))
+				plan.Capped[id] = del
+				continue
+			}
+			// What local has pruned since waits for the next pass, which judges it afresh.
+			del = listed
+			plan.Allowed[id] = true
 		}
 		plan.Delete[id] = del
 	}

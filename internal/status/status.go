@@ -206,6 +206,9 @@ func describe(s copier.State, now time.Time) string {
 	if s.MirrorRefused != "" {
 		line += "; MIRROR REFUSED: " + s.MirrorRefused
 	}
+	if a := s.AllowLarge; a != nil && now.Unix() < a.Until {
+		line += fmt.Sprintf("; LARGE MIRROR DELETION ALLOWED %s, ends %s: %s", Age(a.Since, now), until(a.Until, now), a.Describe())
+	}
 	if s.PruneDownSince != 0 {
 		line += "; PRUNE FAILING since " + Age(s.PruneDownSince, now)
 	}
@@ -294,6 +297,13 @@ func Take(l layout.Layout, getenv func(string) string, now time.Time) Snapshot {
 	s.Services = bs.Services
 	s.DeepChecks = deepcheck.Read(l)
 	s.Copies = (&copier.Store{Path: l.CopyWorkersState()}).Load()
+	for name, c := range s.Copies {
+		// A worker clears an expired allowance only at its next pass.
+		if c.AllowLarge != nil && now.Unix() >= c.AllowLarge.Until {
+			c.AllowLarge = nil
+			s.Copies[name] = c
+		}
+	}
 	if ds, err := drillState(l, getenv); err == nil {
 		s.Drills = ds.Results
 		s.DrillNextRetry = ds.NextRetry

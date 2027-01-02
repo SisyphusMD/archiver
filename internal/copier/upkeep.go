@@ -17,13 +17,111 @@ import (
 // transient storage error (503/500/429). Its length bounds the retries.
 var PruneBackoff = []time.Duration{15 * time.Second, 30 * time.Second, time.Minute}
 
-// AllowLarge lets the next mirror pass delete more than half of an ID's revisions on the
-// target: ADR 12's explicit override, for an intended change such as shorter retention.
-func (w *Worker) AllowLarge() {
+// AllowLargeFor is how long an allowance stays armed. A worker may first have a long copy
+// to finish.
+const AllowLargeFor = 24 * time.Hour
+
+// errAllowanceEnded means a deletion did not start because its allowance had ended.
+var errAllowanceEnded = errors.New("the allowance has ended")
+
+// AllowLarge lets one mirror pass delete more than half of an ID's revisions on the target:
+// ADR 12's explicit override, for an intended change such as shorter retention. It covers
+// only what a pass would be refused now, so a wrong listing later gains nothing from it. nil
+// means no deletion is being refused, and nothing was armed. Nothing is armed either once
+// ctx has ended: the caller is gone, or the command was cancelled.
+func (w *Worker) AllowLarge(ctx context.Context) (*Allowance, error) {
+	local, target, err := w.list(ctx)
+	if err != nil {
+		return nil, err
+	}
+	plan := PlanMirror(local, target, w.owns(), nil)
+	if len(plan.Capped) == 0 {
+		return nil, nil
+	}
 	w.mu.Lock()
-	w.allowLarge = true
+	// Under the lock CancelAllowLarge takes, so a cancel either ends ctx before this or finds
+	// what this arms.
+	if err := ctx.Err(); err != nil {
+		w.mu.Unlock()
+		return nil, err
+	}
+	now := w.Clock.Now()
+	a := &Allowance{Since: now.Unix(), Until: now.Add(AllowLargeFor).Unix(), Revisions: plan.Capped}
+	w.state.AllowLarge = a
+	w.save()
 	w.mu.Unlock()
+	w.log("WARNING", fmt.Sprintf("Large mirror deletion allowed on %s storage for one pass within %s: %s.", w.Target, AllowLargeFor, a.Describe()))
 	w.nudge()
+	return a, nil
+}
+
+// CancelAllowLarge takes the allowance back and reports whether there was one. No deletion
+// starts under it any more; one already running is ended only by a stop.
+func (w *Worker) CancelAllowLarge() bool {
+	w.mu.Lock()
+	there := w.armed() != nil
+	if w.state.AllowLarge != nil {
+		w.state.AllowLarge = nil
+		w.save()
+	}
+	w.mu.Unlock()
+	if there {
+		w.log("INFO", fmt.Sprintf("The allowance for a large mirror deletion on %s storage was cancelled.", w.Target))
+	}
+	return there
+}
+
+// armed is the allowance in force, if any. One seen expired is gone for good, even if the
+// clock is then set back. Called with w.mu held.
+func (w *Worker) armed() *Allowance {
+	if a := w.state.AllowLarge; a != nil && w.Clock.Now().Unix() >= a.Until {
+		w.state.AllowLarge = nil
+		w.save()
+	}
+	return w.state.AllowLarge
+}
+
+// expireAllowance returns the allowance in force, and logs when one has expired.
+func (w *Worker) expireAllowance() *Allowance {
+	w.mu.Lock()
+	had := w.state.AllowLarge != nil
+	a := w.armed()
+	w.mu.Unlock()
+	if had && a == nil {
+		w.log("WARNING", fmt.Sprintf("The allowance for a large mirror deletion on %s storage expired.", w.Target))
+	}
+	return a
+}
+
+// retire ends the allowance a mirror pass began with, whether or not the pass finished: what
+// a later pass finds is not what was allowed. One armed since is left for the next pass.
+func (w *Worker) retire(a *Allowance, finished bool) {
+	w.mu.Lock()
+	ours := a != nil && w.state.AllowLarge == a
+	if ours {
+		w.state.AllowLarge = nil
+		w.save()
+	}
+	w.mu.Unlock()
+	switch {
+	case ours && finished:
+		w.log("INFO", fmt.Sprintf("The mirror pass on %s storage ended, and with it the allowance for a large deletion.", w.Target))
+	case ours:
+		w.log("WARNING", fmt.Sprintf("The mirror pass on %s storage did not finish, and the allowance for a large deletion ended with it. To allow it again, run 'archiver mirror --allow-large'.", w.Target))
+	}
+}
+
+// revisions is what the allowance covers: nothing when there is none.
+func (a *Allowance) revisions() map[string][]int {
+	if a == nil {
+		return nil
+	}
+	return a.Revisions
+}
+
+// Describe renders what the allowance covers, on one line.
+func (a *Allowance) Describe() string {
+	return MirrorPlan{Delete: a.Revisions}.Describe()
 }
 
 // ForceExhaustive has the next pass run an exhaustive prune whether or not one is due.
@@ -184,6 +282,15 @@ func (w *Worker) record(stops int, f func(*State)) {
 // mirror deletes on the target the revisions local has pruned. false means the pass is
 // over (failed or stopped).
 func (w *Worker) mirror(ctx context.Context, stops int) bool {
+	// Settled before anything can fail or is listed: an allowance armed later rests on a
+	// later listing than this pass's, and waits for the next.
+	allow := w.expireAllowance()
+	finished := w.mirrorPass(ctx, stops, allow)
+	w.retire(allow, finished)
+	return finished
+}
+
+func (w *Worker) mirrorPass(ctx context.Context, stops int, allow *Allowance) bool {
 	// A restore reading from the target registers its revision under this gate; held
 	// from listing to the last deletion, no revision a restore reads is deleted (ADR 19).
 	if w.InUseDir != "" {
@@ -201,7 +308,7 @@ func (w *Worker) mirror(ctx context.Context, stops int) bool {
 		var target map[string]bool
 		target, err = w.Runner.Revisions(ctx, w.Target)
 		if err == nil {
-			return w.applyMirror(ctx, stops, local, target)
+			return w.applyMirror(ctx, stops, allow, local, target)
 		}
 	}
 	if w.stoppedSince(stops) {
@@ -212,11 +319,8 @@ func (w *Worker) mirror(ctx context.Context, stops int) bool {
 	return false
 }
 
-func (w *Worker) applyMirror(ctx context.Context, stops int, local, target map[string]bool) bool {
-	w.mu.Lock()
-	allow := w.allowLarge
-	w.mu.Unlock()
-	plan := PlanMirror(local, target, w.owns(), allow)
+func (w *Worker) applyMirror(ctx context.Context, stops int, allow *Allowance, local, target map[string]bool) bool {
+	plan := PlanMirror(local, target, w.owns(), allow.revisions())
 	if w.InUseDir != "" {
 		busy, err := inuse.Read(w.InUseDir, w.Target)
 		if err != nil {
@@ -249,7 +353,12 @@ func (w *Worker) applyMirror(ctx context.Context, stops int, local, target map[s
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
+	ended := false
 	for _, id := range ids {
+		var under *Allowance
+		if plan.Allowed[id] {
+			under = allow
+		}
 		args := []string{"prune", "-storage", w.Target, "-id", id}
 		var revs []string
 		for _, r := range plan.Delete[id] {
@@ -257,9 +366,14 @@ func (w *Worker) applyMirror(ctx context.Context, stops int, local, target map[s
 			revs = append(revs, strconv.Itoa(r))
 		}
 		w.log("INFO", fmt.Sprintf("Mirror: deleting revisions %s of %s from %s storage, as local has pruned them.", strings.Join(revs, ","), id, w.Target))
-		err, stopped := w.runPrune(ctx, stops, "Mirror prune of "+id, args...)
+		err, stopped := w.runPrune(ctx, stops, under, "Mirror prune of "+id, args...)
 		if stopped {
 			return false
+		}
+		if errors.Is(err, errAllowanceEnded) {
+			w.log("WARNING", fmt.Sprintf("Mirror: not deleting those revisions of %s from %s storage: the allowance for a large deletion ended first.", id, w.Target))
+			ended = true
+			continue
 		}
 		if err != nil {
 			w.pruneFailed(stops, fmt.Errorf("mirror prune of %s: %w", id, err))
@@ -270,7 +384,7 @@ func (w *Worker) applyMirror(ctx context.Context, stops int, local, target map[s
 	// pass with nothing to delete runs one with no revisions selected, so they are reclaimed
 	// even when retention deletes nothing for a while.
 	if len(ids) == 0 {
-		err, stopped := w.runPrune(ctx, stops, "Fossil collection prune", "prune", "-storage", w.Target, "-threads", w.Upkeep.Threads)
+		err, stopped := w.runPrune(ctx, stops, nil, "Fossil collection prune", "prune", "-storage", w.Target, "-threads", w.Upkeep.Threads)
 		if stopped {
 			return false
 		}
@@ -279,33 +393,35 @@ func (w *Worker) applyMirror(ctx context.Context, stops int, local, target map[s
 			return false
 		}
 	}
-	w.record(stops, func(s *State) { s.LastMirror = w.Clock.Now().Unix() })
-	if allow {
-		w.mu.Lock()
-		w.allowLarge = false
-		w.mu.Unlock()
+	if ended {
+		// The next pass refuses what is left, and says so.
+		w.nudge()
+		return true
 	}
+	w.record(stops, func(s *State) { s.LastMirror = w.Clock.Now().Unix() })
 	return true
 }
 
 // PlanNow lists both storages and returns the plan a mirror pass would carry out now,
 // without deleting anything.
 func (w *Worker) PlanNow(ctx context.Context) (MirrorPlan, error) {
-	if err := w.Runner.Prepare(ctx); err != nil {
-		return MirrorPlan{}, err
-	}
-	local, err := w.Runner.Revisions(ctx, w.Primary)
+	local, target, err := w.list(ctx)
 	if err != nil {
 		return MirrorPlan{}, err
 	}
-	target, err := w.Runner.Revisions(ctx, w.Target)
-	if err != nil {
-		return MirrorPlan{}, err
+	return PlanMirror(local, target, w.owns(), w.expireAllowance().revisions()), nil
+}
+
+// list lists both storages, for a plan made outside a pass.
+func (w *Worker) list(ctx context.Context) (local, target map[string]bool, err error) {
+	if err = w.Runner.Prepare(ctx); err != nil {
+		return nil, nil, err
 	}
-	w.mu.Lock()
-	allow := w.allowLarge
-	w.mu.Unlock()
-	return PlanMirror(local, target, w.owns(), allow), nil
+	if local, err = w.Runner.Revisions(ctx, w.Primary); err != nil {
+		return nil, nil, err
+	}
+	target, err = w.Runner.Revisions(ctx, w.Target)
+	return local, target, err
 }
 
 // Describe renders a plan on one line, for `archiver mirror --dry-run`.
@@ -376,9 +492,13 @@ func joinInts(revs []int) string {
 
 // runPrune runs one mirror prune command, retrying with bounded backoff when the storage
 // returns a transient error (503/500/429) so a brief storage blip does not fail the pass.
-func (w *Worker) runPrune(ctx context.Context, stops int, what string, args ...string) (err error, stopped bool) {
+func (w *Worker) runPrune(ctx context.Context, stops int, under *Allowance, what string, args ...string) (err error, stopped bool) {
 	for i := 0; ; i++ {
 		err, stopped = w.run(ctx, stops, Mirroring, 0, false, func() (Copy, error) {
+			// run holds w.mu here, with every wait (the copy lock, a pause) behind it.
+			if under != nil && w.armed() != under {
+				return nil, errAllowanceEnded
+			}
 			return w.Runner.Start(args...)
 		})
 		if stopped || err == nil || !errors.Is(err, errTransientPrune) || i >= len(PruneBackoff) {
